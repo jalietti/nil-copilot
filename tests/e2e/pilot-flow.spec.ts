@@ -183,6 +183,8 @@ test('seeded athlete: follow-up prompt, draft, regenerate, edit, reply, counter,
   await page.goto('/dashboard')
   await prompt.getByRole('button', { name: "I'm done with this one" }).click()
   await expect(prompt).toBeHidden()
+  // Closed and dead deals live behind the "Show past deals" disclosure.
+  await page.getByRole('button', { name: /^Show past deals/ }).click()
   await expect(
     page.getByRole('listitem').filter({ hasText: 'Tidewater Sun' }).getByText('Dead'),
   ).toBeVisible()
