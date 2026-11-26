@@ -14,7 +14,7 @@ export function SignOutButton({ className = '' }: { className?: string }) {
   }
 
   return (
-    <button type="button" role="menuitem" onClick={handleSignOut} className={className}>
+    <button type="button" onClick={handleSignOut} className={className}>
       Sign out
     </button>
   )

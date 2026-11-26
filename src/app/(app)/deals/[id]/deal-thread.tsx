@@ -13,7 +13,7 @@ import {
   Button,
   ButtonLink,
   Notice,
-  Monogram,
+  BrandMark,
   StageChip,
   buttonClass,
   cardClass,
@@ -90,7 +90,7 @@ export function DealThread({
       </Link>
 
       <header className="flex flex-wrap items-center gap-4">
-        <Monogram name={brandName} size="lg" />
+        <BrandMark name={brandName} size="lg" />
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <h1 className="display text-[40px]">{brandName}</h1>
           <p className="text-sm text-muted">

@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import type { Brand, BrandMatch } from '@/lib/supabase/types'
-import { Button, Field, FieldError, Monogram, cardClass, inputClass } from '@/components/ui'
+import { Button, Field, FieldError, BrandMark, cardClass, inputClass } from '@/components/ui'
 import { CheckIcon, ExternalIcon, InfoIcon } from '@/components/icons'
 import { addContactEmail, dismissMatch, startDeal } from './actions'
 
@@ -38,7 +38,7 @@ export function MatchCard({
   return (
     <li className={`flex flex-col gap-3.5 p-5 ${cardClass}`}>
       <div className="flex items-start gap-3">
-        <Monogram name={brand.name} />
+        <BrandMark name={brand.name} />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <h3 className="text-[17px] font-semibold text-ink">{brand.name}</h3>
           <a

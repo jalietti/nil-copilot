@@ -7,7 +7,7 @@ export default function Home() {
   return (
     <div className="min-h-screen">
       <header className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-5 py-5 sm:px-8">
-        <Logo compact />
+        <Logo />
         <nav aria-label="Account" className="flex gap-2">
           <Link href="/login" className={buttonClass({ variant: 'ghost' })}>
             Log in

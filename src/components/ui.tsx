@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Children, cloneElement, isValidElement, useId, type ComponentProps, type ReactNode } from 'react'
+import { brandInitials, brandMarkColor } from '@/lib/brand-mark'
 import { dealStage, type StageTone } from '@/lib/deal-stage'
 import type { DealStatus } from '@/lib/supabase/types'
 import { AlertIcon, InfoIcon } from './icons'
@@ -9,26 +10,33 @@ import { AlertIcon, InfoIcon } from './icons'
 // - Every interactive target is at least 44px tall.
 // - Errors are Terracotta + an icon, never red, so they can't read as a button.
 
-type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost'
+type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'text'
 type ButtonSize = 'sm' | 'md' | 'lg'
 
+// Press feedback (a 1px drop) on every button, so taps feel physical. Tailwind
+// v4's translate-y sets the `translate` property, so that's what transitions.
 const BUTTON_BASE =
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap border font-semibold transition-colors disabled:cursor-not-allowed'
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap border transition-[background-color,color,text-decoration-color,translate] duration-150 active:translate-y-px disabled:cursor-not-allowed disabled:active:translate-y-0'
 
+// Softer corners on phones (thumb-sized, app-like), tighter on desktop.
 const BUTTON_SIZES: Record<ButtonSize, string> = {
-  sm: 'h-9 rounded-lg px-3 text-sm',
-  md: 'h-11 rounded-[10px] px-[18px] text-[15px]',
-  lg: 'h-14 rounded-xl px-7 text-[17px]',
+  sm: 'h-9 rounded-md px-3 text-sm',
+  md: 'h-11 rounded-[10px] px-[18px] text-[15px] md:rounded-md',
+  lg: 'h-14 rounded-2xl px-7 text-[16px] md:h-[52px] md:rounded-md',
 }
+
+// A text button is a link-styled action: no box, an underline, a 44px hit area.
+const TEXT_BUTTON_SIZE = 'min-h-11 px-0 text-[15px]'
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    'border-transparent bg-accent text-accent-ink hover:bg-accent-hover disabled:bg-surface-2 disabled:text-subtle',
-  secondary: 'border-line bg-surface text-ink hover:bg-surface-2 disabled:opacity-60',
+    'font-semibold border-transparent bg-accent text-accent-ink hover:bg-accent-hover disabled:bg-surface-2 disabled:text-subtle',
+  secondary: 'font-semibold border-line bg-surface text-ink hover:bg-surface-2 disabled:opacity-60',
   outline:
-    'border-accent-text bg-transparent text-accent-text hover:bg-accent-soft disabled:opacity-50',
+    'font-semibold border-accent-text bg-transparent text-accent-text hover:bg-accent-soft disabled:opacity-50',
   ghost:
-    'border-transparent bg-transparent text-muted hover:bg-surface-2 hover:text-ink disabled:opacity-50',
+    'font-semibold border-transparent bg-transparent text-muted hover:bg-surface-2 hover:text-ink disabled:opacity-50',
+  text: 'border-transparent bg-transparent font-medium text-muted underline decoration-line underline-offset-[5px] hover:text-accent-text hover:decoration-accent-text disabled:opacity-50',
 }
 
 export function buttonClass({
@@ -36,7 +44,8 @@ export function buttonClass({
   size = 'md',
   className = '',
 }: { variant?: ButtonVariant; size?: ButtonSize; className?: string } = {}) {
-  return `${BUTTON_BASE} ${BUTTON_SIZES[size]} ${BUTTON_VARIANTS[variant]} ${className}`
+  const sizing = variant === 'text' ? TEXT_BUTTON_SIZE : BUTTON_SIZES[size]
+  return `${BUTTON_BASE} ${sizing} ${BUTTON_VARIANTS[variant]} ${className}`
 }
 
 type ButtonStyle = { variant?: ButtonVariant; size?: ButtonSize }
@@ -61,6 +70,9 @@ export function ButtonLink({
 }
 
 export const cardClass = 'rounded-[14px] border border-line-soft bg-surface'
+
+// The raised "sheet": reserved for the one thing on a screen that matters most.
+export const sheetClass = 'rounded-[4px] bg-surface shadow-sheet'
 
 export const inputClass =
   'w-full min-h-11 rounded-[10px] border border-line bg-surface px-3 text-[15px] font-normal text-ink placeholder:text-subtle disabled:opacity-60'
@@ -180,21 +192,26 @@ export function StageChip({ status }: { status: DealStatus }) {
   return <Chip tone={stage.tone}>{stage.label}</Chip>
 }
 
-export function Monogram({ name, size = 'md' }: { name: string; size?: 'md' | 'lg' }) {
-  const letters = name
-    .split(/\s+/)
-    .filter((w) => /^[a-z0-9]/i.test(w))
-    .slice(0, 2)
-    .map((w) => w[0].toUpperCase())
-    .join('')
+type BrandMarkSize = 'sm' | 'md' | 'lg' | 'xl'
+
+const BRAND_MARK_SIZES: Record<BrandMarkSize, string> = {
+  sm: 'size-9 rounded-[8px] text-[15px]',
+  md: 'size-11 rounded-[10px] text-[18px]',
+  lg: 'size-[52px] rounded-[12px] text-[21px]',
+  xl: 'size-[72px] rounded-[16px] text-[30px]',
+}
+
+// A brand's mark. Until stored logos exist, it's the brand's initials on a
+// deep color keyed to its name, so a brand looks the same on every screen.
+// The inset ring keeps the darkest marks visible on the dark-mode background.
+export function BrandMark({ name, size = 'md' }: { name: string; size?: BrandMarkSize }) {
   return (
     <span
       aria-hidden="true"
-      className={`grid shrink-0 place-items-center bg-surface-2 font-display font-bold text-ink ${
-        size === 'lg' ? 'size-12 rounded-xl text-xl' : 'size-10 rounded-[10px] text-[17px]'
-      }`}
+      style={{ backgroundColor: brandMarkColor(name) }}
+      className={`grid shrink-0 place-items-center font-display font-bold text-white ring-1 ring-white/10 ring-inset ${BRAND_MARK_SIZES[size]}`}
     >
-      {letters || '?'}
+      {brandInitials(name)}
     </span>
   )
 }
@@ -219,16 +236,11 @@ export function PageHeader({
   )
 }
 
-export function Logo({ href = '/', compact = false }: { href?: string; compact?: boolean }) {
+// The wordmark alone, like a masthead. (The red NC square stays as the favicon.)
+export function Logo({ href = '/' }: { href?: string }) {
   return (
-    <Link href={href} className="-my-[7px] flex items-center gap-2.5 py-[7px] text-ink no-underline">
-      <span
-        aria-hidden="true"
-        className="grid size-[30px] place-items-center rounded-lg bg-accent font-display text-base font-bold text-white"
-      >
-        NC
-      </span>
-      <span className={`display text-[22px] whitespace-nowrap ${compact ? 'sr-only sm:not-sr-only' : ''}`}>NIL Copilot</span>
+    <Link href={href} className="flex min-h-11 items-center text-ink no-underline">
+      <span className="display text-[22px] whitespace-nowrap md:text-[24px]">NIL Copilot</span>
     </Link>
   )
 }

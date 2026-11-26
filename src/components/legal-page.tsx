@@ -9,7 +9,7 @@ export function LegalPage({ title, children }: { title: string; children: ReactN
   return (
     <div className="min-h-screen bg-bg">
       <header className="mx-auto max-w-[760px] px-5 py-5 sm:px-8">
-        <Logo compact />
+        <Logo />
       </header>
       <main className="mx-auto flex max-w-[760px] flex-col gap-8 px-5 pb-16 sm:px-8">
         <div className="flex flex-col gap-2">

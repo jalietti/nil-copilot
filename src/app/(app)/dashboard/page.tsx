@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { needsFollowUp } from '@/lib/deal-follow-up'
 import { DEAL_GROUPS, dealStage, groupDeals, isDealGroupKey, type DealGroupKey } from '@/lib/deal-stage'
 import { relativeTime } from '@/lib/relative-time'
-import { ButtonLink, Monogram, PageHeader, StageChip, cardClass } from '@/components/ui'
+import { ButtonLink, BrandMark, PageHeader, StageChip, cardClass } from '@/components/ui'
 import { ChevronRightIcon, PlusIcon } from '@/components/icons'
 import type { Brand, Deal, Message } from '@/lib/supabase/types'
 import { FollowUpPrompt } from './follow-up-prompt'
@@ -182,7 +182,7 @@ export default async function DashboardPage({ searchParams }: PageProps<'/dashbo
                         href={`/deals/${deal.id}`}
                         className="flex items-center gap-3.5 px-[18px] py-3.5 hover:bg-surface-2"
                       >
-                        <Monogram name={deal.brands.name} />
+                        <BrandMark name={deal.brands.name} />
                         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                           <span className="text-[16px] font-semibold text-ink">{deal.brands.name}</span>
                           <span className="text-[14px] text-muted">
