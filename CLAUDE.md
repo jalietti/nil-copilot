@@ -34,6 +34,11 @@ decisions — do not re-derive, relitigate, or "improve" them.
   "not legal advice — talk to your DSO/international office" disclaimer). Never
   remove or bury this step.
 
+## Quality bar
+
+**Solid:** tests for logic, plan multi-file changes, code review before each
+commit. The repo is public and has real pilot users.
+
 ## Stack (v1)
 
 Next.js (App Router, TypeScript) on Vercel · Supabase (Postgres, Auth, storage,
