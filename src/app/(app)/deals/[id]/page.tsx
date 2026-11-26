@@ -21,7 +21,11 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
   const deal = dealRow as unknown as Deal & { brands: Brand }
 
   const [{ data: messages }, { data: match }, { data: profile }] = await Promise.all([
-    supabase.from('messages').select('*').eq('deal_id', id).order('created_at', { ascending: true }),
+    supabase
+      .from('messages')
+      .select('*')
+      .eq('deal_id', id)
+      .order('created_at', { ascending: true }),
     supabase
       .from('brand_matches')
       .select('contact_email')

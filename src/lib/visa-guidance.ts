@@ -51,6 +51,7 @@ export function getVisaGuidance(status: CitizenshipStatus): VisaGuidance | null 
 // athletes whose visa status means NIL income needs their school's sign-off.
 // Informational only: it never blocks anything and makes no claim about what
 // is allowed — it points to the DSO, with the same disclaimer as onboarding.
+const REMINDER_DISCLAIMER = 'General information, not legal or immigration advice.'
 const REMINDER_STATUSES = new Set<CitizenshipStatus>(['f1_visa', 'other_visa'])
 const REMINDER_DEAL_STATUSES = new Set<DealStatus>(['reply_received', 'negotiating', 'agreed'])
 
@@ -65,9 +66,11 @@ export function dealVisaReminder(
 ): DealVisaReminder | null {
   if (!citizenship || !REMINDER_STATUSES.has(citizenship)) return null
   if (!REMINDER_DEAL_STATUSES.has(dealStatus)) return null
+  // The message already says "talk to your DSO", so the deal reminder's
+  // disclaimer is only the not-legal-advice line: the instruction is said once.
   return {
     message:
-      'Before you agree to or start this deal, check it with your Designated School Official (DSO) or international student office — NIL work can affect your visa status.',
-    disclaimer: DISCLAIMER,
+      'Before you agree to or start this deal, check it with your Designated School Official (DSO) or international student office. NIL work can affect your visa status.',
+    disclaimer: REMINDER_DISCLAIMER,
   }
 }

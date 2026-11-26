@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activeDraft, canMarkSent, isSent } from '@/lib/deal-thread'
+import { activeDraft, canMarkSent, isSent, isUnsentFirstDraft, pasteMode } from '@/lib/deal-thread'
 import type { MessageDirection } from '@/lib/supabase/types'
 
 const SENT = '2026-10-01T12:00:00Z'
@@ -32,7 +32,11 @@ describe('activeDraft', () => {
   })
 
   it('is the unsent counter after a pasted reply', () => {
-    const thread = [msg('a', 'outbound_draft', SENT), msg('b', 'inbound_pasted'), msg('c', 'outbound_draft')]
+    const thread = [
+      msg('a', 'outbound_draft', SENT),
+      msg('b', 'inbound_pasted'),
+      msg('c', 'outbound_draft'),
+    ]
     expect(activeDraft(thread)?.id).toBe('c')
   })
 
@@ -47,7 +51,11 @@ describe('activeDraft', () => {
 })
 
 describe('canMarkSent', () => {
-  const thread = [msg('a', 'outbound_draft'), msg('b', 'inbound_pasted'), msg('c', 'outbound_draft')]
+  const thread = [
+    msg('a', 'outbound_draft'),
+    msg('b', 'inbound_pasted'),
+    msg('c', 'outbound_draft'),
+  ]
 
   it('allows the live draft', () => {
     expect(canMarkSent(thread, 'c')).toBe(true)
@@ -58,7 +66,9 @@ describe('canMarkSent', () => {
   })
 
   it('rejects a pasted brand reply', () => {
-    expect(canMarkSent([msg('a', 'outbound_draft', SENT), msg('b', 'inbound_pasted')], 'b')).toBe(false)
+    expect(canMarkSent([msg('a', 'outbound_draft', SENT), msg('b', 'inbound_pasted')], 'b')).toBe(
+      false,
+    )
   })
 
   it('rejects a draft already marked sent (double click, stale tab)', () => {
@@ -75,5 +85,39 @@ describe('isSent', () => {
     expect(isSent(msg('a', 'outbound_draft', SENT))).toBe(true)
     expect(isSent(msg('a', 'outbound_draft'))).toBe(false)
     expect(isSent(msg('a', 'inbound_pasted'))).toBe(false)
+  })
+})
+
+describe('pasteMode', () => {
+  it('is hidden with no messages', () => {
+    expect(pasteMode([], false)).toBe('hidden')
+  })
+
+  it('is folded for an unsent first draft, so a reply can still be pasted', () => {
+    const thread = [msg('a', 'outbound_draft')]
+    expect(pasteMode(thread, false)).toBe('folded')
+    expect(pasteMode(thread, true)).toBe('open')
+    expect(isUnsentFirstDraft(thread)).toBe(true)
+  })
+
+  it('is open once the first email is sent and no reply is in', () => {
+    const thread = [msg('a', 'outbound_draft', SENT)]
+    expect(pasteMode(thread, false)).toBe('open')
+    expect(isUnsentFirstDraft(thread)).toBe(false)
+  })
+
+  it('is folded while a counter draft is live', () => {
+    const thread = [
+      msg('a', 'outbound_draft', SENT),
+      msg('b', 'inbound_pasted'),
+      msg('c', 'outbound_draft'),
+    ]
+    expect(pasteMode(thread, false)).toBe('folded')
+    expect(isUnsentFirstDraft(thread)).toBe(false)
+  })
+
+  it('is open after a reply is pasted', () => {
+    const thread = [msg('a', 'outbound_draft', SENT), msg('b', 'inbound_pasted')]
+    expect(pasteMode(thread, false)).toBe('open')
   })
 })

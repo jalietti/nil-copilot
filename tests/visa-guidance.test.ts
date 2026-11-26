@@ -35,6 +35,12 @@ describe('dealVisaReminder', () => {
     }
   })
 
+  it('tells the athlete to see their DSO exactly once', () => {
+    const reminder = dealVisaReminder('f1_visa', 'negotiating')!
+    expect(reminder.message).toMatch(/Designated School Official \(DSO\)/)
+    expect(reminder.disclaimer).not.toMatch(/DSO|Designated School Official|international student office/)
+  })
+
   it('stays quiet before anything is on the table, after it ends, and for other statuses', () => {
     expect(dealVisaReminder('f1_visa', 'draft')).toBeNull()
     expect(dealVisaReminder('f1_visa', 'sent')).toBeNull()
