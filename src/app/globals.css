@@ -37,6 +37,8 @@
   /* The one raised surface style: a hairline plus a soft drop, used only where
      elevation means something (your next move, the draft you'll send). */
   --sheet-shadow: 0 1px 0 #d0d5d9, 0 24px 48px -32px rgba(22, 33, 42, 0.4);
+  /* Height of the phone tab bar, so bars pinned above it line up exactly. */
+  --tabbar-h: calc(58px + max(env(safe-area-inset-bottom), 12px));
   color-scheme: light;
 }
 

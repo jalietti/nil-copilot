@@ -89,7 +89,7 @@ export function AppSidebar({ name, matchesToReview }: { name: string; matchesToR
       {/* Phones: bottom tab bar, frosted, above the home indicator. */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-30 flex justify-center gap-16 border-t border-line-soft/70 bg-bg/85 pt-2 pr-[env(safe-area-inset-right)] pb-[max(env(safe-area-inset-bottom),12px)] pl-[env(safe-area-inset-left)] backdrop-blur-xl backdrop-saturate-150 md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 flex h-[var(--tabbar-h)] justify-center gap-16 border-t border-line-soft/70 bg-bg/85 pt-2 pr-[env(safe-area-inset-right)] pb-[max(env(safe-area-inset-bottom),12px)] pl-[env(safe-area-inset-left)] backdrop-blur-xl backdrop-saturate-150 md:hidden"
       >
         {items.map(({ href, label, Icon, active, count }) => (
           <Link
