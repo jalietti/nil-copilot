@@ -32,6 +32,8 @@
   --band: #16212a;
   --band-ink: #e7ecef;
   --band-muted: #a3b0ba;
+  /* Bronco Red lifted for text on the dark band (6.2:1 or better on --band in both schemes). */
+  --band-accent: #f08a99;
   /* The one raised surface style: a hairline plus a soft drop, used only where
      elevation means something (your next move, the draft you'll send). */
   --sheet-shadow: 0 1px 0 #d0d5d9, 0 24px 48px -32px rgba(22, 33, 42, 0.4);
@@ -94,6 +96,7 @@
   --color-band: var(--band);
   --color-band-ink: var(--band-ink);
   --color-band-muted: var(--band-muted);
+  --color-band-accent: var(--band-accent);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-barlow-condensed), var(--font-inter), sans-serif;
   --font-serif: var(--font-instrument-serif), Georgia, serif;

@@ -43,10 +43,10 @@ export function ContactEmail() {
 export function LegalLinks() {
   return (
     <nav aria-label="Legal" className="flex gap-4">
-      <Link href="/privacy" className="hover:text-ink">
+      <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-ink">
         Privacy
       </Link>
-      <Link href="/terms" className="hover:text-ink">
+      <Link href="/terms" className="inline-flex min-h-11 items-center hover:text-ink">
         Terms
       </Link>
     </nav>
@@ -57,7 +57,7 @@ function LegalFooter() {
   return (
     <footer className="border-t border-line-soft">
       <div className="mx-auto flex max-w-[760px] flex-wrap justify-between gap-3 px-5 py-6 text-sm text-muted sm:px-8">
-        <Link href="/" className="hover:text-ink">
+        <Link href="/" className="inline-flex min-h-11 items-center hover:text-ink">
           NIL Copilot
         </Link>
         <LegalLinks />
