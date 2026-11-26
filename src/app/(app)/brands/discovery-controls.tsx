@@ -13,11 +13,12 @@ const REFRESH_MS = 5000
 const ERROR_SLOT_ID = 'discovery-error-slot'
 
 interface Props {
+  className?: string
   // Computed server-side: queued/running and not stale.
   inFlight: boolean
 }
 
-export function DiscoveryControls({ inFlight }: Props) {
+export function DiscoveryControls({ inFlight, className }: Props) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
@@ -45,7 +46,7 @@ export function DiscoveryControls({ inFlight }: Props) {
 
   return (
     <>
-      <Button onClick={handleClick} disabled={pending || inFlight}>
+      <Button className={className} onClick={handleClick} disabled={pending || inFlight}>
         {!inFlight && <PlusIcon size={18} />}
         {inFlight ? 'Researching…' : pending ? 'Starting…' : 'Find more brands'}
       </Button>

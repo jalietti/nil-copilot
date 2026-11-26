@@ -1,167 +1,93 @@
 'use client'
 
-import { useState, useTransition } from 'react'
-import type { Brand, BrandMatch } from '@/lib/supabase/types'
-import { Button, Field, FieldError, BrandMark, cardClass, inputClass } from '@/components/ui'
-import { CheckIcon, ExternalIcon, InfoIcon } from '@/components/icons'
-import { addContactEmail, dismissMatch, startDeal } from './actions'
+import { useTransition } from 'react'
+import { useRouter } from 'next/navigation'
+import { Button } from '@/components/ui'
+import { useAddEmail } from './add-email'
+import { ArrowRightIcon } from '@/components/icons'
+import { dismissMatch, startDeal } from './actions'
 
 const SHIMMER = 'bg-[linear-gradient(90deg,var(--surface-2)_0%,var(--line-soft)_50%,var(--surface-2)_100%)] bg-[length:200%_100%] animate-shimmer'
 
-export function MatchCard({
-  match,
-  brand,
-  isNew,
+// The report's footer. On phones it is a frosted bar pinned above the app tab
+// bar (offset by the shared --tabbar-h, which includes the bottom inset); from
+// md up it is the last row of the report sheet.
+export function MatchActions({
+  matchId,
+  hasContactEmail,
+  canOpenDeal,
+  searchFocus,
+  nextMatchId,
 }: {
-  match: BrandMatch
-  brand: Brand
-  isNew: boolean
+  matchId: string
+  hasContactEmail: boolean
+  canOpenDeal: boolean
+  searchFocus: string | null
+  // The match to show after this one is dismissed; null when none is left.
+  nextMatchId: string | null
 }) {
+  const router = useRouter()
   const [pending, startTransition] = useTransition()
-  const [adding, setAdding] = useState(false)
-  const [email, setEmail] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const { adding, setAdding } = useAddEmail()
 
-  const contactEmail = match.contact_email ?? brand.contact_email
-  const canOpenDeal = match.status === 'drafting' || match.status === 'contacted'
-
-  function saveEmail(e: React.FormEvent) {
-    e.preventDefault()
-    setError(null)
+  // Dismissing removes ?match=<this id>, so replace the URL: the next match on
+  // desktop (where a report sits beside the list), the list on phones.
+  function dismiss() {
     startTransition(async () => {
-      const result = await addContactEmail(match.id, email)
-      if (result.error) setError(result.error)
-      else setAdding(false)
+      await dismissMatch(matchId)
+      const desktop = window.matchMedia('(min-width: 1024px)').matches
+      router.replace(desktop && nextMatchId ? `/brands?match=${nextMatchId}` : '/brands', {
+        scroll: false,
+      })
     })
   }
 
   return (
-    <li className={`flex flex-col gap-3.5 p-5 ${cardClass}`}>
-      <div className="flex items-start gap-3">
-        <BrandMark name={brand.name} />
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h3 className="text-[17px] font-semibold text-ink">{brand.name}</h3>
-          <a
-            href={`https://${brand.domain}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="-my-3 inline-flex items-center gap-1 py-3 text-[13px] text-muted hover:text-ink"
-          >
-            {brand.domain}
-            <ExternalIcon size={14} />
-          </a>
-        </div>
-        {isNew && (
-          <span className="shrink-0 rounded-full bg-accent-soft px-2 py-1 text-[12px] font-bold tracking-wide text-accent-text uppercase">
-            New
-          </span>
-        )}
-      </div>
-
-      {match.search_focus && (
-        <p className="text-[13px] text-muted">From your search: {match.search_focus}</p>
+    <footer className="fixed inset-x-0 bottom-[var(--tabbar-h)] z-20 flex items-center gap-3 border-t border-line-soft/70 bg-bg/85 px-5 py-3 backdrop-blur-xl backdrop-saturate-150 sm:px-8 md:static md:flex-wrap md:justify-between md:gap-5 md:border-line-soft md:bg-surface-2 md:px-9 md:py-5 md:backdrop-blur-none">
+      {searchFocus && (
+        <p className="hidden text-[13px] text-subtle md:block">
+          Found by your search for <em className="serif text-base text-ink">{searchFocus}</em>
+        </p>
       )}
-
-      {brand.description && (
-        <p className="text-[15px] leading-relaxed text-muted">{brand.description}</p>
-      )}
-
-      <div className="flex flex-col gap-1 rounded-[10px] bg-surface-2 p-3">
-        <span className="eyebrow text-[11px]">Why it fits you</span>
-        <span className="text-[15px] leading-snug text-ink">{match.fit_reason}</span>
-      </div>
-
-      <div className="flex-1" />
-
-      {contactEmail ? (
-        <span className="flex items-center gap-1.5 text-[13px] text-muted">
-          <CheckIcon size={16} className="shrink-0 text-agreed" />
-          {match.contact_email
-            ? `Using ${match.contact_email} (added by you)`
-            : `Contact: ${contactEmail}`}
-        </span>
-      ) : (
-        <span className="flex items-center gap-1.5 text-[13px] text-muted">
-          <InfoIcon size={16} className="shrink-0" />
-          No contact email found yet. Check their site footer or Instagram bio.
-        </span>
-      )}
-
-      <div className="flex gap-2">
-        {contactEmail ? (
+      <div className="flex flex-1 items-center gap-3 md:ml-auto md:flex-none md:gap-6">
+        <Button variant="text" className="px-1.5" disabled={pending} onClick={dismiss}>
+          Not for me
+        </Button>
+        {hasContactEmail ? (
           <Button
-            variant="outline"
-            className="flex-1"
+            size="lg"
+            className="flex-1 md:flex-none"
             disabled={pending}
-            onClick={() => startTransition(() => startDeal(match.id).then(() => undefined))}
+            onClick={() => startTransition(() => startDeal(matchId).then(() => undefined))}
           >
             {canOpenDeal ? 'Open deal' : 'Draft outreach'}
+            <ArrowRightIcon size={18} />
           </Button>
         ) : (
           <Button
-            variant="outline"
-            className="flex-1"
-            disabled={pending}
+            size="lg"
+            className="flex-1 md:flex-none"
+            disabled={pending || adding}
             onClick={() => setAdding(true)}
           >
             Add email to draft
           </Button>
         )}
-        <Button
-          variant="ghost"
-          disabled={pending}
-          onClick={() => startTransition(() => dismissMatch(match.id))}
-        >
-          Not for me
-        </Button>
       </div>
-
-      {adding && (
-        <form onSubmit={saveEmail} className="flex flex-col gap-2">
-          <Field label="Contact email" hint="Only you see this.">
-            <input
-              type="email"
-              required
-              autoFocus
-              placeholder={`partnerships@${brand.domain}`}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className={inputClass}
-            />
-          </Field>
-          {error && <FieldError>{error}</FieldError>}
-          <div className="flex gap-2">
-            <Button type="submit" variant="outline" disabled={pending}>
-              {pending ? 'Checking…' : 'Save'}
-            </Button>
-            <Button type="button" variant="ghost" onClick={() => setAdding(false)}>
-              Cancel
-            </Button>
-          </div>
-        </form>
-      )}
-    </li>
+    </footer>
   )
 }
 
-// Rendered while a run is in flight, appended after the real cards.
-export function MatchCardSkeleton() {
+// Rendered in the list while a run is in flight, after the real rows.
+export function MatchRowSkeleton() {
   return (
-    <li
-      aria-hidden="true"
-      className="flex flex-col gap-3.5 rounded-[14px] border border-dashed border-line p-5"
-    >
-      <div className="flex items-center gap-3">
-        <span className={`size-10 shrink-0 rounded-[10px] ${SHIMMER}`} />
-        <div className="flex flex-1 flex-col gap-2">
-          <span className={`h-3.5 w-3/5 rounded ${SHIMMER}`} />
-          <span className={`h-2.5 w-2/5 rounded ${SHIMMER}`} />
-        </div>
+    <li aria-hidden="true" className="flex items-center gap-3.5 border-b border-line-soft px-3.5 py-4">
+      <span className={`h-5 w-7 shrink-0 rounded ${SHIMMER}`} />
+      <span className={`size-10 shrink-0 rounded-[9px] ${SHIMMER}`} />
+      <div className="flex flex-1 flex-col gap-2">
+        <span className={`h-3.5 w-3/5 rounded ${SHIMMER}`} />
+        <span className={`h-2.5 w-2/5 rounded ${SHIMMER}`} />
       </div>
-      <span className={`h-3 rounded ${SHIMMER}`} />
-      <span className={`h-3 w-4/5 rounded ${SHIMMER}`} />
-      <span className={`h-16 rounded-[10px] ${SHIMMER}`} />
-      <span className="text-[13px] text-muted">Arriving…</span>
     </li>
   )
 }
