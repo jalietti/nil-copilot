@@ -3,8 +3,9 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
-import { AuthShell } from '@/components/auth-shell'
-import { Field, Notice, inputClass } from '@/components/ui'
+import { AuthShell, authInputClass } from '@/components/auth-shell'
+import { Button, Field, Notice } from '@/components/ui'
+import { ArrowLeftIcon, ArrowRightIcon } from '@/components/icons'
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
@@ -34,10 +35,14 @@ export default function ForgotPasswordPage() {
     return (
       <AuthShell title="Check your email">
         <p className="text-[15px] leading-relaxed text-muted">
-          If there&apos;s an account for <strong className="text-ink">{email}</strong>, we sent a
-          link to reset your password. It can take a few minutes to arrive.
+          If there&apos;s an account for <strong className="text-ink">{email}</strong>, we sent a link to
+          reset your password. It can take a few minutes to arrive.
         </p>
-        <Link href="/login" className="text-sm font-semibold text-accent-text">
+        <Link
+          href="/login"
+          className="inline-flex min-h-11 items-center gap-2 font-semibold text-accent-text underline underline-offset-4"
+        >
+          <ArrowLeftIcon size={16} aria-hidden />
           Back to log in
         </Link>
       </AuthShell>
@@ -54,21 +59,23 @@ export default function ForgotPasswordPage() {
           <input
             type="email"
             required
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className={inputClass}
+            className={authInputClass}
           />
         </Field>
         {error && <Notice tone="error">{error}</Notice>}
-        <button
-          type="submit"
-          disabled={loading}
-          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-transparent bg-accent text-[15px] font-semibold text-accent-ink transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-subtle"
-        >
+        <Button type="submit" size="lg" disabled={loading} className="w-full">
           {loading ? 'Sending…' : 'Send reset link'}
-        </button>
+          {!loading && <ArrowRightIcon size={18} />}
+        </Button>
       </form>
-      <Link href="/login" className="text-sm text-muted">
+      <Link
+        href="/login"
+        className="inline-flex min-h-11 items-center gap-2 border-t border-line-soft pt-2 text-[15px] text-muted"
+      >
+        <ArrowLeftIcon size={16} aria-hidden />
         Back to <span className="font-semibold text-accent-text">log in</span>
       </Link>
     </AuthShell>

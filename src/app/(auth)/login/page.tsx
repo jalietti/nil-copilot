@@ -5,8 +5,9 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { ResendConfirmation } from '@/components/resend-confirmation'
-import { AuthShell } from '@/components/auth-shell'
-import { Field, Notice, inputClass } from '@/components/ui'
+import { AuthShell, authInputClass } from '@/components/auth-shell'
+import { Button, Field, Notice } from '@/components/ui'
+import { ArrowRightIcon } from '@/components/icons'
 
 export default function LoginPage() {
   return (
@@ -54,43 +55,48 @@ function LoginForm() {
           <input
             type="email"
             required
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className={inputClass}
+            className={authInputClass}
           />
         </Field>
         <Field label="Password">
           <input
             type="password"
             required
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className={inputClass}
+            className={authInputClass}
           />
         </Field>
-        <Link href="/forgot-password" className="-mt-2 self-end text-[13px] text-accent-text">
+        <Link
+          href="/forgot-password"
+          className="-mt-3 inline-flex min-h-11 items-center self-end text-sm font-medium text-accent-text underline underline-offset-4"
+        >
           Forgot password?
         </Link>
         {error && <Notice tone="error">{error}</Notice>}
         {!error && linkFailed && (
           <Notice>
-            That email link couldn&apos;t sign you in — it may have expired, or been opened in a
-            different browser than the one you signed up in. If you were confirming your email,
-            it&apos;s probably confirmed already: try logging in. Otherwise, resend it below.
+            That email link couldn&apos;t sign you in — it may have expired, or been opened in a different
+            browser than the one you signed up in. If you were confirming your email, it&apos;s probably
+            confirmed already: try logging in. Otherwise, resend it below.
           </Notice>
         )}
         {(needsConfirmation || linkFailed) && <ResendConfirmation email={email} />}
-        <button
-          type="submit"
-          disabled={loading}
-          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-transparent bg-accent text-[15px] font-semibold text-accent-ink transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-subtle"
-        >
+        <Button type="submit" size="lg" disabled={loading} className="w-full">
           {loading ? 'Logging in…' : 'Log in'}
-        </button>
+          {!loading && <ArrowRightIcon size={18} />}
+        </Button>
       </form>
-      <p className="text-sm text-muted">
+      <p className="flex flex-wrap items-center gap-x-2 border-t border-line-soft pt-2 text-[15px] text-muted">
         New here?{' '}
-        <Link href="/signup" className="font-semibold text-accent-text">
+        <Link
+          href="/signup"
+          className="inline-flex min-h-11 items-center font-semibold text-accent-text underline underline-offset-4"
+        >
           Create an account
         </Link>
       </p>

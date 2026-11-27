@@ -13,7 +13,7 @@ export default async function ResetPasswordPage() {
   if (!user) redirect('/login')
 
   return (
-    <AuthShell title="Choose a new password">
+    <AuthShell title="Choose a new password" subtitle="At least 8 characters. Then you are back in.">
       <ResetPasswordForm />
     </AuthShell>
   )
