@@ -90,6 +90,7 @@ export default async function BrandsPage({
       id: m.id,
       rank: index + 1,
       name: m.brands.name,
+      logoPath: m.brands.logo_path,
       description: m.brands.description,
       isNew:
         m.status === 'suggested' && now.getTime() - new Date(m.created_at).getTime() < NEW_PILL_MS,
@@ -103,7 +104,7 @@ export default async function BrandsPage({
   return (
     <div className="flex flex-col gap-6">
       <ReportNavigation matchId={selected?.id ?? null} reportOnly={reportOnly} />
-      <div className={`${reportOnly ? 'hidden lg:flex' : 'flex'} flex-col gap-6`}>
+      <div className={`${reportOnly ? 'hidden xl:flex' : 'flex'} flex-col gap-6`}>
         <header>
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
             <div className="flex max-w-2xl flex-col gap-3">
@@ -162,11 +163,11 @@ export default async function BrandsPage({
           </p>
         </div>
       ) : (
-        <div className="lg:grid lg:grid-cols-[minmax(260px,380px)_minmax(0,1fr)] lg:items-start lg:gap-10">
+        <div className="xl:grid xl:grid-cols-[minmax(260px,380px)_minmax(0,1fr)] xl:items-start xl:gap-10">
           <div
             id="match-list"
             tabIndex={-1}
-            className={`outline-none ${reportOnly ? 'hidden lg:block' : ''}`}
+            className={`outline-none ${reportOnly ? 'hidden xl:block' : ''}`}
           >
             <MatchList rows={rows}>
               {inFlight && (
@@ -178,7 +179,7 @@ export default async function BrandsPage({
             </MatchList>
           </div>
           {selected && (
-            <div className={reportOnly ? 'max-lg:-mt-7' : 'hidden lg:block'}>
+            <div className={reportOnly ? 'max-xl:-mt-7' : 'hidden xl:block'}>
               <ScoutingReport
                 key={selected.id}
                 match={selected}

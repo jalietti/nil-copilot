@@ -17,6 +17,12 @@ describe('buildCsp', () => {
     )
   })
 
+  it('loads images only from self, inline data, and the Supabase origin (brand logos)', () => {
+    expect(directive(prod, 'img-src')).toBe("img-src 'self' data: blob: https://proj.supabase.co")
+    const noSupabase = buildCsp({ nonce: 'n', isDev: false, supabaseUrl: undefined })
+    expect(directive(noSupabase, 'img-src')).toBe("img-src 'self' data: blob:")
+  })
+
   it('keeps the lockdown directives', () => {
     for (const d of ["object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", 'upgrade-insecure-requests']) {
       expect(prod).toContain(d)

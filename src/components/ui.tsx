@@ -1,8 +1,10 @@
 import Link from 'next/link'
 import { Children, cloneElement, isValidElement, useId, type ComponentProps, type ReactNode } from 'react'
 import { brandInitials, brandMarkColor } from '@/lib/brand-mark'
+import { brandLogoUrl } from '@/lib/brand-logo-url'
 import { dealStage, type StageTone } from '@/lib/deal-stage'
 import type { DealStatus } from '@/lib/supabase/types'
+import { BrandLogoImage } from './brand-logo-image'
 import { AlertIcon, InfoIcon } from './icons'
 
 // Shared building blocks. Rules they encode:
@@ -237,11 +239,24 @@ const BRAND_MARK_SIZES: Record<BrandMarkSize, string> = {
   xl: 'size-[72px] rounded-[16px] text-[30px]',
 }
 
-// A brand's mark. Until stored logos exist, it's the brand's initials on a
-// deep color keyed to its name, so a brand looks the same on every screen.
-// The inset ring keeps the darkest marks visible on the dark-mode background.
-export function BrandMark({ name, size = 'md' }: { name: string; size?: BrandMarkSize }) {
-  return (
+// Pixel edge per size, for the logo <img> width/height.
+const BRAND_MARK_PX: Record<BrandMarkSize, number> = { sm: 36, md: 44, lg: 52, xl: 72 }
+
+// A brand's mark: its stored logo on a white tile when discovery found one,
+// otherwise (or if the logo fails to load) its initials on a deep color keyed
+// to its name, so a brand looks the same on every screen. The inset ring
+// keeps the darkest marks visible on the dark-mode background. Decorative:
+// the brand's name is always next to it.
+export function BrandMark({
+  name,
+  size = 'md',
+  logoPath,
+}: {
+  name: string
+  size?: BrandMarkSize
+  logoPath?: string | null
+}) {
+  const initials = (
     <span
       aria-hidden="true"
       style={{ backgroundColor: brandMarkColor(name) }}
@@ -249,6 +264,17 @@ export function BrandMark({ name, size = 'md' }: { name: string; size?: BrandMar
     >
       {brandInitials(name)}
     </span>
+  )
+  const src = brandLogoUrl(logoPath)
+  if (!src) return initials
+  return (
+    <BrandLogoImage
+      key={src}
+      src={src}
+      px={BRAND_MARK_PX[size]}
+      className={BRAND_MARK_SIZES[size]}
+      fallback={initials}
+    />
   )
 }
 

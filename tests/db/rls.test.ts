@@ -173,6 +173,14 @@ describe('shared and service-only tables', () => {
     ).rejects.toThrow(/permission denied/)
   })
 
+  it('authenticated cannot point a brand at a different logo (0017)', async () => {
+    await expect(
+      asA((tx) =>
+        tx.query(`update brands set logo_path = 'evil.png', logo_checked_at = now() where id = $1`, [BRAND]),
+      ),
+    ).rejects.toThrow(/permission denied/)
+  })
+
   it('authenticated cannot read or write invite codes', async () => {
     await expect(asA((tx) => tx.query('select * from invite_codes'))).rejects.toThrow(
       /permission denied/,

@@ -41,7 +41,7 @@ at Vercel, Supabase, Inngest, Sentry, PostHog, Anthropic, and Tavily.
 1. supabase.com → **New project**. Pick a region near your users (e.g.
    `us-west-1` / `us-east-1`) and generate a strong database password. Save the
    password in your password manager, not in the repo.
-2. Apply every migration in `supabase/migrations/` (0001 → 0016 as of this writing, in order) from
+2. Apply every migration in `supabase/migrations/` (0001 → 0017 as of this writing, in order) from
    your laptop:
 
    ```bash
@@ -50,7 +50,7 @@ at Vercel, Supabase, Inngest, Sentry, PostHog, Anthropic, and Tavily.
    npx supabase db push                            # prompts for the database password
    ```
 
-   `db push` must list every file in `supabase/migrations/` (0001 through 0016) and finish without errors.
+   `db push` must list every file in `supabase/migrations/` (0001 through 0017) and finish without errors.
 3. Check it worked (**SQL Editor**):
 
    ```sql
@@ -58,7 +58,13 @@ at Vercel, Supabase, Inngest, Sentry, PostHog, Anthropic, and Tavily.
    select column_name from information_schema.columns
     where table_name = 'messages' and column_name = 'sent_at';  -- 1 row (0015 applied)
    select public.keepalive();                         -- a timestamp (0016 applied)
+   select public from storage.buckets where id = 'brand-logos';  -- true (0017 applied)
    ```
+
+   Logos arrive only through discovery: a brand gets one the next time a
+   discovery run stores it or picks it from the cache. Brands already sitting
+   behind existing matches or deals keep their initials until then (there is
+   no backfill job).
 
 4. Where the keys come from (**Project Settings → API Keys**, plus **Data API**
    for the URL):

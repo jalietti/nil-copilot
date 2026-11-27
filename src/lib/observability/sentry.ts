@@ -22,3 +22,9 @@ export function initSentry(): void {
 export function reportError(error: unknown, tags: Record<string, string>): void {
   Sentry.captureException(error, { tags })
 }
+
+// Serverless steps (Inngest on Vercel) can freeze as soon as they return, so
+// a step that reports an error and carries on must flush before returning.
+export async function flushErrors(): Promise<void> {
+  await Sentry.flush(2000)
+}

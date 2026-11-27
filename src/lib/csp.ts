@@ -35,7 +35,8 @@ export function buildCsp({
     // Styles keep 'unsafe-inline': React style attributes need it, and a
     // nonce here would disable it. Style injection can't run code.
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    // Stored brand logos come from Supabase Storage (0017); never brand sites.
+    `img-src 'self' data: blob:${supabaseOrigin ? ` ${supabaseOrigin}` : ''}`,
     "font-src 'self'",
     `connect-src ${connect.filter(Boolean).join(' ')}`,
     "worker-src 'self' blob:",

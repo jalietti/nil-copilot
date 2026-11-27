@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from 'react'
 
-const PHONE_QUERY = '(max-width: 1023px)'
+// Below xl the list and the report show one at a time (no split view).
+const PHONE_QUERY = '(max-width: 1279px)'
 
 // Moves scroll and focus when the selected match changes. Phones swap between
 // the list and a full-screen report, so they land at the top and focus the

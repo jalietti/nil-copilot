@@ -35,7 +35,7 @@ export function MatchActions({
   function dismiss() {
     startTransition(async () => {
       await dismissMatch(matchId)
-      const desktop = window.matchMedia('(min-width: 1024px)').matches
+      const desktop = window.matchMedia('(min-width: 1280px)').matches
       router.replace(desktop && nextMatchId ? `/brands?match=${nextMatchId}` : '/brands', {
         scroll: false,
       })

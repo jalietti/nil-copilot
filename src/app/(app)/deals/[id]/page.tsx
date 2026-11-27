@@ -43,6 +43,7 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
       dealId={deal.id}
       dealStatus={deal.status}
       brandName={brand.name}
+      brandLogoPath={brand.logo_path}
       domain={brand.domain}
       contactEmail={match?.contact_email ?? brand.contact_email}
       messages={(messages ?? []) as Message[]}

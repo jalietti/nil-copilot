@@ -31,7 +31,7 @@ function Section({
 }) {
   const ruleClass = {
     ink: "border-ink",
-    "ink-lg": "border-line-soft lg:border-ink",
+    "ink-lg": "border-line-soft xl:border-ink",
     soft: "border-line-soft",
   }[rule];
   return (
@@ -79,38 +79,38 @@ export function ScoutingReport({
     <AddEmailProvider>
       <article
         aria-labelledby="report-title"
-        className={`-mx-5 overflow-hidden sm:-mx-8 lg:mx-0 ${sheetClass} max-lg:rounded-none max-lg:shadow-none`}
+        className={`-mx-5 overflow-hidden sm:-mx-8 xl:mx-0 ${sheetClass} max-xl:rounded-none max-xl:shadow-none`}
       >
-        <h1 className="sr-only lg:hidden">Scouting report for {brand.name}</h1>
-        <header className="bg-band px-5 pt-5 pb-8 text-band-ink sm:px-8 lg:px-9 lg:pt-7 lg:pb-9">
-          <div className="flex items-center justify-between gap-3 lg:items-baseline">
+        <h1 className="sr-only xl:hidden">Scouting report for {brand.name}</h1>
+        <header className="bg-band px-5 pt-5 pb-8 text-band-ink sm:px-8 xl:px-9 xl:pt-7 xl:pb-9">
+          <div className="flex items-center justify-between gap-3 xl:items-baseline">
             <Link
               href="/brands"
-              className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-[15px] font-medium text-band-ink hover:text-band-accent lg:hidden"
+              className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-[15px] font-medium text-band-ink hover:text-band-accent xl:hidden"
             >
               <ArrowLeftIcon size={18} />
               Matches
             </Link>
-            <span className="serif hidden text-xl lg:inline">
+            <span className="serif hidden text-xl xl:inline">
               Scouting report
             </span>
-            <span className="text-xs text-band-muted tabular-nums lg:text-[13px]">
+            <span className="text-xs text-band-muted tabular-nums xl:text-[13px]">
               Match {pad(rank)} of {pad(total)}
-              <span className="hidden lg:inline"> · found {found}</span>
+              <span className="hidden xl:inline"> · found {found}</span>
             </span>
           </div>
-          <p className="serif mt-6 text-xl lg:hidden">Scouting report</p>
-          <div className="mt-4 flex flex-col gap-4 lg:mt-6 lg:flex-row lg:items-center lg:gap-5">
-            <BrandMark name={brand.name} size="xl" />
+          <p className="serif mt-6 text-xl xl:hidden">Scouting report</p>
+          <div className="mt-4 flex flex-col gap-4 xl:mt-6 xl:flex-row xl:items-center xl:gap-5">
+            <BrandMark name={brand.name} size="xl" logoPath={brand.logo_path} />
             <div className="min-w-0">
               <h2
                 id="report-title"
                 tabIndex={-1}
-                className="display outline-none text-[56px] break-words text-white lg:text-[72px]"
+                className="display outline-none text-[56px] break-words text-white xl:text-[72px]"
               >
                 {brand.name}
               </h2>
-              <p className="mt-2.5 text-[13px] text-band-muted lg:text-sm">
+              <p className="mt-2.5 text-[13px] text-band-muted xl:text-sm">
                 <a
                   href={`https://${brand.domain}`}
                   target="_blank"
@@ -127,14 +127,14 @@ export function ScoutingReport({
           </div>
         </header>
 
-        <div className="px-5 pt-7 sm:px-8 lg:px-9 lg:pt-8">
-          <p className="text-xs text-subtle lg:text-[13px]">The read</p>
-          <p className="serif mt-2 max-w-[30ch] text-[29px] leading-[1.14] text-pretty text-ink lg:text-[34px] lg:leading-[1.15]">
+        <div className="px-5 pt-7 sm:px-8 xl:px-9 xl:pt-8">
+          <p className="text-xs text-subtle xl:text-[13px]">The read</p>
+          <p className="serif mt-2 max-w-[30ch] text-[29px] leading-[1.14] text-pretty text-ink xl:text-[34px] xl:leading-[1.15]">
             {match.fit_reason}
           </p>
         </div>
 
-        <div className="grid gap-x-10 gap-y-7 px-5 pt-8 sm:px-8 lg:grid-cols-2 lg:px-9">
+        <div className="grid gap-x-10 gap-y-7 px-5 pt-8 sm:px-8 xl:grid-cols-2 xl:px-9">
           <Section title="Fit with your interests" rule="ink">
             {fits.some((f) => f.fits) ? (
               <ul className="m-0 mt-1.5 list-none p-0">

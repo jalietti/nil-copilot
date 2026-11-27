@@ -105,10 +105,10 @@ export default async function DashboardPage() {
           <div className="flex flex-wrap items-center gap-x-7 gap-y-4 md:flex-nowrap">
             <div className="flex min-w-0 flex-1 basis-full flex-wrap items-center gap-x-6 gap-y-3 md:basis-auto md:flex-nowrap">
               <span className="md:hidden">
-                <BrandMark name={nextDeal.brands.name} size="lg" />
+                <BrandMark name={nextDeal.brands.name} size="lg" logoPath={nextDeal.brands.logo_path} />
               </span>
               <span className="hidden md:block">
-                <BrandMark name={nextDeal.brands.name} size="xl" />
+                <BrandMark name={nextDeal.brands.name} size="xl" logoPath={nextDeal.brands.logo_path} />
               </span>
               <div className="min-w-0 flex-1">
                 <h2 id="next-move" className="text-[13px] font-semibold text-band-accent md:text-accent-text">
@@ -221,7 +221,7 @@ function DealRows({ deals }: { deals: DealWithBrand[] }) {
               className="grid min-h-[68px] grid-cols-[44px_minmax(0,1fr)_16px] items-center gap-x-3.5 py-2 hover:bg-surface-2 md:-mx-3 md:min-h-[76px] md:grid-cols-[44px_minmax(0,1fr)_auto_64px_16px] md:gap-x-[18px] md:rounded-[4px] md:px-3"
             >
               <span className="col-start-1 row-span-2 row-start-1 md:row-span-1">
-                <BrandMark name={deal.brands.name} />
+                <BrandMark name={deal.brands.name} logoPath={deal.brands.logo_path} />
               </span>
               <span className="col-start-2 row-start-1 flex min-w-0 flex-col">
                 <span className="font-semibold text-ink">{deal.brands.name}</span>

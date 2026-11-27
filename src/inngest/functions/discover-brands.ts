@@ -35,6 +35,7 @@ import {
   type ContactLookupDeps,
 } from '@/lib/contact-email'
 import { track } from '@/lib/analytics'
+import { checkBrandLogo, supabaseLogoStore } from '@/lib/brand-logo-store'
 import * as Sentry from '@sentry/nextjs'
 
 const {
@@ -46,6 +47,10 @@ const {
 } = DISCOVERY_LIMITS
 // Cached brands without an email whose contact pages are re-checked per run.
 const CACHED_CONTACT_RECHECKS_PER_RUN = 3
+// Cached brands whose logo is fetched per run, before live research. Capped so
+// a backlog of unchecked brands (e.g. right after 0017 ships) can't delay new
+// matches by minutes; the rest are picked up on later runs.
+const CACHED_LOGO_CHECKS_PER_RUN = 3
 
 const contactDeps: ContactLookupDeps = {
   fetchContactPages: tavilyExtractContactPages,
@@ -76,6 +81,7 @@ export const discoverBrands = inngest.createFunction(
   async ({ event, step }) => {
     const { athleteId, runId } = event.data as { athleteId: string; runId: string }
     const supabase = createAdminClient()
+    const logoStore = supabaseLogoStore(supabase)
 
     // Every Anthropic/Tavily call is recorded against this athlete and run
     // (owner-only api_usage). The context is set inside each step: Inngest
@@ -84,6 +90,22 @@ export const discoverBrands = inngest.createFunction(
     const usage = { source: 'discovery', athleteId, discoveryRunId: runId } as const
     const run = <T>(id: string, fn: () => Promise<T>) =>
       step.run(id, () => withUsageContext(usage, fn))
+
+    // Each brand's logo is looked for once ever, in its own step: a plain
+    // guarded fetch of the brand's own site (no Tavily or Anthropic, so
+    // nothing for api_usage). checkBrandLogo never throws, so a logo can't
+    // fail or retry the run. A failure on our side leaves the brand unchecked
+    // for a later run; after one, this run skips the rest, so an outage costs
+    // one brand's fetch per run instead of every brand's. (The step's memoized
+    // outcome makes the skip replay the same way.)
+    const logoChecked = new Set<string>()
+    let logosPaused = false
+    const checkLogo = async (brand: { id: string; domain: string; logo_checked_at: string | null }) => {
+      if (logosPaused || brand.logo_checked_at || logoChecked.has(brand.domain)) return
+      logoChecked.add(brand.domain)
+      const outcome = await step.run(`logo-${brand.domain}`, () => checkBrandLogo(brand, { store: logoStore }))
+      if (outcome.failed) logosPaused = true
+    }
 
     const interview = await run('load-interview', async () => {
       await supabase
@@ -123,7 +145,7 @@ export const discoverBrands = inngest.createFunction(
       if (focus) return []
       const { data: cached } = await supabase
         .from('brands')
-        .select('id, domain, contact_email, contact_checked_at')
+        .select('id, domain, contact_email, contact_checked_at, logo_checked_at')
         .overlaps('categories', interview.category_tags)
         .not('verified_at', 'is', null)
         .limit(20)
@@ -162,6 +184,9 @@ export const discoverBrands = inngest.createFunction(
           .eq('id', brand.id)
       })
     }
+
+    const logosDue = cached.filter((b) => !b.logo_checked_at).slice(0, CACHED_LOGO_CHECKS_PER_RUN)
+    for (const brand of logosDue) await checkLogo(brand)
 
     // 2. Live research: the athlete's focused search, or this run's share of
     // their industries + interest tags. A focused search goes deeper.
@@ -274,7 +299,7 @@ export const discoverBrands = inngest.createFunction(
               },
               { onConflict: 'domain' },
             )
-            .select('id')
+            .select('id, logo_checked_at')
             .single()
           if (error) throw new Error(error.message)
 
@@ -290,8 +315,13 @@ export const discoverBrands = inngest.createFunction(
             )
             if (matchError) throw new Error(matchError.message)
           }
-          return { brandId: brand.id, matched: evaluation.good_fit }
+          return {
+            brandId: brand.id,
+            matched: evaluation.good_fit,
+            logoCheckedAt: brand.logo_checked_at,
+          }
         })
+        await checkLogo({ id: stored.brandId, domain: candidate.domain, logo_checked_at: stored.logoCheckedAt })
 
         brandsFound += 1
         if (stored.matched) matchedBrandIds.push(stored.brandId)

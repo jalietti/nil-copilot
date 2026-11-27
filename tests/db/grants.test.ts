@@ -59,6 +59,20 @@ describe('authenticated athlete: the app paths still work', () => {
     })
   })
 
+  it('brand marks: reads stored logo columns through the brands embed', async () => {
+    await db.query(
+      `update brands set logo_path = 'ridgeline.test.png', logo_checked_at = now() where id = $1`,
+      [BRAND],
+    )
+    await asA(async (tx) => {
+      const { rows } = await tx.query<{ logo_path: string; checked: boolean }>(
+        `select b.logo_path, b.logo_checked_at is not null as checked
+           from brand_matches m join brands b on b.id = m.brand_id`,
+      )
+      expect(rows).toEqual([{ logo_path: 'ridgeline.test.png', checked: true }])
+    })
+  })
+
   it('discovery: enqueues and reads own runs', async () => {
     await asA(async (tx) => {
       await tx.query('insert into discovery_runs (athlete_id) values ($1) returning id', [A])
@@ -134,6 +148,8 @@ describe('authenticated athlete: denied beyond what policies need', () => {
   it('cannot write the brand cache', async () => {
     await denied(`insert into brands (domain, name) values ('evil.test', 'Evil')`)
     await denied(`update brands set contact_email = 'x@evil.test'`)
+    await denied(`update brands set logo_path = 'evil.png'`)
+    await denied(`update brands set logo_checked_at = null`)
     await denied(`delete from brands`)
   })
 

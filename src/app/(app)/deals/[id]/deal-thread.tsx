@@ -20,6 +20,7 @@ interface Props {
   dealId: string
   dealStatus: DealStatus
   brandName: string
+  brandLogoPath: string | null
   domain: string
   contactEmail: string | null
   messages: Message[]
@@ -30,6 +31,7 @@ export function DealThread({
   dealId,
   dealStatus,
   brandName,
+  brandLogoPath,
   domain,
   contactEmail,
   messages,
@@ -74,10 +76,10 @@ export function DealThread({
 
       <header className="mt-2 flex items-start gap-3.5 md:mt-5 md:items-center md:gap-5">
         <span className="md:hidden">
-          <BrandMark name={brandName} size="lg" />
+          <BrandMark name={brandName} size="lg" logoPath={brandLogoPath} />
         </span>
         <span className="hidden md:block">
-          <BrandMark name={brandName} size="xl" />
+          <BrandMark name={brandName} size="xl" logoPath={brandLogoPath} />
         </span>
         <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
           <h1 className="display max-w-full text-[44px] [overflow-wrap:anywhere] md:text-[88px]">
