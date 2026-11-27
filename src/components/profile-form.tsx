@@ -7,8 +7,8 @@ import { onboardingSchema } from '@/lib/validators/onboarding'
 import { getVisaGuidance } from '@/lib/visa-guidance'
 import { parseFollowers } from '@/lib/followers'
 import type { CitizenshipStatus, Profile } from '@/lib/supabase/types'
-import { CheckIcon } from './icons'
-import { Field, FieldError, Notice, inputClass } from './ui'
+import { CheckIcon, InfoIcon } from './icons'
+import { Button, Field, FieldError, FormSection, Notice, inputClass, type HeadingLevel } from './ui'
 
 export const CITIZENSHIP_OPTIONS: { value: CitizenshipStatus; label: string }[] = [
   { value: 'us_citizen', label: 'US citizen' },
@@ -57,9 +57,7 @@ export function useProfileForm({
 }) {
   const router = useRouter()
   const [fullName, setFullName] = useState(initial?.full_name ?? '')
-  const [citizenship, setCitizenship] = useState<CitizenshipStatus | ''>(
-    initial?.citizenship_status ?? '',
-  )
+  const [citizenship, setCitizenship] = useState<CitizenshipStatus | ''>(initial?.citizenship_status ?? '')
   const [school, setSchool] = useState(initial?.school ?? '')
   const [sport, setSport] = useState(initial?.sport ?? '')
   const [division, setDivision] = useState(initial?.division ?? '')
@@ -191,11 +189,11 @@ export function useProfileForm({
 
 export type ProfileFormState = ReturnType<typeof useProfileForm>
 
-// Step 1 of onboarding ("About you"), also used as the top half of the
-// Account page's profile card.
+// Step 1 of onboarding ("About you"), also the first section of the Account
+// page's profile form.
 export function ProfileStep1Fields({ form }: { form: ProfileFormState }) {
   return (
-    <>
+    <div className="flex flex-col gap-6">
       <Field label="Full name" error={form.fieldErrors.full_name}>
         <input
           required
@@ -215,7 +213,7 @@ export function ProfileStep1Fields({ form }: { form: ProfileFormState }) {
         />
       </Field>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-4">
         <Field label="Sport" error={form.fieldErrors.sport}>
           <input
             required
@@ -224,7 +222,13 @@ export function ProfileStep1Fields({ form }: { form: ProfileFormState }) {
             className={inputClass}
           />
         </Field>
-        <Field label={<>Division <span className="font-normal text-muted">(optional)</span></>}>
+        <Field
+          label={
+            <>
+              Division <span className="font-normal text-muted">(optional)</span>
+            </>
+          }
+        >
           <input
             value={form.division}
             onChange={(e) => form.setDivision(e.target.value)}
@@ -234,11 +238,14 @@ export function ProfileStep1Fields({ form }: { form: ProfileFormState }) {
         </Field>
       </div>
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-semibold text-ink">
-          Followers <span className="text-[13px] font-normal text-muted">Leave blank if none. Small counts are fine.</span>
+      <fieldset className="flex flex-col gap-3 border-t border-line-soft pt-5">
+        <legend className="float-left mb-3 w-full p-0 text-sm font-semibold text-ink">
+          Followers{' '}
+          <span className="block text-[13px] font-normal text-muted sm:inline">
+            Leave blank if none. Small counts are fine.
+          </span>
         </legend>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-4">
           <Field label="Instagram" error={form.fieldErrors.instagram}>
             <input
               inputMode="numeric"
@@ -266,61 +273,89 @@ export function ProfileStep1Fields({ form }: { form: ProfileFormState }) {
           </Field>
         </div>
       </fieldset>
-    </>
+    </div>
   )
 }
 
-// Step 2 of onboarding ("Citizenship and visa"), also used in the Account
-// page's profile card. Asked early on purpose: visa status can make NIL
-// income a serious immigration problem, and athletes need to know before
-// going further. Never skippable, never buried.
-export function ProfileStep2Fields({ form }: { form: ProfileFormState }) {
+// The visa guidance as an editorial note: ink rule, serif headline, readable
+// points, then the disclaimer set apart under a hairline. Always fully visible
+// once a status is picked; never collapsed.
+function VisaGuidanceNote({
+  guidance,
+  level,
+}: {
+  guidance: NonNullable<ProfileFormState['guidance']>
+  level: HeadingLevel
+}) {
+  const Heading = `h${level}` as 'h2' | 'h3' | 'h4'
   return (
-    <>
-      <fieldset className="flex flex-col gap-2.5">
+    <section className="flex flex-col gap-4 border-t border-ink pt-5">
+      <p className="eyebrow">What this means for you</p>
+      <Heading className="serif text-[26px] leading-tight text-pretty md:text-[30px]">
+        {guidance.headline}
+      </Heading>
+      <ul className="flex flex-col gap-3 text-base leading-relaxed text-ink">
+        {guidance.points.map((point) => (
+          <li key={point} className="flex gap-3">
+            <span aria-hidden="true" className="mt-[11px] h-px w-3 shrink-0 bg-ink" />
+            <span>{point}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="flex gap-2.5 border-t border-line-soft pt-4 text-sm leading-relaxed text-muted">
+        <InfoIcon size={18} className="mt-0.5 shrink-0 text-wait" />
+        <span>{guidance.disclaimer}</span>
+      </p>
+    </section>
+  )
+}
+
+// Step 2 of onboarding ("Citizenship and visa"), also a section of the
+// Account page's profile form. Asked early on purpose: visa status can make
+// NIL income a serious immigration problem, and athletes need to know before
+// going further. Never skippable, never buried.
+export function ProfileStep2Fields({ form, level = 2 }: { form: ProfileFormState; level?: HeadingLevel }) {
+  return (
+    <div className="flex flex-col gap-6">
+      <fieldset>
         <legend className="sr-only">Citizenship / visa status</legend>
-        {CITIZENSHIP_OPTIONS.map((option) => {
-          const checked = form.citizenship === option.value
-          return (
-            <label
-              key={option.value}
-              className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border px-4 text-[15px] font-medium ${
-                checked
-                  ? 'border-accent-text bg-accent-soft shadow-[inset_0_0_0_1px_var(--accent-text)]'
-                  : 'border-line bg-surface hover:border-subtle'
-              }`}
-            >
-              <input
-                type="radio"
-                name="citizenship"
-                value={option.value}
-                checked={checked}
-                onChange={() => form.setCitizenship(option.value)}
-                className="size-[18px] accent-accent"
-              />
-              {option.label}
-            </label>
-          )
-        })}
+        <div className="border-t border-ink">
+          {CITIZENSHIP_OPTIONS.map((option) => {
+            const checked = form.citizenship === option.value
+            return (
+              <label
+                key={option.value}
+                className={`flex min-h-14 cursor-pointer items-center gap-3.5 border-b border-line-soft px-1 py-2 text-base has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus md:text-[15px] ${
+                  checked
+                    ? 'bg-accent-soft font-semibold text-ink'
+                    : 'font-medium text-ink hover:bg-surface-2'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="citizenship"
+                  value={option.value}
+                  checked={checked}
+                  onChange={() => form.setCitizenship(option.value)}
+                  className="size-5 shrink-0 accent-accent focus-visible:outline-none"
+                />
+                {option.label}
+              </label>
+            )
+          })}
+        </div>
       </fieldset>
       {form.fieldErrors.citizenship && <FieldError>{form.fieldErrors.citizenship}</FieldError>}
 
-      {form.guidance && (
-        <Notice title={form.guidance.headline}>
-          <ul className="list-disc space-y-1.5 pl-5">
-            {form.guidance.points.map((point) => (
-              <li key={point}>{point}</li>
-            ))}
-          </ul>
-          <p className="text-[13px] text-muted">{form.guidance.disclaimer}</p>
-        </Notice>
-      )}
+      <div aria-live="polite">
+        {form.guidance && <VisaGuidanceNote guidance={form.guidance} level={level} />}
+      </div>
 
       <p className="text-[13px] leading-relaxed text-muted">
-        Anonymous brand-response outcomes — whether a brand replied or a deal happened, never your
-        messages or who you are — help improve matching for other athletes.
+        Anonymous brand-response outcomes (whether a brand replied or a deal happened, never your messages or
+        who you are) help improve matching for other athletes.
       </p>
-    </>
+    </div>
   )
 }
 
@@ -355,21 +390,21 @@ export function ProfileForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-      <ProfileStep1Fields form={form} />
-      <ProfileStep2Fields form={form} />
+    <form onSubmit={handleSubmit} className="flex max-w-[560px] flex-col gap-10">
+      <FormSection title="About you" level={3}>
+        <ProfileStep1Fields form={form} />
+      </FormSection>
+      <FormSection title="Citizenship and visa" level={3}>
+        <ProfileStep2Fields form={form} level={4} />
+      </FormSection>
 
       {form.formError && <Notice tone="error">{form.formError}</Notice>}
 
-      <div className="flex items-center gap-4 pt-1">
-        <button
-          type="submit"
-          disabled={form.saving}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border border-transparent bg-accent px-[18px] text-[15px] font-semibold text-accent-ink transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-subtle"
-        >
+      <div className="flex flex-wrap items-center gap-4">
+        <Button type="submit" variant="outline" disabled={form.saving} className="max-sm:w-full">
           {form.saving ? 'Saving…' : 'Save profile'}
-        </button>
-        {form.saved && <SavedLine />}
+        </Button>
+        <div aria-live="polite">{form.saved && <SavedLine />}</div>
       </div>
     </form>
   )

@@ -74,10 +74,46 @@ export const cardClass = 'rounded-[14px] border border-line-soft bg-surface'
 // The raised "sheet": reserved for the one thing on a screen that matters most.
 export const sheetClass = 'rounded-[4px] bg-surface shadow-sheet'
 
+// 16px on phones: iOS Safari zooms the page into any smaller input on focus.
 export const inputClass =
-  'w-full min-h-11 rounded-[10px] border border-line bg-surface px-3 text-[15px] font-normal text-ink placeholder:text-subtle disabled:opacity-60'
+  'w-full min-h-11 rounded-[10px] border border-line bg-surface px-3 text-[16px] font-normal text-ink placeholder:text-subtle disabled:opacity-60 md:text-[15px]'
 
 export const textareaClass = `${inputClass} py-3 leading-relaxed`
+
+export type HeadingLevel = 2 | 3 | 4
+
+// A ruled editorial section: ink hairline on top, serif head, content below.
+// With as="fieldset" the visible head is the group's <legend>, so grouped
+// controls get one announcement, not a heading plus a hidden legend.
+export function FormSection({
+  title,
+  level = 2,
+  as = 'section',
+  children,
+}: {
+  title: ReactNode
+  level?: HeadingLevel
+  as?: 'section' | 'fieldset'
+  children: ReactNode
+}) {
+  const Heading = `h${level}` as 'h2' | 'h3' | 'h4'
+  const head = <Heading className="serif text-[26px] leading-tight md:text-[28px]">{title}</Heading>
+  const rule = 'border-t border-ink pt-5'
+  if (as === 'fieldset') {
+    return (
+      <fieldset className={`flex flex-col gap-5 ${rule}`}>
+        <legend className="float-left mb-5 w-full p-0">{head}</legend>
+        {children}
+      </fieldset>
+    )
+  }
+  return (
+    <section className={`flex flex-col gap-5 ${rule}`}>
+      {head}
+      {children}
+    </section>
+  )
+}
 
 // Label, hint, control, error. The hint and error sit outside the <label> and
 // are linked with aria-describedby, so the control's accessible name stays

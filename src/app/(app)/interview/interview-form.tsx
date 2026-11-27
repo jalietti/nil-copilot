@@ -7,7 +7,15 @@ import {
   type CompensationAsk,
   type ProductValueTier,
 } from '@/lib/deal-preferences'
-import { Field, FieldError, Notice, inputClass, textareaClass } from '@/components/ui'
+import {
+  Button,
+  Field,
+  FormSection,
+  Notice,
+  inputClass,
+  textareaClass,
+  type HeadingLevel,
+} from '@/components/ui'
 import { CheckIcon } from '@/components/icons'
 import { splitList } from '@/lib/split-list'
 import { submitInterview } from './actions'
@@ -91,8 +99,12 @@ export type InterviewFormState = ReturnType<typeof useInterviewForm>
 // Step 3 ("What you're into").
 export function InterviewStep3Fields({ form }: { form: InterviewFormState }) {
   return (
-    <>
-      <Field label="What are you genuinely into?" hint="One per line or separated by commas, whatever's easier." error={form.interestsError}>
+    <div className="flex flex-col gap-6">
+      <Field
+        label="What are you genuinely into?"
+        hint="One per line or separated by commas, whatever's easier."
+        error={form.interestsError}
+      >
         <textarea
           required
           rows={5}
@@ -115,58 +127,66 @@ export function InterviewStep3Fields({ form }: { form: InterviewFormState }) {
           className={textareaClass}
         />
       </Field>
-    </>
+    </div>
   )
 }
 
-// Step 4 ("What a deal is worth to you").
-export function InterviewStep4Fields({ form }: { form: InterviewFormState }) {
+// Step 4 ("What a deal is worth to you"): two ruled sections and a note on
+// how the answers are used.
+export function InterviewStep4Fields({
+  form,
+  level = 2,
+}: {
+  form: InterviewFormState
+  level?: HeadingLevel
+}) {
   return (
-    <>
-      <Field label="What matters to you in a partnership?">
-        <textarea
-          rows={3}
-          value={form.whatMatters}
-          onChange={(e) => form.setWhatMatters(e.target.value)}
-          placeholder="e.g. I'd rather work with small brands I believe in than chase the biggest check"
-          className={textareaClass}
-        />
-      </Field>
-
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-1 text-sm font-semibold text-ink">What would make it worth it?</legend>
-        {TIERS.map((tier) => (
-          <Field key={tier} label={PRODUCT_VALUE_TIER_LABELS[tier]}>
-            <select
-              value={form.prefs[tier]}
-              onChange={(e) =>
-                form.setPrefs((p) => ({ ...p, [tier]: e.target.value as CompensationAsk }))
-              }
-              className={inputClass}
-            >
-              {ASKS.map((ask) => (
-                <option key={ask} value={ask}>
-                  {COMPENSATION_ASK_LABELS[ask]}
-                </option>
-              ))}
-            </select>
-          </Field>
-        ))}
-        <Field label="Anything else about compensation? (optional)">
-          <input
-            value={form.notes}
-            onChange={(e) => form.setNotes(e.target.value)}
-            className={inputClass}
+    <div className="flex flex-col gap-10">
+      <FormSection title="What you care about" level={level}>
+        <Field label="What matters to you in a partnership?">
+          <textarea
+            rows={3}
+            value={form.whatMatters}
+            onChange={(e) => form.setWhatMatters(e.target.value)}
+            placeholder="e.g. I'd rather work with small brands I believe in than chase the biggest check"
+            className={textareaClass}
           />
         </Field>
-      </fieldset>
+      </FormSection>
 
-      <p className="rounded-xl bg-surface-2 p-3.5 text-[13px] leading-relaxed text-muted">
-        <span className="font-semibold text-ink">How your answers are used:</span> they decide which
-        brands the copilot researches for you, and it also uses them to learn how you talk — so the
-        emails it drafts for you sound like you, not a template. Other athletes never see them.
+      <FormSection title="What would make it worth it?" level={level} as="fieldset">
+        <div className="flex flex-col gap-6">
+          {TIERS.map((tier) => (
+            <Field key={tier} label={PRODUCT_VALUE_TIER_LABELS[tier]}>
+              <select
+                value={form.prefs[tier]}
+                onChange={(e) => form.setPrefs((p) => ({ ...p, [tier]: e.target.value as CompensationAsk }))}
+                className={`${inputClass} cursor-pointer`}
+              >
+                {ASKS.map((ask) => (
+                  <option key={ask} value={ask}>
+                    {COMPENSATION_ASK_LABELS[ask]}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          ))}
+          <Field label="Anything else about compensation? (optional)">
+            <input
+              value={form.notes}
+              onChange={(e) => form.setNotes(e.target.value)}
+              className={inputClass}
+            />
+          </Field>
+        </div>
+      </FormSection>
+
+      <p className="border-t border-line-soft pt-4 text-[13px] leading-relaxed text-muted">
+        <span className="font-semibold text-ink">How your answers are used:</span> they decide which brands
+        the copilot researches for you, and it also uses them to learn how you talk, so the emails it drafts
+        for you sound like you, not a template. Other athletes never see them.
       </p>
-    </>
+    </div>
   )
 }
 
@@ -196,21 +216,19 @@ export function InterviewForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-      <InterviewStep3Fields form={form} />
-      <InterviewStep4Fields form={form} />
+    <form onSubmit={handleSubmit} className="flex max-w-[560px] flex-col gap-10">
+      <FormSection title="What you're into" level={3}>
+        <InterviewStep3Fields form={form} />
+      </FormSection>
+      <InterviewStep4Fields form={form} level={3} />
 
       {form.formError && <Notice tone="error">{form.formError}</Notice>}
 
-      <div className="flex items-center gap-4">
-        <button
-          type="submit"
-          disabled={form.pending}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border border-transparent bg-accent px-[18px] text-[15px] font-semibold text-accent-ink transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-subtle"
-        >
+      <div className="flex flex-wrap items-center gap-4">
+        <Button type="submit" variant="outline" disabled={form.pending} className="max-sm:w-full">
           {form.pending ? 'Saving…' : submitLabel}
-        </button>
-        {form.saved && <SavedLine />}
+        </Button>
+        <div aria-live="polite">{form.saved && <SavedLine />}</div>
       </div>
     </form>
   )
