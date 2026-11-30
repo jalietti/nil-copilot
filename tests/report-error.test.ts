@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthenticationError, InternalServerError } from '@anthropic-ai/sdk'
+import { AuthApiError } from '@supabase/supabase-js'
 
 const captureException = vi.fn()
 const isInitialized = vi.fn()
@@ -52,7 +53,25 @@ describe('reportError', () => {
     expect(captureException).toHaveBeenCalledWith(error, {
       level: 'fatal',
       tags: { action: 'generateOutreachDraft', failure: 'provider_auth' },
+      fingerprint: ['provider_auth', 'anthropic'],
     })
+  })
+
+  it('still logs a rejected key to the console when Sentry is off', () => {
+    isInitialized.mockReturnValue(false)
+    const error = invalidKey()
+
+    reportError(error, { action: 'generateOutreachDraft' })
+
+    expect(consoleError).toHaveBeenCalledWith(error, { action: 'generateOutreachDraft' })
+  })
+
+  it('does not flag an athlete session 401 (Supabase auth) as a rejected key', () => {
+    const error = new AuthApiError('JWT expired', 401, 'bad_jwt')
+
+    reportError(error, { action: 'saveBrandReply' })
+
+    expect(captureException).toHaveBeenCalledWith(error, { tags: { action: 'saveBrandReply' } })
   })
 
   it('leaves other provider errors at the default level', () => {

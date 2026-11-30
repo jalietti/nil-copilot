@@ -16,11 +16,32 @@ export function initSentry(): void {
   })
 }
 
+// Anthropic's error envelope for a missing, revoked or mistyped API key.
+// Duck-typed so this shared (client + server) module doesn't bundle the SDK.
+function isRejectedAnthropicKey(error: unknown): boolean {
+  const body = (error as { error?: { error?: { type?: unknown } } } | null)?.error
+  return body?.error?.type === 'authentication_error'
+}
+
 // For errors the app catches and turns into a friendly message — those never
 // reach Next's onRequestError, so they'd otherwise be invisible. Tags must be
 // ids or enums, never user content.
 export function reportError(error: unknown, tags: Record<string, string>): void {
-  Sentry.captureException(error, { tags })
+  // A rejected key fails every athlete's call until someone replaces it, so
+  // it gets its own level and tag for a Sentry alert rule to page on, and one
+  // fingerprint so an outage is one issue, not one per action that hit it.
+  if (isRejectedAnthropicKey(error)) {
+    Sentry.captureException(error, {
+      level: 'fatal',
+      tags: { ...tags, failure: 'provider_auth' },
+      fingerprint: ['provider_auth', 'anthropic'],
+    })
+  } else {
+    Sentry.captureException(error, { tags })
+  }
+  // Without a DSN (local dev, previews) Sentry drops everything, which would
+  // leave the friendly "try again" message as the only trace.
+  if (!Sentry.isInitialized()) console.error(error, tags)
 }
 
 // Serverless steps (Inngest on Vercel) can freeze as soon as they return, so
