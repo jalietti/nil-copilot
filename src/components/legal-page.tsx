@@ -5,28 +5,36 @@ import { LEGAL_CONTACT_EMAIL, LEGAL_UPDATED_LABEL } from '@/lib/legal'
 
 // Shared chrome for the public Privacy Policy and Terms pages: readable
 // single-column text, reachable signed in or out.
-export function LegalPage({ title, children }: { title: string; children: ReactNode }) {
+export function LegalPage({ title, dek, children }: { title: string; dek?: string; children: ReactNode }) {
   return (
     <div className="min-h-screen bg-bg">
-      <header className="mx-auto max-w-[760px] px-5 py-5 sm:px-8">
-        <Logo compact />
+      <header className="mx-auto max-w-[1080px] px-5 py-3 sm:px-8 sm:py-5">
+        <Logo />
       </header>
-      <main className="mx-auto flex max-w-[760px] flex-col gap-8 px-5 pb-16 sm:px-8">
-        <div className="flex flex-col gap-2">
-          <h1 className="display text-[clamp(40px,6vw,56px)]">{title}</h1>
-          <p className="text-sm text-muted">Last updated {LEGAL_UPDATED_LABEL}</p>
+      <main className="mx-auto max-w-[1080px] px-5 pt-8 pb-20 sm:px-8 sm:pt-14">
+        <div className="max-w-[65ch] border-t-2 border-ink pt-6">
+          <h1 className="display text-[clamp(52px,10vw,96px)] text-balance">{title}</h1>
+          {dek && (
+            <p className="serif mt-5 text-[22px] leading-snug text-muted text-pretty sm:text-[26px]">{dek}</p>
+          )}
+          <p className="eyebrow mt-5">Last updated {LEGAL_UPDATED_LABEL}</p>
         </div>
-        {children}
+        <div className="mt-10 flex max-w-[65ch] flex-col gap-10">{children}</div>
       </main>
       <LegalFooter />
     </div>
   )
 }
 
+// Intro paragraph under the title, slightly larger than section text.
+export function LegalLead({ children }: { children: ReactNode }) {
+  return <p className="text-[17px] leading-[1.7] text-ink text-pretty">{children}</p>
+}
+
 export function LegalSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-3 text-[15px] leading-relaxed text-ink [&_li]:ml-5 [&_li]:list-disc [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-1.5">
-      <h2 className="text-lg font-semibold">{title}</h2>
+    <section className="flex flex-col gap-3 border-t border-line pt-5 text-[16px] leading-[1.7] text-ink text-pretty [&_li]:ml-5 [&_li]:list-disc [&_li]:pl-1 [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-2.5">
+      <h2 className="display text-[28px] leading-none">{title}</h2>
       {children}
     </section>
   )
@@ -34,7 +42,10 @@ export function LegalSection({ title, children }: { title: string; children: Rea
 
 export function ContactEmail() {
   return (
-    <a href={`mailto:${LEGAL_CONTACT_EMAIL}`} className="font-semibold text-accent-text">
+    <a
+      href={`mailto:${LEGAL_CONTACT_EMAIL}`}
+      className="font-semibold text-accent-text underline underline-offset-4"
+    >
       {LEGAL_CONTACT_EMAIL}
     </a>
   )
@@ -43,10 +54,10 @@ export function ContactEmail() {
 export function LegalLinks() {
   return (
     <nav aria-label="Legal" className="flex gap-4">
-      <Link href="/privacy" className="hover:text-ink">
+      <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-ink">
         Privacy
       </Link>
-      <Link href="/terms" className="hover:text-ink">
+      <Link href="/terms" className="inline-flex min-h-11 items-center hover:text-ink">
         Terms
       </Link>
     </nav>
@@ -56,8 +67,8 @@ export function LegalLinks() {
 function LegalFooter() {
   return (
     <footer className="border-t border-line-soft">
-      <div className="mx-auto flex max-w-[760px] flex-wrap justify-between gap-3 px-5 py-6 text-sm text-muted sm:px-8">
-        <Link href="/" className="hover:text-ink">
+      <div className="mx-auto flex max-w-[1080px] flex-wrap justify-between gap-3 px-5 py-6 text-sm text-muted sm:px-8">
+        <Link href="/" className="inline-flex min-h-11 items-center hover:text-ink">
           NIL Copilot
         </Link>
         <LegalLinks />

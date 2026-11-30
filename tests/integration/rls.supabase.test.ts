@@ -163,6 +163,48 @@ describe('shared and service-only tables', () => {
     expect(error?.message).toMatch(/permission denied/)
   })
 
+  it('athletes can read logo columns but not change them (0017)', async () => {
+    const read = await a.client.from('brands').select('logo_path, logo_checked_at').eq('id', ids.brand)
+    expect(read.error).toBeNull()
+    expect(read.data).toHaveLength(1)
+    const write = await a.client.from('brands').update({ logo_path: 'evil.png' }).eq('id', ids.brand)
+    expect(write.error?.message).toMatch(/permission denied/)
+  })
+
+  it('brand-logos is public to read but only the service role can write it (0017)', async () => {
+    const path = `rls-${randomUUID()}.png`
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+    const logos = (client: Client) => client.storage.from('brand-logos')
+
+    const upload = await logos(a.client).upload(path, png, { contentType: 'image/png' })
+    expect(upload.error).not.toBeNull()
+    const anonUpload = await logos(createClient<Database>(url!, anonKey!, noSession)).upload(path, png, {
+      contentType: 'image/png',
+    })
+    expect(anonUpload.error).not.toBeNull()
+
+    await logos(admin).upload(path, png, { contentType: 'image/png' }).then(({ error }) => {
+      if (error) throw error
+    })
+    try {
+      const overwrite = await logos(a.client).upload(path, png, { contentType: 'image/png', upsert: true })
+      expect(overwrite.error).not.toBeNull()
+      const remove = await logos(a.client).remove([path])
+      // Storage reports a denied delete as an empty result, not an error.
+      expect(remove.data ?? []).toEqual([])
+      const publicRead = await fetch(logos(admin).getPublicUrl(path).data.publicUrl)
+      expect(publicRead.status).toBe(200)
+    } finally {
+      await logos(admin).remove([path])
+    }
+
+    // The bucket itself refuses SVG, even from the service role.
+    const svg = await logos(admin).upload(`rls-${randomUUID()}.svg`, '<svg/>', {
+      contentType: 'image/svg+xml',
+    })
+    expect(svg.error).not.toBeNull()
+  })
+
   it('authenticated cannot read or write invite codes', async () => {
     const read = await a.client.from('invite_codes').select('*')
     expect(read.error?.message).toMatch(/permission denied/)

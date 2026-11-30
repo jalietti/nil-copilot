@@ -21,7 +21,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
       <AppSidebar name={profile?.full_name ?? ''} matchesToReview={matchesToReview ?? 0} />
-      <main className="min-w-0 grow px-5 pt-8 pb-16 sm:px-8 lg:px-12 lg:pt-10">
+      {/* Phones: bottom padding clears the fixed tab bar. */}
+      <main className="min-w-0 grow px-5 pt-7 pb-32 sm:px-8 md:pb-16 lg:px-14 lg:pt-12">
         <div className="mx-auto max-w-[1120px]">{children}</div>
       </main>
     </div>

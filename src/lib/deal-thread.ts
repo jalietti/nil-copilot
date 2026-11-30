@@ -21,3 +21,22 @@ export function activeDraft<T extends ThreadMessage>(messages: T[]): T | null {
 export function canMarkSent(messages: ThreadMessage[], messageId: string): boolean {
   return activeDraft(messages)?.id === messageId
 }
+
+// How the "paste their reply" control shows on a deal.
+// - hidden: nothing exists to reply to yet (no messages at all).
+// - folded: a live draft is open, so paste sits behind a text button. This
+//   includes a first email still marked unsent: the athlete may have sent it
+//   from their own client without tapping "I sent it", and must not be locked out.
+// - open: no live draft, so pasting their reply is the next move.
+export type PasteMode = 'hidden' | 'folded' | 'open'
+
+export function pasteMode(messages: ThreadMessage[], pasteRequested: boolean): PasteMode {
+  if (messages.length === 0) return 'hidden'
+  if (activeDraft(messages) === null) return 'open'
+  return pasteRequested ? 'open' : 'folded'
+}
+
+// The first outreach draft, not yet marked sent.
+export function isUnsentFirstDraft(messages: ThreadMessage[]): boolean {
+  return messages.length === 1 && activeDraft(messages) !== null
+}

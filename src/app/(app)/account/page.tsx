@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { ProfileForm } from '@/components/profile-form'
 import { InterviewForm } from '../interview/interview-form'
-import { PageHeader, cardClass } from '@/components/ui'
+import { PageHeader } from '@/components/ui'
 import { DeleteAccount } from './delete-account'
 import type { ProductValueTier, CompensationAsk } from '@/lib/deal-preferences'
 
@@ -28,30 +28,30 @@ export default async function AccountPage() {
       .maybeSingle(),
   ])
 
-  const prefs = (interview?.deal_preferences ?? {}) as Partial<
-    Record<ProductValueTier, CompensationAsk>
-  > & { notes?: string }
+  const prefs = (interview?.deal_preferences ?? {}) as Partial<Record<ProductValueTier, CompensationAsk>> & {
+    notes?: string
+  }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-12">
       <PageHeader title="Profile & account" description={`Signed in as ${user.email}`} />
 
-      <section className={`flex flex-col gap-6 p-6 sm:p-8 ${cardClass}`}>
-        <div className="flex flex-col gap-1">
-          <h2 className="eyebrow">Your profile</h2>
-          <p className="text-[15px] text-muted">
+      <section className="flex flex-col gap-6 border-t border-ink pt-6">
+        <div className="flex max-w-[560px] flex-col gap-2">
+          <h2 className="display text-[32px]">Your profile</h2>
+          <p className="serif text-[22px] leading-snug text-muted">
             Keep follower counts current. They shape what your copilot asks brands for.
           </p>
         </div>
         {profile && <ProfileForm userId={user.id} mode="edit" initial={profile} />}
       </section>
 
-      <section id="interview" className={`flex flex-col gap-6 p-6 sm:p-8 scroll-mt-8 ${cardClass}`}>
-        <div className="flex flex-col gap-1">
-          <h2 className="eyebrow">Your interview</h2>
-          <p className="text-[15px] text-muted">
-            This is how the copilot learns which brands actually fit you — and what to ask for on
-            your behalf. You can update it anytime.
+      <section id="interview" className="flex scroll-mt-8 flex-col gap-6 border-t border-ink pt-6">
+        <div className="flex max-w-[560px] flex-col gap-2">
+          <h2 className="display text-[32px]">Your interview</h2>
+          <p className="serif text-[22px] leading-snug text-muted">
+            This is how the copilot learns which brands actually fit you, and what to ask for on your behalf.
+            Update it anytime.
           </p>
         </div>
         <InterviewForm
@@ -62,8 +62,7 @@ export default async function AccountPage() {
                   interests: interview.interests,
                   brands_used: interview.brands_used,
                   what_matters:
-                    ((interview.raw_answers as Record<string, unknown> | null)
-                      ?.what_matters as string) ?? '',
+                    ((interview.raw_answers as Record<string, unknown> | null)?.what_matters as string) ?? '',
                   deal_preferences: prefs,
                 }
               : undefined
@@ -71,16 +70,15 @@ export default async function AccountPage() {
         />
       </section>
 
-      <section className={`flex flex-col gap-3 p-6 text-sm text-ink sm:p-8 ${cardClass}`}>
-        <h2 className="eyebrow">What NIL Copilot stores about you</h2>
-        <ul className="list-disc space-y-1 pl-5 text-muted">
+      <section className="flex max-w-[560px] flex-col gap-4 border-t border-ink pt-6 text-sm text-ink">
+        <h2 className="display text-[32px]">What NIL Copilot stores about you</h2>
+        <ul className="flex flex-col gap-2 text-[15px] leading-relaxed text-muted">
           <li>Your profile: name, school, sport, follower counts, and citizenship/visa status</li>
           <li>Your interview answers and the voice profile made from them</li>
           <li>Your brand matches, deals, drafted emails, and brand replies you pasted in</li>
         </ul>
-        <p className="text-muted">
-          Other athletes never see any of it. Nothing is sent to a brand unless you send it
-          yourself.
+        <p className="text-[15px] leading-relaxed text-muted">
+          Other athletes never see any of it. Nothing is sent to a brand unless you send it yourself.
         </p>
       </section>
 

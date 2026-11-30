@@ -36,9 +36,9 @@ export function TuneDrawer({ values, industries, fromInterview, whatMatters, foc
 
   return (
     <>
-      <Button variant="secondary" onClick={open}>
+      <Button variant="secondary" aria-label="Tune search" onClick={open}>
         <SlidersIcon size={18} />
-        Tune search
+        <span className="hidden md:inline">Tune search</span>
       </Button>
       <dialog
         ref={dialogRef}

@@ -32,6 +32,13 @@
   --band: #16212a;
   --band-ink: #e7ecef;
   --band-muted: #a3b0ba;
+  /* Bronco Red lifted for text on the dark band (6.2:1 or better on --band in both schemes). */
+  --band-accent: #f08a99;
+  /* The one raised surface style: a hairline plus a soft drop, used only where
+     elevation means something (your next move, the draft you'll send). */
+  --sheet-shadow: 0 1px 0 #d0d5d9, 0 24px 48px -32px rgba(22, 33, 42, 0.4);
+  /* Height of the phone tab bar, so bars pinned above it line up exactly. */
+  --tabbar-h: calc(58px + max(env(safe-area-inset-bottom), 12px));
   color-scheme: light;
 }
 
@@ -60,6 +67,7 @@
     --wait-soft: #24313a;
     --focus: #7ba6f0;
     --band: #1e2930;
+    --sheet-shadow: 0 1px 0 #2f3d46, 0 24px 48px -28px rgba(0, 0, 0, 0.7);
     color-scheme: dark;
   }
 }
@@ -90,8 +98,11 @@
   --color-band: var(--band);
   --color-band-ink: var(--band-ink);
   --color-band-muted: var(--band-muted);
+  --color-band-accent: var(--band-accent);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-barlow-condensed), var(--font-inter), sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --shadow-sheet: var(--sheet-shadow);
   --animate-pop: pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
   --animate-shimmer: shimmer 1.4s ease-in-out infinite;
   --animate-slide: slide 1.6s ease-in-out infinite;
@@ -133,22 +144,35 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Page titles and big numbers: condensed, uppercase, athletic. */
+/* Page titles and big numbers: condensed, uppercase, athletic. Set tight, like
+   a magazine headline. */
 @utility display {
   font-family: var(--font-display);
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.01em;
-  line-height: 0.95;
+  letter-spacing: -0.005em;
+  line-height: 0.88;
 }
 
-/* Small section labels. */
+/* The editorial voice: pull quotes and section heads. */
+@utility serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* Small section labels. Sentence case on purpose: tiny tracked caps on every
+   section made everything look equally important. */
 @utility eyebrow {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--subtle);
+}
+
+/* Big outlined step numerals on the landing page. */
+@utility numeral-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--accent-text);
 }
 
 :focus-visible {

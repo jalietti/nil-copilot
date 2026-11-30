@@ -33,6 +33,17 @@ const SUPABASE_SHIM = `
   grant insert, select on auth.users to supabase_auth_admin;
   grant execute on function auth.uid () to anon, authenticated, service_role;
 
+  -- Storage: just the bucket registry migrations write to (0017). Uploads
+  -- and their policies are covered by tests/integration against real Storage.
+  create schema storage;
+  create table storage.buckets (
+    id text primary key,
+    name text not null unique,
+    public boolean default false,
+    file_size_limit bigint,
+    allowed_mime_types text[]
+  );
+
   alter default privileges in schema public
     grant all on tables to anon, authenticated, service_role;
   alter default privileges in schema public

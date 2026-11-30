@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
-import { Barlow_Condensed, Inter } from "next/font/google";
+import { Barlow_Condensed, Instrument_Serif, Inter } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
@@ -15,6 +15,24 @@ const barlowCondensed = Barlow_Condensed({
   weight: ["600", "700"],
 });
 
+// Editorial voice: pull quotes ("the read") and section heads, always italic.
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["italic"],
+});
+
+// viewport-fit=cover lets the mobile tab bar sit above the home indicator
+// via env(safe-area-inset-bottom).
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f6f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e1418" },
+  ],
+};
+
 export const metadata: Metadata = {
   title: "NIL Copilot",
   description:
@@ -28,7 +46,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${barlowCondensed.variable} h-full antialiased`}
+      className={`${inter.variable} ${barlowCondensed.variable} ${instrumentSerif.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

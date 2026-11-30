@@ -21,35 +21,42 @@ export function FollowUpPrompt({ dealId, brandName }: { dealId: string; brandNam
   }
 
   return (
-    <li className="flex flex-wrap items-center gap-4 rounded-[14px] border border-line-soft bg-surface p-5">
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-wait-soft text-wait">
-        <MailIcon />
-      </span>
-      <div className="flex min-w-[260px] flex-1 flex-col gap-1">
-        <h3 className="text-[17px] font-semibold text-ink">Did {brandName} reply?</h3>
-        <p className="text-[15px] text-muted">
-          It&apos;s been a few days since you emailed {brandName}. If they haven&apos;t replied, now is
-          the time for one short follow-up.
+    <li className="flex flex-wrap items-center gap-x-7 gap-y-3 py-1">
+      <MailIcon aria-hidden="true" className="shrink-0 text-muted" />
+      <div className="flex min-w-[240px] flex-1 flex-col gap-0.5">
+        <p>
+          <strong className="font-semibold text-ink">Did {brandName} reply?</strong>{' '}
+          <span className="text-muted">
+            It&apos;s been a few days since you emailed {brandName}. No answer yet? One short follow-up is the
+            move.
+          </span>
         </p>
         {error && <p className="text-[13px] font-medium text-warn">{error}</p>}
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Link href={`/deals/${dealId}#reply`} className={buttonClass({ variant: 'secondary', size: 'md' })}>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+        <Link
+          href={`/deals/${dealId}#reply`}
+          className={buttonClass({
+            variant: 'secondary',
+            size: 'sm',
+            className: 'min-h-11',
+          })}
+        >
           They replied
         </Link>
         <button
           type="button"
           onClick={() => run(() => generateFollowUpDraft(dealId))}
           disabled={pending}
-          className={buttonClass({ variant: 'ghost', size: 'md' })}
+          className={buttonClass({ variant: 'text' })}
         >
-          {pending ? 'Drafting…' : 'Not yet — draft a follow-up'}
+          {pending ? 'Drafting…' : 'Draft a follow-up'}
         </button>
         <button
           type="button"
           onClick={() => run(() => setDealStatus(dealId, 'dead'))}
           disabled={pending}
-          className={buttonClass({ variant: 'ghost', size: 'md' })}
+          className={buttonClass({ variant: 'text' })}
         >
           I&apos;m done with this one
         </button>

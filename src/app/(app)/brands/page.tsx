@@ -2,15 +2,26 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { DiscoveryControls } from './discovery-controls'
 import { DiscoveryStatus } from './discovery-status'
-import { MatchCard, MatchCardSkeleton } from './match-card'
+import { MatchRowSkeleton } from './match-card'
+import { MatchList } from './match-list'
+import { ScoutingReport } from './scouting-report'
 import { TuneDrawer } from './tune-drawer'
 import { isRunInFlight } from '@/lib/discovery-guard'
-import { PageHeader, cardClass } from '@/components/ui'
+import { cardClass } from '@/components/ui'
+import { interestFit, normalizeTag } from '@/lib/interest-fit'
+import { nextMatchId, resolveMatchId } from '@/lib/match-selection'
+import { ReportNavigation } from './report-navigation'
 import type { Brand, BrandMatch } from '@/lib/supabase/types'
+import type { MatchRowData } from './match-list'
 
 const NEW_PILL_MS = 3 * 24 * 60 * 60 * 1000
 
-export default async function BrandsPage() {
+export default async function BrandsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ match?: string | string[] }>
+}) {
+  const { match: matchParam } = await searchParams
   const supabase = await createClient()
   const {
     data: { user },
@@ -50,44 +61,98 @@ export default async function BrandsPage() {
   const whatMatters = (
     (interview.raw_answers as { what_matters?: string } | null)?.what_matters ?? ''
   ).trim()
-  const basedOn = [...(interview.values ?? []), ...(interview.target_industries ?? [])]
+  const interests = [...(interview.values ?? []), ...(interview.target_industries ?? [])]
+  const seenTags = new Set<string>()
+  const scoutingFor = interests
+    .map((tag) => tag.trim())
+    .filter((tag) => {
+      const key = normalizeTag(tag)
+      if (!key || seenTags.has(key)) return false
+      seenTags.add(key)
+      return true
+    })
     .slice(0, 3)
-    .join(', ')
+
+  // ?match= must name one of this athlete's loaded matches; anything else is
+  // ignored. On phones no valid param means the list; from lg up the report
+  // beside the list defaults to the first (newest) match.
+  const matchIds = matchList.map((m) => m.id)
+  const requestedId = resolveMatchId(matchParam, matchIds)
+  const selected = matchList.find((m) => m.id === requestedId) ?? matchList[0]
+  const reportOnly = requestedId !== null
+
+  const fitsFor = (m: BrandMatch & { brands: Brand }) =>
+    interestFit(interests, { categories: m.brands.categories })
+
+  const rows: MatchRowData[] = matchList.map((m, index) => {
+    const fits = fitsFor(m)
+    return {
+      id: m.id,
+      rank: index + 1,
+      name: m.brands.name,
+      logoPath: m.brands.logo_path,
+      description: m.brands.description,
+      isNew:
+        m.status === 'suggested' && now.getTime() - new Date(m.created_at).getTime() < NEW_PILL_MS,
+      selected: m.id === selected?.id,
+      fitCount: fits.filter((f) => f.fits).length,
+      interestTotal: fits.length,
+      hasEmail: Boolean(m.contact_email ?? m.brands.contact_email),
+    }
+  })
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Brand matches"
-        description="Researched live for you, never pulled from a fixed list. Pick one that fits and draft the outreach. You send it yourself."
-        actions={
-          <>
-            <TuneDrawer
-              values={interview.values}
-              industries={interview.target_industries}
-              fromInterview={!interview.values_customized}
-              whatMatters={whatMatters}
-              focusDisabled={inFlight}
-            />
-            <DiscoveryControls inFlight={inFlight} />
-          </>
-        }
-      />
+      <ReportNavigation matchId={selected?.id ?? null} reportOnly={reportOnly} />
+      <div className={`${reportOnly ? 'hidden xl:flex' : 'flex'} flex-col gap-6`}>
+        <header>
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
+            <div className="flex max-w-2xl flex-col gap-3">
+              <h1 className="display text-[64px] md:text-[96px]">Brand matches</h1>
+              <p className="serif text-[21px] leading-tight text-muted md:text-2xl">
+                Researched live for you. Never pulled from a fixed list.
+              </p>
+            </div>
+            <div className="flex w-full gap-2.5 md:w-auto md:items-center">
+              <TuneDrawer
+                values={interview.values}
+                industries={interview.target_industries}
+                fromInterview={!interview.values_customized}
+                whatMatters={whatMatters}
+                focusDisabled={inFlight}
+              />
+              <DiscoveryControls inFlight={inFlight} className="flex-1 md:flex-none" />
+            </div>
+          </div>
+          <p className="mt-7 border-t border-ink pt-3.5 text-[13px] text-muted md:text-sm">
+            {scoutingFor ? (
+              <>
+                Scouting for{' '}
+                {scoutingFor.map((tag, i) => (
+                  <span key={tag}>
+                    {i > 0 && (i === scoutingFor.length - 1 ? ' and ' : ', ')}
+                    <strong className="font-semibold text-ink">{tag}</strong>
+                  </span>
+                ))}
+              </>
+            ) : (
+              'Scouting from your interview'
+            )}
+            {' · '}
+            <span className="tabular-nums">{matchList.length}</span> match
+            {matchList.length === 1 ? '' : 'es'}, newest first
+          </p>
+        </header>
 
-      {/* DiscoveryControls portals its start-run error here, below the header. */}
-      <div id="discovery-error-slot" />
+        {/* DiscoveryControls portals its start-run error here, below the header. */}
+        <div id="discovery-error-slot" />
 
-      <DiscoveryStatus
-        latestRun={latestRun}
-        inFlight={inFlight}
-        newMatchesCount={newMatchesCount}
-        now={now}
-      />
-
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="eyebrow">
-          {matchList.length} match{matchList.length === 1 ? '' : 'es'}
-        </h2>
-        {basedOn && <span className="text-sm text-muted">Based on: {basedOn}</span>}
+        <DiscoveryStatus
+          latestRun={latestRun}
+          inFlight={inFlight}
+          newMatchesCount={newMatchesCount}
+          now={now}
+        />
       </div>
 
       {matchList.length === 0 && !inFlight ? (
@@ -98,20 +163,35 @@ export default async function BrandsPage() {
           </p>
         </div>
       ) : (
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
-          {matchList.map((match) => {
-            const isNew =
-              match.status === 'suggested' &&
-              now.getTime() - new Date(match.created_at).getTime() < NEW_PILL_MS
-            return <MatchCard key={match.id} match={match} brand={match.brands} isNew={isNew} />
-          })}
-          {inFlight && (
-            <>
-              <MatchCardSkeleton />
-              <MatchCardSkeleton />
-            </>
+        <div className="xl:grid xl:grid-cols-[minmax(260px,380px)_minmax(0,1fr)] xl:items-start xl:gap-10">
+          <div
+            id="match-list"
+            tabIndex={-1}
+            className={`outline-none ${reportOnly ? 'hidden xl:block' : ''}`}
+          >
+            <MatchList rows={rows}>
+              {inFlight && (
+                <>
+                  <MatchRowSkeleton />
+                  <MatchRowSkeleton />
+                </>
+              )}
+            </MatchList>
+          </div>
+          {selected && (
+            <div className={reportOnly ? 'max-xl:-mt-7' : 'hidden xl:block'}>
+              <ScoutingReport
+                key={selected.id}
+                match={selected}
+                brand={selected.brands}
+                rank={matchList.indexOf(selected) + 1}
+                total={matchList.length}
+                fits={fitsFor(selected)}
+                nextMatchId={nextMatchId(matchIds, selected.id)}
+              />
+            </div>
           )}
-        </ul>
+        </div>
       )}
     </div>
   )

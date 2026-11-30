@@ -124,12 +124,12 @@ test('seeded athlete: follow-up prompt, draft, regenerate, edit, reply, counter,
 
   // Draft outreach for a match with an email: the editor must fill at once
   // (regression: it used to stay empty until a reload).
+  // Matches are a ranked list; drafting happens from the selected scouting report.
   await page.goto('/brands')
-  await page
-    .getByRole('listitem')
-    .filter({ hasText: 'Glass Reef' })
-    .getByRole('button', { name: 'Draft outreach' })
-    .click()
+  await page.getByRole('link', { name: /Glass Reef/ }).click()
+  await page.waitForURL(/match=/)
+  await expect(page.getByRole('heading', { name: /Glass Reef/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Draft outreach' }).click()
   await page.waitForURL('**/deals/**')
   await page.getByRole('button', { name: 'Draft outreach email' }).click()
   const body = page.getByLabel('Body')
@@ -183,6 +183,8 @@ test('seeded athlete: follow-up prompt, draft, regenerate, edit, reply, counter,
   await page.goto('/dashboard')
   await prompt.getByRole('button', { name: "I'm done with this one" }).click()
   await expect(prompt).toBeHidden()
+  // Closed and dead deals live behind the "Show past deals" disclosure.
+  await page.getByRole('button', { name: /^Show past deals/ }).click()
   await expect(
     page.getByRole('listitem').filter({ hasText: 'Tidewater Sun' }).getByText('Dead'),
   ).toBeVisible()

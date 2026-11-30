@@ -13,7 +13,7 @@ import {
   useInterviewForm,
   type InterviewInitial,
 } from '@/app/(app)/interview/interview-form'
-import { Logo, Notice } from '@/components/ui'
+import { Button, Logo, Notice } from '@/components/ui'
 
 type Step = 1 | 2 | 3 | 4
 
@@ -74,43 +74,44 @@ export function OnboardingWizard({
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="flex items-center justify-between gap-4 px-6 py-5 sm:px-8">
+      <header className="flex items-center justify-between gap-4 border-b border-line-soft px-5 py-3 sm:px-8">
         <Logo />
         <span className="text-sm text-muted">Takes a few minutes</span>
       </header>
 
-      <main className="flex flex-1 justify-center px-5 pb-16">
-        <div className="flex w-full max-w-[640px] flex-col gap-6">
-          <div className="flex flex-col gap-2.5">
-            <div className="flex items-center justify-between text-sm">
-              <span className="font-semibold text-ink">
-                Step {step} of 4 · {STEP_NAMES[step]}
-              </span>
-              <span className="text-muted">About {minutesLeft} min left</span>
-            </div>
+      <main className="flex flex-1 justify-center px-5 sm:px-8">
+        <div className="flex w-full max-w-[560px] flex-1 flex-col pt-8 sm:pt-12">
+          <div className="flex flex-col gap-3">
             <div
               role="progressbar"
               aria-valuemin={1}
               aria-valuemax={4}
               aria-valuenow={step}
+              aria-valuetext={`Step ${step} of 4, ${STEP_NAMES[step]}, about ${minutesLeft} min left`}
               aria-label="Onboarding progress"
-              className="flex gap-1.5"
+              className="grid grid-cols-4 gap-1 md:gap-1.5"
             >
               {([1, 2, 3, 4] as const).map((n) => (
                 <span
                   key={n}
-                  className={`h-1.5 flex-1 rounded-full ${n <= step ? 'bg-accent' : 'bg-line-soft'}`}
+                  className={`h-[3px] ${n < step ? 'bg-ink' : n === step ? 'bg-accent' : 'bg-subtle/40'}`}
                 />
               ))}
             </div>
+            <p className="flex justify-between text-[13px]" aria-hidden="true">
+              <span className="font-semibold text-accent-text">Step {step} of 4</span>
+              <span className="text-subtle">About {minutesLeft} min left</span>
+            </p>
           </div>
 
-          <section className="flex flex-col gap-5 rounded-2xl border border-line-soft bg-surface p-6 sm:p-8">
-            <div className="flex flex-col gap-2">
-              <h1 className="display text-[36px] sm:text-[40px]">{STEP_NAMES[step]}</h1>
-              <p className="text-[16px] leading-relaxed text-muted">{STEP_SUBTITLES[step]}</p>
-            </div>
+          <div className="mt-8 flex flex-col gap-3">
+            <h1 className="display text-[44px] sm:text-[52px]">{STEP_NAMES[step]}</h1>
+            <p className="serif text-[22px] leading-snug text-muted text-pretty md:text-[26px]">
+              {STEP_SUBTITLES[step]}
+            </p>
+          </div>
 
+          <div className="mt-9 flex flex-col gap-6">
             {step === 1 && <ProfileStep1Fields form={profile} />}
             {step === 2 && (
               <>
@@ -131,33 +132,28 @@ export function OnboardingWizard({
                 Profile saved. You can edit it anytime from your account.
               </p>
             )}
+          </div>
 
-            <div className="mt-1 flex items-center justify-between gap-3 border-t border-line-soft pt-5">
-              {canBack ? (
-                <button
-                  type="button"
-                  onClick={handleBack}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border border-transparent px-[18px] text-[15px] font-semibold text-muted transition-colors hover:bg-surface-2 hover:text-ink"
-                >
-                  Back
-                </button>
-              ) : (
-                <span />
-              )}
-              <button
-                type="button"
-                onClick={step === 4 ? () => interview.submit() : handleContinue}
-                disabled={blocked || profile.saving || interview.pending}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border border-transparent bg-accent px-[18px] text-[15px] font-semibold text-accent-ink transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-subtle"
-              >
-                {step === 2 && profile.saving
+          {/* Pinned to the bottom on phones so the next move is always in thumb reach. */}
+          <div className="sticky bottom-0 -mx-5 mt-10 flex flex-col-reverse gap-1 border-t border-line-soft bg-bg px-5 pt-3 pb-[max(env(safe-area-inset-bottom),16px)] sm:static sm:mx-0 sm:flex-row sm:items-center sm:border-t-0 sm:bg-transparent sm:px-0 sm:pt-0 sm:pb-16">
+            {canBack && (
+              <Button variant="text" onClick={handleBack}>
+                Back
+              </Button>
+            )}
+            <Button
+              size="lg"
+              onClick={step === 4 ? () => interview.submit() : handleContinue}
+              disabled={blocked || profile.saving || interview.pending}
+              className="w-full sm:ml-auto sm:w-auto"
+            >
+              {step === 2 && profile.saving
+                ? 'Saving…'
+                : step === 4 && interview.pending
                   ? 'Saving…'
-                  : step === 4 && interview.pending
-                    ? 'Saving…'
-                    : nextLabel}
-              </button>
-            </div>
-          </section>
+                  : nextLabel}
+            </Button>
+          </div>
         </div>
       </main>
     </div>

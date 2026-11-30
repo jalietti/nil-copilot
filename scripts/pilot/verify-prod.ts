@@ -128,7 +128,7 @@ async function checkSupabase(ref: string) {
   const expected: Record<string, string> = {
     profiles: 'invite_code',
     interviews: 'values, voice_profile',
-    brands: 'contact_checked_at',
+    brands: 'contact_checked_at, logo_path, logo_checked_at',
     brand_matches: 'contact_email, search_focus',
     deals: 'sent_at',
     messages: 'previous_versions, original_content, sent_at',
@@ -142,7 +142,20 @@ async function checkSupabase(ref: string) {
     const { error } = await admin.from(table as 'profiles').select(columns).limit(0)
     if (error) missing.push(`${table} (${error.message})`)
   }
-  pass('Database: all migrations applied (0001-0016)', missing.length === 0, `missing: ${missing.join('; ')} — run npm run pilot:db-push -- ${ref}`)
+  pass('Database: all migrations applied (0001-0017)', missing.length === 0, `missing: ${missing.join('; ')} — run npm run pilot:db-push -- ${ref}`)
+
+  // 0017: logos load straight from this bucket's public URLs, so it must be public.
+  const { data: logoBucket, error: logoBucketError } = await admin.storage.getBucket('brand-logos')
+  const logoBucketProblem = logoBucketError
+    ? `${logoBucketError.message} — run npm run pilot:db-push -- ${ref}`
+    : !logoBucket
+      ? `bucket missing — run npm run pilot:db-push -- ${ref}`
+      : !logoBucket.public
+        ? 'bucket is not public'
+        : (logoBucket.allowed_mime_types ?? []).includes('image/svg+xml') || !logoBucket.allowed_mime_types?.length
+          ? 'bucket must allow raster image types only (no SVG)'
+          : null
+  pass('Storage: brand-logos bucket is public and raster-only', logoBucketProblem === null, logoBucketProblem ?? '')
 
   const anon = createClient<Database>(url, publishableKey, { auth: { persistSession: false } })
   // Same call the scheduled keep-alive workflow makes. Plain fetch: keepalive()

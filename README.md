@@ -29,7 +29,8 @@ Built solo, end to end, and running a friends-and-family pilot at
 2. **Interview:** a short questionnaire about interests, brands already used,
    values and deal preferences. Claude turns it into search tags and a voice profile.
 3. **Discovery:** a background job searches the web for brands that fit, reads
-   their pages, has Claude judge the fit, and finds a working contact email.
+   their pages, has Claude judge the fit, and finds a working contact email. It
+   also copies each brand's own site icon into Supabase Storage once, as its logo.
 4. **Outreach:** Claude drafts the email; the athlete edits it and sends it from
    their own email client through a `mailto:` link.
 5. **Negotiation:** the athlete pastes the brand's reply, and the copilot drafts a

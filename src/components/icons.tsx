@@ -107,6 +107,12 @@ export const ArrowLeftIcon = (p: IconProps) => (
   </Icon>
 )
 
+export const ArrowRightIcon = (p: IconProps) => (
+  <Icon strokeWidth={2} {...p}>
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </Icon>
+)
+
 export const RefreshIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M20 11a8 8 0 1 0-2.3 5.7" />

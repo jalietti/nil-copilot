@@ -3,7 +3,9 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Field, Notice, inputClass } from '@/components/ui'
+import { Button, Field, Notice } from '@/components/ui'
+import { authInputClass } from '@/components/auth-shell'
+import { ArrowRightIcon } from '@/components/icons'
 
 export function ResetPasswordForm() {
   const router = useRouter()
@@ -40,7 +42,7 @@ export function ResetPasswordForm() {
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className={inputClass}
+          className={authInputClass}
         />
       </Field>
       <Field label="Confirm new password">
@@ -51,17 +53,14 @@ export function ResetPasswordForm() {
           autoComplete="new-password"
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}
-          className={inputClass}
+          className={authInputClass}
         />
       </Field>
       {error && <Notice tone="error">{error}</Notice>}
-      <button
-        type="submit"
-        disabled={saving}
-        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-transparent bg-accent text-[15px] font-semibold text-accent-ink transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-subtle"
-      >
+      <Button type="submit" size="lg" disabled={saving} className="w-full">
         {saving ? 'Saving…' : 'Save new password'}
-      </button>
+        {!saving && <ArrowRightIcon size={18} />}
+      </Button>
     </form>
   )
 }

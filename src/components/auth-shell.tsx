@@ -1,8 +1,29 @@
 import type { ReactNode } from 'react'
-import { Logo, cardClass } from '@/components/ui'
+import Link from 'next/link'
+import { LegalLinks } from '@/components/legal-page'
+import { inputClass } from '@/components/ui'
 
-// Shared chrome for every public auth page: full-height page, logo top-left,
-// a centered card. Keeps login/signup/forgot/reset visually identical.
+// Auth fields are a touch taller than the default for easier tapping.
+export const authInputClass = `${inputClass} h-12`
+
+const PROMISES = [
+  {
+    title: 'You send every email',
+    body: 'Drafts open in your own email app. Nothing goes out unless you click send.',
+  },
+  {
+    title: 'We never read your inbox',
+    body: 'You paste in the replies you want help with. That is all we see.',
+  },
+  {
+    title: 'Visa guidance first',
+    body: 'International athletes get guidance up front, and a nudge to check with their DSO.',
+  },
+]
+
+// Shared chrome for every public auth page. Desktop: a dark editorial panel on
+// the left, the form on the right. Phones: the panel shrinks to a masthead strip
+// so the form comes first.
 export function AuthShell({
   title,
   subtitle,
@@ -13,17 +34,40 @@ export function AuthShell({
   children: ReactNode
 }) {
   return (
-    <div className="flex min-h-screen flex-col bg-bg">
-      <header className="px-6 py-5 sm:px-8">
-        <Logo />
+    <div className="grid min-h-screen bg-bg lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <header className="bg-band px-5 py-2 text-band-ink sm:px-8 lg:flex lg:flex-col lg:justify-between lg:px-14 lg:py-10">
+        <Link href="/" className="flex min-h-11 items-center text-band-ink no-underline">
+          <span className="display text-[22px] whitespace-nowrap lg:text-[26px]">NIL Copilot</span>
+        </Link>
+        <aside className="hidden lg:block">
+          <p className="serif text-[22px] text-band-muted">For student-athletes, by a student-athlete.</p>
+          <p className="display mt-5 text-[clamp(72px,8vw,120px)] text-balance">
+            We draft. <span className="text-band-accent">You send.</span>
+          </p>
+          <ul className="mt-12 border-t border-band-muted/30">
+            {PROMISES.map((promise) => (
+              <li key={promise.title} className="border-b border-band-muted/30 py-5">
+                <p className="text-[15px] font-semibold">{promise.title}</p>
+                <p className="mt-1 max-w-[44ch] text-[15px] leading-relaxed text-band-muted">
+                  {promise.body}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </aside>
+        <p className="hidden text-sm text-band-muted lg:block">Invite-only pilot</p>
       </header>
-      <main className="flex flex-1 items-center justify-center px-5 pb-16">
-        <div className={`flex w-full max-w-[440px] flex-col gap-6 ${cardClass} p-8`}>
-          <div className="flex flex-col gap-2">
-            <h1 className="display text-[36px]">{title}</h1>
-            {subtitle && <p className="text-[15px] leading-relaxed text-muted">{subtitle}</p>}
+
+      <main className="flex flex-col px-5 sm:px-8 lg:px-14">
+        <div className="mx-auto flex w-full max-w-[460px] flex-1 flex-col justify-center gap-8 py-10 sm:py-14">
+          <div className="flex flex-col gap-4">
+            <h1 className="display text-[clamp(44px,11vw,64px)] text-balance">{title}</h1>
+            {subtitle && <p className="serif text-[22px] leading-snug text-muted text-pretty">{subtitle}</p>}
           </div>
           {children}
+        </div>
+        <div className="mx-auto w-full max-w-[460px] border-t border-line-soft py-3 text-sm text-muted">
+          <LegalLinks />
         </div>
       </main>
     </div>
