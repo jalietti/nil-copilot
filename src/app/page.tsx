@@ -106,7 +106,7 @@ export default function Home() {
               </div>
               <div className="px-5 pt-6 pb-6 sm:px-6">
                 <div className="eyebrow">The read</div>
-                <p className="serif mt-1.5 text-[24px] leading-[1.18] text-pretty sm:text-[27px]">
+                <p className="mt-1.5 text-[17px] leading-[1.45] font-medium text-pretty sm:text-[18px]">
                   Reusable ocean gear, built around the conservation work you already talk about
                   after every open-water swim.
                 </p>

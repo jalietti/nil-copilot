@@ -15,7 +15,8 @@ const barlowCondensed = Barlow_Condensed({
   weight: ["600", "700"],
 });
 
-// Editorial voice: pull quotes ("the read") and section heads, always italic.
+// Editorial voice: short pull quotes and section heads, always italic. Not for
+// multi-sentence prose; it is a display face and hard to read at length.
 const instrumentSerif = Instrument_Serif({
   variable: "--font-instrument-serif",
   subsets: ["latin"],
