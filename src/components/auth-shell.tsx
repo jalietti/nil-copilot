@@ -62,7 +62,7 @@ export function AuthShell({
         <div className="mx-auto flex w-full max-w-[460px] flex-1 flex-col justify-center gap-8 py-10 sm:py-14">
           <div className="flex flex-col gap-4">
             <h1 className="display text-[clamp(44px,11vw,64px)] text-balance">{title}</h1>
-            {subtitle && <p className="serif text-[22px] leading-snug text-muted text-pretty">{subtitle}</p>}
+            {subtitle && <p className="body-serif text-[20px] leading-snug text-muted text-pretty">{subtitle}</p>}
           </div>
           {children}
         </div>

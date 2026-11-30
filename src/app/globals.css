@@ -102,6 +102,7 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-barlow-condensed), var(--font-inter), sans-serif;
   --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-text-serif: var(--font-newsreader), Georgia, serif;
   --shadow-sheet: var(--sheet-shadow);
   --animate-pop: pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
   --animate-shimmer: shimmer 1.4s ease-in-out infinite;
@@ -158,6 +159,14 @@ body {
 @utility serif {
   font-family: var(--font-serif);
   font-style: italic;
+  font-weight: 400;
+}
+
+/* Longer editorial prose: upright, sized for reading. Never italic, because
+   the display italic falls apart past a line or two. */
+@utility body-serif {
+  font-family: var(--font-text-serif);
+  font-style: normal;
   font-weight: 400;
 }
 

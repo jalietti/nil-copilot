@@ -109,7 +109,7 @@ export default async function BrandsPage({
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
             <div className="flex max-w-2xl flex-col gap-3">
               <h1 className="display text-[64px] md:text-[96px]">Brand matches</h1>
-              <p className="serif text-[21px] leading-tight text-muted md:text-2xl">
+              <p className="body-serif text-[19px] leading-snug text-muted md:text-[21px]">
                 Researched live for you. Never pulled from a fixed list.
               </p>
             </div>

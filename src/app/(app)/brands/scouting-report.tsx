@@ -129,9 +129,9 @@ export function ScoutingReport({
 
         <div className="px-5 pt-7 sm:px-8 xl:px-9 xl:pt-8">
           <p className="text-xs text-subtle xl:text-[13px]">The read</p>
-          {/* Upright sans, not the italic serif: this is generated prose of
-              several sentences, and the display italic is unreadable at length. */}
-          <p className="mt-2 max-w-[42ch] text-[19px] leading-[1.45] font-medium text-pretty text-ink xl:text-[21px]">
+          {/* body-serif, not the display italic: this is several sentences of
+              generated prose. */}
+          <p className="body-serif mt-2 max-w-[38ch] text-[22px] leading-[1.4] text-pretty text-ink xl:text-[25px]">
             {match.fit_reason}
           </p>
         </div>

@@ -91,7 +91,7 @@ export function Conversation({
             </h2>
             <span className="text-subtle tabular-nums">{shortDate(quote)}</span>
           </div>
-          <blockquote className="serif mt-2 line-clamp-6 text-[21px] leading-tight">
+          <blockquote className="body-serif mt-2 line-clamp-6 text-[19px] leading-[1.45]">
             &ldquo;{quote.content}&rdquo;
           </blockquote>
           <Button

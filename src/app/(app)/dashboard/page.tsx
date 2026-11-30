@@ -85,7 +85,7 @@ export default async function DashboardPage() {
           <h1 className="display mt-2.5 text-[76px] break-words md:text-[104px]">
             {firstName ? `Hey ${firstName}.` : 'Your pipeline.'}
           </h1>
-          <p className="serif mt-3.5 max-w-2xl text-[22px] leading-tight text-muted md:text-[26px]">
+          <p className="body-serif mt-3.5 max-w-2xl text-[20px] leading-snug text-muted md:text-[23px]">
             {description}
           </p>
         </div>
