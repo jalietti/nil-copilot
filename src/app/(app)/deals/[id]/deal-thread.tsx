@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import { draftKind } from '@/lib/draft-kind'
-import { activeDraft as liveDraft, isSent } from '@/lib/deal-thread'
+import { activeDraft as liveDraft, isWaitingOnBrand } from '@/lib/deal-thread'
 import type { DealStatus, Message } from '@/lib/supabase/types'
 import type { DealVisaReminder } from '@/lib/visa-guidance'
 import { BrandMark, Notice, StageChip, sheetClass } from '@/components/ui'
@@ -12,6 +12,7 @@ import { Conversation } from './conversation'
 import type { ActionResult } from './deal-types'
 import { DraftEditor } from './draft-sheet'
 import { MoreActionsMenu } from './more-actions-menu'
+import { ReplyPaste } from './reply-paste'
 import { AgreedMoment, DeadState, NoDraftState, ReplyPastedState, SentMoment } from './sheet-states'
 import { StageStepper } from './stage-stepper'
 import { VisaNote } from './visa-note'
@@ -49,7 +50,6 @@ export function DealThread({
   // A draft the athlete confirmed sending is history: it moves to the
   // conversation and the editor stops offering it (this survives a reload).
   const activeDraft = liveDraft(messages)
-  const lastSent = last !== undefined && isSent(last)
   const priorMessages = activeDraft ? messages.slice(0, -1) : messages
   const editing = activeDraft !== null && !justSent
 
@@ -135,7 +135,7 @@ export function DealThread({
             />
           ) : dealStatus === 'dead' ? (
             <DeadState />
-          ) : lastSent && !['agreed', 'closed'].includes(dealStatus) ? (
+          ) : isWaitingOnBrand(messages, dealStatus) ? (
             <SentMoment
               brandName={brandName}
               followUpClock={dealStatus === 'sent'}
@@ -146,6 +146,20 @@ export function DealThread({
           ) : last?.direction === 'inbound_pasted' ? (
             <ReplyPastedState dealId={dealId} pending={pending} run={run} />
           ) : null}
+          <div className="mt-6 border-t border-line pt-5 empty:hidden first:mt-0 first:border-t-0 first:pt-0">
+            {/* A new message, or "I sent it" stamping the draft, resets the
+                box, so a paste opened under one state never lingers (or keeps
+                a dead Cancel) in the next. */}
+            <ReplyPaste
+              key={`${last?.id}:${last?.sent_at ?? ''}`}
+              dealId={dealId}
+              dealStatus={dealStatus}
+              brandName={brandName}
+              messages={messages}
+              pending={pending}
+              run={run}
+            />
+          </div>
           {error && (
             <div className="mt-5">
               <Notice tone="error">{error}</Notice>
@@ -155,13 +169,9 @@ export function DealThread({
 
         <div className="min-w-0 flex-[1_1_340px] md:max-w-[440px] max-md:basis-full md:order-1">
           <Conversation
-            dealId={dealId}
             brandName={brandName}
             priorMessages={priorMessages}
-            messages={messages}
             hasActiveDraft={activeDraft !== null}
-            pending={pending}
-            run={run}
           />
         </div>
       </div>

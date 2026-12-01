@@ -159,7 +159,11 @@ test('seeded athlete: follow-up prompt, draft, regenerate, edit, reply, counter,
   await expect(page.getByRole('heading', { name: /^Sent\. Waiting on / })).toBeVisible()
   await expect(page.getByLabel('Body')).toHaveCount(0)
   await expect(page.getByText(/^Sent [A-Z][a-z]{2} \d+$/)).toBeVisible()
-  await page.locator('#reply textarea').fill('Hi Maya, we can send a mask and fins for two posts.')
+  // While waiting on the brand, the paste box sits in the action column with
+  // the "Waiting on" panel, not under the conversation.
+  await page
+    .locator('section[aria-labelledby="draft-h"] #reply textarea')
+    .fill('Hi Maya, we can send a mask and fins for two posts.')
   await page.getByRole('button', { name: 'Save reply' }).click()
   // The sent moment clears once a newer message lands.
   await expect(page.getByRole('heading', { name: 'Sent. Nice work.' })).toBeHidden()

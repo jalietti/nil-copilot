@@ -39,11 +39,15 @@ export function SentMoment({
       <p className="max-w-sm text-[15px] leading-relaxed text-muted">
         {followUpClock &&
           `We'll check in on Home in ${FOLLOW_UP_DAYS} days if they haven't replied. `}
-        Paste their reply here whenever it lands.
+        Paste their reply below whenever it lands.
       </p>
-      <ButtonLink href="/dashboard" variant="secondary">
-        Back to Home
-      </ButtonLink>
+      {/* Right after sending, Home is the natural next stop; on later visits
+          the paste box below is the next move. */}
+      {celebrate && (
+        <ButtonLink href="/dashboard" variant="secondary">
+          Back to Home
+        </ButtonLink>
+      )}
     </div>
   )
 }

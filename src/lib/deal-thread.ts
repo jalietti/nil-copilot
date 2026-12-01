@@ -1,4 +1,4 @@
-import type { Message } from './supabase/types'
+import type { DealStatus, Message } from './supabase/types'
 
 // Which message on a deal is the athlete's live draft. A draft stops being
 // editable once the athlete confirms they sent it from their own email
@@ -24,16 +24,30 @@ export function canMarkSent(messages: ThreadMessage[], messageId: string): boole
 
 // How the "paste their reply" control shows on a deal.
 // - hidden: nothing exists to reply to yet (no messages at all).
-// - folded: a live draft is open, so paste sits behind a text button. This
-//   includes a first email still marked unsent: the athlete may have sent it
-//   from their own client without tapping "I sent it", and must not be locked out.
-// - open: no live draft, so pasting their reply is the next move.
+// - open: the athlete's last email is sent and the deal is still live, so
+//   waiting on the brand's reply is the whole page; or they asked to paste.
+// - folded: something else is the next move (editing a draft, drafting a
+//   response, or a deal that's agreed or over), so paste sits behind a text
+//   button. This includes a first email still marked unsent: the athlete may
+//   have sent it from their own client without tapping "I sent it", and must
+//   not be locked out.
 export type PasteMode = 'hidden' | 'folded' | 'open'
 
-export function pasteMode(messages: ThreadMessage[], pasteRequested: boolean): PasteMode {
+const FINISHED: readonly DealStatus[] = ['agreed', 'closed', 'dead']
+
+export function isWaitingOnBrand(messages: ThreadMessage[], status: DealStatus): boolean {
+  const last = messages.at(-1)
+  return last !== undefined && isSent(last) && !FINISHED.includes(status)
+}
+
+export function pasteMode(
+  messages: ThreadMessage[],
+  status: DealStatus,
+  pasteRequested: boolean,
+): PasteMode {
   if (messages.length === 0) return 'hidden'
-  if (activeDraft(messages) === null) return 'open'
-  return pasteRequested ? 'open' : 'folded'
+  if (pasteRequested || isWaitingOnBrand(messages, status)) return 'open'
+  return 'folded'
 }
 
 // The first outreach draft, not yet marked sent.
