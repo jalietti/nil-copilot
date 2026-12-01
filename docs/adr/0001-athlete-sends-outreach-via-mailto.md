@@ -1,6 +1,6 @@
 # 1. The athlete sends all outreach themselves, via `mailto:`
 
-**Status:** Accepted (permanent) · **Date:** 2026-08-04
+**Status:** Accepted (permanent) · **Date:** 2026-08-04 · Handoff mechanism amended by [ADR 5](0005-gmail-compose-and-copy-handoff.md)
 
 ## Context
 

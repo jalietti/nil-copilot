@@ -55,8 +55,9 @@ decisions are in [`docs/adr/`](docs/adr/).
 - **Draft:** an outbound message not yet sent. "Try another version" replaces it
   in place and keeps every earlier version (`previous_versions`). Edits are
   captured alongside the original generated text.
-- **Mailto handoff:** opening a draft in the athlete's own email client via a
-  `mailto:` link. The app never sends outreach itself.
+- **Handoff:** getting a draft into the athlete's own email: a prefilled Gmail
+  compose link (primary), copy-to-clipboard, or a `mailto:` link. The app never
+  sends outreach itself.
 - **"I sent it":** the athlete's confirmation that they sent a draft. Stamps
   `messages.sent_at`; a sent draft leaves the editor for good.
 - **Counter draft:** a drafted negotiation reply, generated from a pasted brand

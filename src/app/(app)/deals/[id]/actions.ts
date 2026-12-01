@@ -19,7 +19,9 @@ import {
   dealOutcomeSchema,
   draftEditSchema,
   draftKindSchema,
+  handoffMethodSchema,
   isRecordId,
+  type HandoffMethod,
 } from '@/lib/validators/action-inputs'
 import type { Brand, Deal, DealStatus, Interview, Message, Profile } from '@/lib/supabase/types'
 
@@ -361,17 +363,24 @@ export async function generateFollowUpDraft(dealId: string): Promise<{ error?: s
   redirect(`/deals/${dealId}`)
 }
 
-// Analytics only: the athlete opened a draft in their own email client. The
-// app still sends nothing — the athlete presses send there.
-export async function recordMailtoClick(
+// Analytics only: the athlete took a draft to their own email (Gmail compose,
+// mailto, or copy). The app still sends nothing — the athlete presses send there.
+export async function recordDraftHandoff(
   dealId: string,
   kind: DraftKind,
+  method: HandoffMethod,
 ): Promise<void> {
-  if (!isRecordId(dealId) || !draftKindSchema.safeParse(kind).success) return
+  if (
+    !isRecordId(dealId) ||
+    !draftKindSchema.safeParse(kind).success ||
+    !handoffMethodSchema.safeParse(method).success
+  ) {
+    return
+  }
   const { supabase, user } = await requireUser()
   const { data: deal } = await supabase.from('deals').select('id').eq('id', dealId).maybeSingle()
   if (!deal) return
-  after(() => track('mailto_clicked', user.id, { deal_id: dealId, kind }))
+  after(() => track('mailto_clicked', user.id, { deal_id: dealId, kind, method }))
 }
 
 // "Try another version": redraft the active draft with a different angle. The

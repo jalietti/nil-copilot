@@ -2,12 +2,14 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { buildMailtoUrl } from '@/lib/mailto'
+import { buildGmailComposeUrl, buildMailtoUrl } from '@/lib/mailto'
 import type { DraftKind } from '@/lib/draft-kind'
 import type { Message } from '@/lib/supabase/types'
+import type { HandoffMethod } from '@/lib/validators/action-inputs'
 import { Button, Notice, buttonClass } from '@/components/ui'
 import { MailIcon, RefreshIcon } from '@/components/icons'
-import { markSent, recordMailtoClick, regenerateDraft, saveDraftEdits } from './actions'
+import { markSent, recordDraftHandoff, regenerateDraft, saveDraftEdits } from './actions'
+import { CopyButton } from './copy-button'
 import type { RunAction } from './deal-types'
 
 const DRAFT_TITLES: Record<DraftKind, string> = {
@@ -29,10 +31,14 @@ interface DraftEditorProps {
   onSent: () => void
 }
 
-// The one raised sheet. On phones the mailto handoff and "I sent it" live in a
-// frosted bar pinned above the tab bar; from md up the same elements flow into
-// the sheet footer (`md:contents` lets them join its flex row). One DOM copy,
-// so there is only ever one "Open in my email" link.
+// The one raised sheet. On phones the handoff buttons and "I sent it" live in
+// a frosted bar pinned above the tab bar; from md up the same elements flow
+// into the sheet footer (`md:contents` lets them join its flex row). One DOM
+// copy, so there is only ever one "Open in Gmail" link.
+//
+// Gmail compose leads because most athletes use Gmail in a browser, where
+// mailto opens a desktop mail app they never set up. Copy covers every other
+// provider; mailto stays as a link for people with a mail app.
 export function DraftEditor({
   dealId,
   draft,
@@ -46,11 +52,17 @@ export function DraftEditor({
   const [body, setBody] = useState(draft.content)
   const dirty = subject !== (draft.subject ?? '') || body !== draft.content
 
-  const mailtoClass = buttonClass({
+  const gmailClass = buttonClass({
     variant: 'primary',
     size: 'lg',
-    className: 'w-full max-md:col-span-2 md:w-auto',
+    className: 'w-full md:order-2 md:w-auto',
   })
+
+  function recordHandoff(method: HandoffMethod) {
+    // Keep what they actually sent, even if they never hit Save.
+    if (dirty) void saveDraftEdits(draft.id, dealId, subject, body)
+    void recordDraftHandoff(dealId, kind, method)
+  }
 
   return (
     <>
@@ -66,18 +78,25 @@ export function DraftEditor({
       <div className="mt-2 md:mt-4">
         <div className="grid grid-cols-[62px_1fr] items-center border-b border-line-soft text-[13px] text-subtle md:grid-cols-[72px_1fr]">
           <span>To</span>
-          <span className="min-w-0 truncate py-3 text-[15px] text-ink">
-            {contactEmail || 'No contact email yet'}
+          <span className="flex min-w-0 items-center">
+            <span className="min-w-0 flex-1 truncate py-3 text-[15px] text-ink">
+              {contactEmail || 'No contact email yet'}
+            </span>
+            {contactEmail && <CopyButton text={contactEmail} label="Copy address" iconOnly />}
           </span>
         </div>
-        <label className="grid grid-cols-[62px_1fr] items-center text-[13px] text-subtle md:grid-cols-[72px_1fr]">
-          <span>Subject</span>
-          <input
-            value={subject}
-            onChange={(e) => setSubject(e.target.value)}
-            className={UNDERLINE_FIELD}
-          />
-        </label>
+        <div className="grid grid-cols-[62px_1fr] items-center text-[13px] text-subtle md:grid-cols-[72px_1fr]">
+          <label htmlFor="draft-subject">Subject</label>
+          <span className="flex min-w-0 items-center">
+            <input
+              id="draft-subject"
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+              className={`${UNDERLINE_FIELD} min-w-0`}
+            />
+            <CopyButton text={subject} label="Copy subject" iconOnly />
+          </span>
+        </div>
       </div>
 
       <label className="mt-1 block">
@@ -112,25 +131,34 @@ export function DraftEditor({
         </Button>
 
         <div className="max-md:fixed max-md:inset-x-0 max-md:bottom-[var(--tabbar-h)] max-md:z-20 max-md:grid max-md:grid-cols-[1fr_auto] max-md:items-center max-md:gap-x-4 max-md:border-t max-md:border-line-soft/70 max-md:bg-bg/85 max-md:px-5 max-md:pt-3.5 max-md:pb-3 max-md:backdrop-blur-xl max-md:backdrop-saturate-150 md:contents">
-          {contactEmail ? (
-            <a
-              href={buildMailtoUrl({ to: contactEmail, subject, body })}
-              onClick={() => {
-                // Keep what they actually sent, even if they never hit Save.
-                if (dirty) void saveDraftEdits(draft.id, dealId, subject, body)
-                void recordMailtoClick(dealId, kind)
-              }}
-              className={`${mailtoClass} md:order-2 md:ml-auto`}
-            >
-              <MailIcon />
-              Open in my email
-            </a>
-          ) : (
-            <button type="button" disabled className={`${mailtoClass} md:order-2 md:ml-auto`}>
-              <MailIcon />
-              Open in my email
-            </button>
-          )}
+          {/* `contents` on phones so both join the bar's grid; one right-aligned
+              group from md up, so they wrap together. */}
+          <div className="contents md:order-2 md:ml-auto md:flex md:flex-wrap md:justify-end md:gap-3">
+            {contactEmail ? (
+              <a
+                href={buildGmailComposeUrl({ to: contactEmail, subject, body })}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => recordHandoff('gmail')}
+                className={gmailClass}
+              >
+                <MailIcon />
+                Open in Gmail
+              </a>
+            ) : (
+              <button type="button" disabled className={gmailClass}>
+                <MailIcon />
+                Open in Gmail
+              </button>
+            )}
+            <CopyButton
+              text={body}
+              label="Copy email"
+              compactLabel="Copy"
+              className="max-md:px-5 md:order-1"
+              onCopied={() => recordHandoff('copy')}
+            />
+          </div>
           <Button
             variant="text"
             disabled={pending}
@@ -146,10 +174,21 @@ export function DraftEditor({
             I sent it
           </Button>
           <p className="text-xs text-subtle max-md:col-start-1 max-md:row-start-2 md:order-3 md:basis-full md:text-right md:text-[13px]">
-            <span className="md:hidden">Nothing sends until you press send.</span>
-            <span className="hidden md:inline">
-              Opens your email app. Nothing sends until you press send there.
-            </span>
+            Nothing sends until you press send.
+            {contactEmail && (
+              <>
+                {' '}
+                Not on Gmail? Copy it, or{' '}
+                <a
+                  href={buildMailtoUrl({ to: contactEmail, subject, body })}
+                  onClick={() => recordHandoff('mailto')}
+                  className="inline-block py-1 underline hover:text-ink"
+                >
+                  open your mail app
+                </a>
+                .
+              </>
+            )}
           </p>
         </div>
       </div>
