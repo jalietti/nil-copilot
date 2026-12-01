@@ -143,6 +143,21 @@ export function ReplyPastedState({
   )
 }
 
+// An agreed or closed deal whose last email is sent: no next move to push,
+// but the brand may still write back, so the paste link sits under this.
+export function StillTalkingState({ brandName }: { brandName: string }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <h2 id="draft-h" className="serif text-[24px] md:text-[26px]">
+        Still talking with {brandName}?
+      </h2>
+      <p className="text-[15px] leading-relaxed text-muted">
+        If they write back, paste their reply below.
+      </p>
+    </div>
+  )
+}
+
 export function AgreedMoment() {
   return (
     <div className="flex items-center gap-4 border-y border-line py-6">

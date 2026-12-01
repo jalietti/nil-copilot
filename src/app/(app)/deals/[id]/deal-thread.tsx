@@ -13,7 +13,14 @@ import type { ActionResult } from './deal-types'
 import { DraftEditor } from './draft-sheet'
 import { MoreActionsMenu } from './more-actions-menu'
 import { ReplyPaste } from './reply-paste'
-import { AgreedMoment, DeadState, NoDraftState, ReplyPastedState, SentMoment } from './sheet-states'
+import {
+  AgreedMoment,
+  DeadState,
+  NoDraftState,
+  ReplyPastedState,
+  SentMoment,
+  StillTalkingState,
+} from './sheet-states'
 import { StageStepper } from './stage-stepper'
 import { VisaNote } from './visa-note'
 
@@ -145,8 +152,10 @@ export function DealThread({
             <NoDraftState dealId={dealId} pending={pending} run={run} />
           ) : last?.direction === 'inbound_pasted' ? (
             <ReplyPastedState dealId={dealId} pending={pending} run={run} />
-          ) : null}
-          <div className="mt-6 border-t border-line pt-5 empty:hidden first:mt-0 first:border-t-0 first:pt-0">
+          ) : (
+            <StillTalkingState brandName={brandName} />
+          )}
+          <div className="mt-6 border-t border-line pt-5 empty:hidden">
             {/* A new message, or "I sent it" stamping the draft, resets the
                 box, so a paste opened under one state never lingers (or keeps
                 a dead Cancel) in the next. */}

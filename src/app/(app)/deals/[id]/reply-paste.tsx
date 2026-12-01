@@ -40,7 +40,9 @@ export function ReplyPaste({
 
   if (mode === 'folded') {
     return (
-      <div className="flex flex-col items-start gap-1">
+      // Same #reply anchor as the open box, so the dashboard's "They replied"
+      // link lands here even while a draft keeps the box folded.
+      <div id="reply" className="flex scroll-mt-6 flex-col items-start gap-1">
         {isUnsentFirstDraft(messages) && (
           <p className="text-[13px] text-muted">
             Sent it from your email already? Paste their reply.
