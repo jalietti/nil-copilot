@@ -7,7 +7,8 @@ decisions — do not re-derive, relitigate, or "improve" them.
 ## Hard constraints
 
 - **Outreach is never auto-sent.** Brand outreach and negotiation emails go out via
-  `mailto:` handoff only — the copilot drafts, the athlete's own email client opens,
+  handoff only (a prefilled Gmail compose link, copy-to-clipboard, or `mailto:`;
+  ADR 5): the copilot drafts, the athlete's own email opens or they paste it there,
   and the athlete clicks send themselves. This is a permanent legal-positioning
   decision, not a v1 stopgap. Never add Gmail OAuth send, SMTP send, or any other
   send-on-behalf path for outreach. No inbox read access, ever.

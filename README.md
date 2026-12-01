@@ -32,7 +32,7 @@ Built solo, end to end, and running a friends-and-family pilot at
    their pages, has Claude judge the fit, and finds a working contact email. It
    also copies each brand's own site icon into Supabase Storage once, as its logo.
 4. **Outreach:** Claude drafts the email; the athlete edits it and sends it from
-   their own email client through a `mailto:` link.
+   their own email: a prefilled Gmail compose window, a copy button, or a `mailto:` link.
 5. **Negotiation:** the athlete pastes the brand's reply, and the copilot drafts a
    counter based on what the athlete said matters to them.
 
@@ -49,15 +49,17 @@ flowchart LR
   D --> T[Tavily search + extract]
   D --> C
   D -->|brands, matches| S
-  A -.->|mailto: link opens the athlete's own email client| M[Brand's inbox]
+  A -.->|Gmail compose link, copy, or mailto: the athlete sends| M[Brand's inbox]
 ```
 
 ## Engineering highlights
 
-- **The athlete always sends.** Outreach goes out through a `mailto:` handoff, never
+- **The athlete always sends.** Outreach goes out through a handoff to the athlete's
+  own email (Gmail compose link, copy, or `mailto:`), never
   through an API: no Gmail OAuth, no SMTP, no inbox access. This is a deliberate
   legal-positioning decision about athlete-agent laws, not a shortcut
-  ([ADR 1](docs/adr/0001-athlete-sends-outreach-via-mailto.md)).
+  ([ADR 1](docs/adr/0001-athlete-sends-outreach-via-mailto.md),
+  [ADR 5](docs/adr/0005-gmail-compose-and-copy-handoff.md)).
 - **Row-level security is the security boundary.** The browser reads Postgres
   directly, so every table holding athlete data has RLS policies and
   least-privilege grants. Cross-athlete isolation is tested twice: in-process
@@ -136,7 +138,7 @@ covers every screen state, so you can explore without spending API credits.
 I built this with Claude Code, and the repo shows how I keep an AI collaborator on
 the rails rather than letting it improvise:
 
-- [`CLAUDE.md`](CLAUDE.md) lists the hard product constraints (mailto-only
+- [`CLAUDE.md`](CLAUDE.md) lists the hard product constraints (athlete-sends-only
   outreach, no extra vendors, no curated brand list) so they're never re-argued.
 - [`.claude/skills/supabase-migration`](.claude/skills/supabase-migration/SKILL.md)
   is a checklist every schema change follows: write the migration, add isolation

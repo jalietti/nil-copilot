@@ -90,20 +90,29 @@ describe('isSent', () => {
 
 describe('pasteMode', () => {
   it('is hidden with no messages', () => {
-    expect(pasteMode([], false)).toBe('hidden')
+    expect(pasteMode([], 'draft', false)).toBe('hidden')
   })
 
   it('is folded for an unsent first draft, so a reply can still be pasted', () => {
     const thread = [msg('a', 'outbound_draft')]
-    expect(pasteMode(thread, false)).toBe('folded')
-    expect(pasteMode(thread, true)).toBe('open')
+    expect(pasteMode(thread, 'draft', false)).toBe('folded')
+    expect(pasteMode(thread, 'draft', true)).toBe('open')
     expect(isUnsentFirstDraft(thread)).toBe(true)
   })
 
-  it('is open once the first email is sent and no reply is in', () => {
+  it('is open while waiting on the brand after the first email', () => {
     const thread = [msg('a', 'outbound_draft', SENT)]
-    expect(pasteMode(thread, false)).toBe('open')
+    expect(pasteMode(thread, 'sent', false)).toBe('open')
     expect(isUnsentFirstDraft(thread)).toBe(false)
+  })
+
+  it('is open while waiting on the brand after a sent counter', () => {
+    const thread = [
+      msg('a', 'outbound_draft', SENT),
+      msg('b', 'inbound_pasted'),
+      msg('c', 'outbound_draft', SENT),
+    ]
+    expect(pasteMode(thread, 'negotiating', false)).toBe('open')
   })
 
   it('is folded while a counter draft is live', () => {
@@ -112,12 +121,18 @@ describe('pasteMode', () => {
       msg('b', 'inbound_pasted'),
       msg('c', 'outbound_draft'),
     ]
-    expect(pasteMode(thread, false)).toBe('folded')
+    expect(pasteMode(thread, 'negotiating', false)).toBe('folded')
     expect(isUnsentFirstDraft(thread)).toBe(false)
   })
 
-  it('is open after a reply is pasted', () => {
+  it('is folded after a reply is pasted, since drafting a response is the next move', () => {
     const thread = [msg('a', 'outbound_draft', SENT), msg('b', 'inbound_pasted')]
-    expect(pasteMode(thread, false)).toBe('open')
+    expect(pasteMode(thread, 'reply_received', false)).toBe('folded')
+    expect(pasteMode(thread, 'reply_received', true)).toBe('open')
+  })
+
+  it.each(['agreed', 'closed', 'dead'] as const)('is folded on a %s deal', (status) => {
+    const thread = [msg('a', 'outbound_draft', SENT)]
+    expect(pasteMode(thread, status, false)).toBe('folded')
   })
 })

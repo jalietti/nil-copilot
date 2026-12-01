@@ -136,7 +136,13 @@ test('seeded athlete: follow-up prompt, draft, regenerate, edit, reply, counter,
   await expect(body).toHaveValue(/E2E OUTREACH DRAFT/)
   await expect(page.getByText('Optional: if they write back')).toBeVisible()
   await expect(page.getByText('Visa check')).toBeHidden()
-  const mailto = page.getByRole('link', { name: 'Open in my email' })
+  const gmail = page.getByRole('link', { name: 'Open in Gmail' })
+  await expect(gmail).toHaveAttribute(
+    'href',
+    /^https:\/\/mail\.google\.com\/mail\/\?view=cm&fs=1&to=press%40glassreef\.test&su=E2E%20outreach%20subject/,
+  )
+  await expect(page.getByRole('button', { name: 'Copy email' })).toBeVisible()
+  const mailto = page.getByRole('link', { name: 'open your mail app' })
   await expect(mailto).toHaveAttribute('href', /^mailto:press@glassreef\.test\?subject=E2E%20outreach%20subject/)
 
   // Try another version replaces the draft in place.
@@ -147,6 +153,7 @@ test('seeded athlete: follow-up prompt, draft, regenerate, edit, reply, counter,
   await body.fill('My own words for Glass Reef.')
   await page.getByRole('button', { name: 'Save edits' }).click()
   await expect(page.getByText(/edited by you/)).toBeVisible()
+  await expect(gmail).toHaveAttribute('href', /My%20own%20words/)
   await expect(mailto).toHaveAttribute('href', /My%20own%20words/)
 
   // Sent -> reply pasted -> counter drafted.
@@ -159,7 +166,11 @@ test('seeded athlete: follow-up prompt, draft, regenerate, edit, reply, counter,
   await expect(page.getByRole('heading', { name: /^Sent\. Waiting on / })).toBeVisible()
   await expect(page.getByLabel('Body')).toHaveCount(0)
   await expect(page.getByText(/^Sent [A-Z][a-z]{2} \d+$/)).toBeVisible()
-  await page.locator('#reply textarea').fill('Hi Maya, we can send a mask and fins for two posts.')
+  // While waiting on the brand, the paste box sits in the action column with
+  // the "Waiting on" panel, not under the conversation.
+  await page
+    .locator('section[aria-labelledby="draft-h"] #reply textarea')
+    .fill('Hi Maya, we can send a mask and fins for two posts.')
   await page.getByRole('button', { name: 'Save reply' }).click()
   // The sent moment clears once a newer message lands.
   await expect(page.getByRole('heading', { name: 'Sent. Nice work.' })).toBeHidden()

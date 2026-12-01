@@ -33,8 +33,8 @@ there's real usage to justify them, not default-on.
 - Resend — transactional/platform email only (signup confirmation, "new brand match"
   notifications, support). Never used to send the actual brand outreach or
   negotiation emails.
-- `mailto:` handoff for the actual outreach — copilot drafts, opens in the athlete's
-  own email client, they send it themselves. Keeps the athlete as the real sender
+- Handoff for the actual outreach (Gmail compose link, copy, or `mailto:`; see ADR 5)
+  — copilot drafts, it lands in the athlete's own email, they send it themselves. Keeps the athlete as the real sender
   (legal positioning), zero setup, zero trust ask.
 
 **Ops**

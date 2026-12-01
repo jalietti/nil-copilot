@@ -5,6 +5,7 @@ import {
   dealOutcomeSchema,
   draftEditSchema,
   draftKindSchema,
+  handoffMethodSchema,
   isRecordId,
 } from '@/lib/validators/action-inputs'
 
@@ -40,6 +41,16 @@ describe('draftKindSchema', () => {
 
   it('rejects anything else', () => {
     expect(draftKindSchema.safeParse('<script>').success).toBe(false)
+  })
+})
+
+describe('handoffMethodSchema', () => {
+  it.each(['gmail', 'mailto', 'copy'])('accepts %s', (method) => {
+    expect(handoffMethodSchema.safeParse(method).success).toBe(true)
+  })
+
+  it.each(['smtp', 'GMAIL', '', 1])('rejects %s', (method) => {
+    expect(handoffMethodSchema.safeParse(method).success).toBe(false)
   })
 })
 

@@ -1,11 +1,9 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
-import { isSent, isUnsentFirstDraft, pasteMode } from '@/lib/deal-thread'
+import { useState } from 'react'
+import { isSent } from '@/lib/deal-thread'
 import type { Message } from '@/lib/supabase/types'
-import { Button, textareaClass } from '@/components/ui'
-import { saveBrandReply } from './actions'
-import type { RunAction } from './deal-types'
+import { Button } from '@/components/ui'
 
 function shortDate(message: Message) {
   return new Date(message.sent_at ?? message.created_at).toLocaleDateString('en-US', {
@@ -46,40 +44,20 @@ function TimelineItem({ message, brandName }: { message: Message; brandName: str
 }
 
 interface ConversationProps {
-  dealId: string
   brandName: string
   priorMessages: Message[]
-  messages: Message[]
   hasActiveDraft: boolean
-  pending: boolean
-  run: RunAction
 }
 
-export function Conversation({
-  dealId,
-  brandName,
-  priorMessages,
-  messages,
-  hasActiveDraft,
-  pending,
-  run,
-}: ConversationProps) {
+// Read-only history. Pasting a reply lives with the next move, in the
+// draft sheet (ReplyPaste).
+export function Conversation({ brandName, priorMessages, hasActiveDraft }: ConversationProps) {
   const [expanded, setExpanded] = useState(false)
-  const [pasteOpen, setPasteOpen] = useState(false)
-  const [reply, setReply] = useState('')
 
   // Phones lead with their latest reply as a pull quote while a counter is
   // being drafted; the full timeline sits behind a disclosure.
   const latest = priorMessages.at(-1)
   const quote = hasActiveDraft && latest?.direction === 'inbound_pasted' ? latest : null
-  const mode = pasteMode(messages, pasteOpen)
-  const unsentFirst = isUnsentFirstDraft(messages)
-  const textareaRef = useRef<HTMLTextAreaElement>(null)
-
-  // Opening the folded paste box moves focus into it.
-  useEffect(() => {
-    if (pasteOpen) textareaRef.current?.focus()
-  }, [pasteOpen])
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
@@ -126,58 +104,6 @@ export function Conversation({
         )}
       </section>
 
-      {mode === 'open' && (
-        <section id="reply" className="flex flex-col gap-3">
-          <label className="flex flex-col gap-1.5 text-sm font-semibold text-ink">
-            <span>Got a reply from {brandName}?</span>
-            <span className="text-[13px] leading-snug font-normal text-muted">
-              Paste their reply exactly as you got it.
-            </span>
-            <textarea
-              ref={textareaRef}
-              rows={5}
-              value={reply}
-              onChange={(e) => setReply(e.target.value)}
-              className={textareaClass}
-            />
-          </label>
-          <div className="flex flex-wrap items-center gap-x-6">
-            <Button
-              variant="secondary"
-              disabled={pending}
-              onClick={() =>
-                run(async () => {
-                  const result = await saveBrandReply(dealId, reply)
-                  if (!result.error) {
-                    setReply('')
-                    setPasteOpen(false)
-                  }
-                  return result
-                })
-              }
-            >
-              Save reply
-            </Button>
-            {pasteOpen && (
-              <Button variant="text" onClick={() => setPasteOpen(false)}>
-                Cancel
-              </Button>
-            )}
-          </div>
-        </section>
-      )}
-      {mode === 'folded' && (
-        <div className="flex flex-col items-start gap-1">
-          {unsentFirst && (
-            <p className="text-[13px] text-muted">
-              Sent it from your email already? Paste their reply.
-            </p>
-          )}
-          <Button variant="text" onClick={() => setPasteOpen(true)}>
-            Paste a new reply
-          </Button>
-        </div>
-      )}
     </div>
   )
 }

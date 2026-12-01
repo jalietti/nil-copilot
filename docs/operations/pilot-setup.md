@@ -315,7 +315,7 @@ from PostHog events (server-side, athlete uuid as the distinct id):
 | Signal | How to compute it in PostHog |
 | --- | --- |
 | **Matches with usable emails per run** | Trend of `discovery_run_completed`, property `matches_with_email` (sum or average per event). Compare with `matches_created` to see how many matches are actionable. |
-| **Mailto clicks per match** | `mailto_clicked` (filter `kind = outreach`) ÷ total `matches_created` across `discovery_run_completed`. Also a funnel: `discovery_run_completed` → `outreach_draft_generated` → `mailto_clicked`. |
+| **Handoffs per match** | `mailto_clicked` (filter `kind = outreach`; break down by `method`: `gmail`, `copy`, `mailto`) ÷ total `matches_created` across `discovery_run_completed`. Also a funnel: `discovery_run_completed` → `outreach_draft_generated` → `mailto_clicked`. |
 | **Replies pasted per sent deal** | `reply_pasted` ÷ `deal_status_changed` where `to = sent`. Low is not necessarily bad: pasting is optional, and many athletes will handle replies themselves. |
 | **Would they use it unprompted** | Survey question "Would you open it on your own, without us nudging you?", plus PostHog retention: athletes with any event in week 2+ after their first `interview_completed`. |
 
