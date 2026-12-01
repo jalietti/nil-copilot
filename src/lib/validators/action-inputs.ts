@@ -15,6 +15,10 @@ export const dealOutcomeSchema = z.enum(['agreed', 'closed', 'dead'])
 
 export const draftKindSchema = z.enum(['outreach', 'counter', 'follow_up'])
 
+// How the athlete took a draft to their own email: Gmail compose, mailto, or copy.
+export const handoffMethodSchema = z.enum(['gmail', 'mailto', 'copy'])
+export type HandoffMethod = z.infer<typeof handoffMethodSchema>
+
 const DRAFT_TOO_LONG = 'That draft is too long'
 
 // Not trimmed: the athlete's edit is stored exactly as typed.

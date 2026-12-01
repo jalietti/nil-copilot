@@ -1,5 +1,6 @@
 import { PostHog } from 'posthog-node'
 import type { DealStatus } from './supabase/types'
+import type { HandoffMethod } from './validators/action-inputs'
 import { scrubAnalyticsProperties } from './observability/scrub'
 import { reportError } from './observability/sentry'
 
@@ -23,7 +24,12 @@ export interface AnalyticsEvents {
   outreach_draft_generated: { deal_id: string; brand_id: string; voice_profile: boolean }
   follow_up_draft_generated: { deal_id: string; voice_profile: boolean }
   draft_regenerated: { deal_id: string; kind: 'outreach' | 'counter' | 'follow_up' }
-  mailto_clicked: { deal_id: string; kind: 'outreach' | 'counter' | 'follow_up' }
+  // Name kept from when mailto was the only handoff, so pilot funnels keep working.
+  mailto_clicked: {
+    deal_id: string
+    kind: 'outreach' | 'counter' | 'follow_up'
+    method: HandoffMethod
+  }
   reply_pasted: { deal_id: string }
   counter_draft_generated: { deal_id: string; voice_profile: boolean }
   account_deleted: Record<string, never>
