@@ -15,12 +15,17 @@ Keep ADR 1's rule unchanged: the athlete is always the sender, and the app
 never sends outreach, never uses OAuth, and never reads an inbox. Change only
 how the draft reaches the athlete's own email:
 
-1. **Open in Gmail** (primary): a plain link to Gmail's web compose window
-   (`mail.google.com/mail/?view=cm&to=…&su=…&body=…`), filled in. No Google
-   API or OAuth. It is just a URL the athlete opens in their own signed-in Gmail.
-2. **Copy** (secondary): copies the body, with copy icons for the address and
-   subject. This covers Outlook, school email and every other provider.
-3. **`mailto:`** (a text link) for athletes who use a mail app.
+1. **Desktop: Open in Gmail** (primary): a plain link to Gmail's web compose
+   window (`mail.google.com/mail/?view=cm&to=…&su=…&body=…`), filled in. No
+   Google API or OAuth. It is just a URL the athlete opens in their own
+   signed-in Gmail. `mailto:` stays as a text link for people with a mail app.
+2. **Phones: Open in my email** (`mailto:`, primary). On a phone it opens the
+   Gmail or Mail app already filled in, while Gmail's web compose link tends to
+   land in the mobile site or app with the fields empty. Gmail stays as a small
+   text link, because the split is by screen width (below 768px), not device:
+   a narrow or zoomed desktop window gets the phone layout.
+3. **Copy** (secondary, both): copies the body, with copy icons for the address
+   and subject. This covers Outlook, school email and every other provider.
 
 ## Consequences
 
@@ -29,4 +34,5 @@ how the draft reaches the athlete's own email:
 - Gmail compose opens the athlete's default Google account; anyone signed in to
   several accounts may need to switch before sending.
 - `mailto_clicked` keeps its name so pilot funnels keep working, and gains a
-  `method` property (`gmail` | `copy` | `mailto`).
+  `method` property (`gmail` | `copy` | `mailto`). Because the primary button
+  differs by width, gmail vs mailto partly reflects desktop vs phone usage.

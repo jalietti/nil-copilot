@@ -33,12 +33,13 @@ interface DraftEditorProps {
 
 // The one raised sheet. On phones the handoff buttons and "I sent it" live in
 // a frosted bar pinned above the tab bar; from md up the same elements flow
-// into the sheet footer (`md:contents` lets them join its flex row). One DOM
-// copy, so there is only ever one "Open in Gmail" link.
+// into the sheet footer (`md:contents` lets them join its flex row).
 //
-// Gmail compose leads because most athletes use Gmail in a browser, where
-// mailto opens a desktop mail app they never set up. Copy covers every other
-// provider; mailto stays as a link for people with a mail app.
+// The primary handoff differs by screen size (ADR 5). Phones lead with mailto,
+// which opens the Gmail (or Mail) app already filled in; Gmail's web compose
+// link is unreliable there. Desktops lead with Gmail compose, because there
+// mailto opens a desktop mail app most athletes never set up. Copy covers
+// every other provider on both.
 export function DraftEditor({
   dealId,
   draft,
@@ -52,7 +53,7 @@ export function DraftEditor({
   const [body, setBody] = useState(draft.content)
   const dirty = subject !== (draft.subject ?? '') || body !== draft.content
 
-  const gmailClass = buttonClass({
+  const primaryClass = buttonClass({
     variant: 'primary',
     size: 'lg',
     className: 'w-full md:order-2 md:w-auto',
@@ -135,20 +136,31 @@ export function DraftEditor({
               group from md up, so they wrap together. */}
           <div className="contents md:order-2 md:ml-auto md:flex md:flex-wrap md:justify-end md:gap-3">
             {contactEmail ? (
-              <a
-                href={buildGmailComposeUrl({ to: contactEmail, subject, body })}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => recordHandoff('gmail')}
-                className={gmailClass}
-              >
-                <MailIcon />
-                Open in Gmail
-              </a>
+              <>
+                <a
+                  href={buildMailtoUrl({ to: contactEmail, subject, body })}
+                  onClick={() => recordHandoff('mailto')}
+                  className={`${primaryClass} md:hidden`}
+                >
+                  <MailIcon />
+                  Open in my email
+                </a>
+                <a
+                  href={buildGmailComposeUrl({ to: contactEmail, subject, body })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => recordHandoff('gmail')}
+                  className={`${primaryClass} max-md:hidden`}
+                >
+                  <MailIcon />
+                  Open in Gmail
+                </a>
+              </>
             ) : (
-              <button type="button" disabled className={gmailClass}>
+              <button type="button" disabled className={primaryClass}>
                 <MailIcon />
-                Open in Gmail
+                <span className="md:hidden">Open in my email</span>
+                <span className="max-md:hidden">Open in Gmail</span>
               </button>
             )}
             <CopyButton
@@ -176,18 +188,36 @@ export function DraftEditor({
           <p className="text-xs text-subtle max-md:col-start-1 max-md:row-start-2 md:order-3 md:basis-full md:text-right md:text-[13px]">
             Nothing sends until you press send.
             {contactEmail && (
-              <>
+              // The split is by width, not device: a narrow or zoomed desktop
+              // window lands here too, so Gmail stays one tap away.
+              <span className="md:hidden">
+                {' '}
+                Or{' '}
+                <a
+                  href={buildGmailComposeUrl({ to: contactEmail, subject, body })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => recordHandoff('gmail')}
+                  className="inline-block py-1 underline hover:text-ink"
+                >
+                  open in Gmail
+                </a>
+                .
+              </span>
+            )}
+            {contactEmail && (
+              <span className="max-md:hidden">
                 {' '}
                 Not on Gmail? Copy it, or{' '}
                 <a
                   href={buildMailtoUrl({ to: contactEmail, subject, body })}
                   onClick={() => recordHandoff('mailto')}
-                  className="inline-block py-1 underline hover:text-ink"
+                  className="underline hover:text-ink"
                 >
                   open your mail app
                 </a>
                 .
-              </>
+              </span>
             )}
           </p>
         </div>
