@@ -15,7 +15,7 @@ export function LegalPage({ title, dek, children }: { title: string; dek?: strin
         <div className="max-w-[65ch] border-t-2 border-ink pt-6">
           <h1 className="display text-[clamp(52px,10vw,96px)] text-balance">{title}</h1>
           {dek && (
-            <p className="serif mt-5 text-[22px] leading-snug text-muted text-pretty sm:text-[26px]">{dek}</p>
+            <p className="body-serif mt-5 text-[20px] leading-snug text-muted text-pretty sm:text-[23px]">{dek}</p>
           )}
           <p className="eyebrow mt-5">Last updated {LEGAL_UPDATED_LABEL}</p>
         </div>

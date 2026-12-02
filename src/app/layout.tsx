@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
-import { Barlow_Condensed, Instrument_Serif, Inter } from "next/font/google";
+import { Barlow_Condensed, Instrument_Serif, Inter, Newsreader } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
@@ -15,12 +15,21 @@ const barlowCondensed = Barlow_Condensed({
   weight: ["600", "700"],
 });
 
-// Editorial voice: pull quotes ("the read") and section heads, always italic.
+// Editorial voice: short pull quotes and section heads, always italic. Not for
+// multi-sentence prose; it is a display face and hard to read at length.
 const instrumentSerif = Instrument_Serif({
   variable: "--font-instrument-serif",
   subsets: ["latin"],
   weight: "400",
   style: ["italic"],
+});
+
+// Upright text serif for longer prose (the read, brand replies): keeps the
+// editorial voice where the display italic would be hard to read.
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
+  subsets: ["latin"],
+  style: ["normal"],
 });
 
 // viewport-fit=cover lets the mobile tab bar sit above the home indicator
@@ -46,7 +55,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${barlowCondensed.variable} ${instrumentSerif.variable} h-full antialiased`}
+      className={`${inter.variable} ${barlowCondensed.variable} ${instrumentSerif.variable} ${newsreader.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

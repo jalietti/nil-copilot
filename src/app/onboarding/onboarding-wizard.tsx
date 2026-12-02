@@ -106,7 +106,7 @@ export function OnboardingWizard({
 
           <div className="mt-8 flex flex-col gap-3">
             <h1 className="display text-[44px] sm:text-[52px]">{STEP_NAMES[step]}</h1>
-            <p className="serif text-[22px] leading-snug text-muted text-pretty md:text-[26px]">
+            <p className="body-serif text-[20px] leading-snug text-muted text-pretty md:text-[23px]">
               {STEP_SUBTITLES[step]}
             </p>
           </div>

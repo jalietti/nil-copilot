@@ -129,7 +129,9 @@ export function ScoutingReport({
 
         <div className="px-5 pt-7 sm:px-8 xl:px-9 xl:pt-8">
           <p className="text-xs text-subtle xl:text-[13px]">The read</p>
-          <p className="serif mt-2 max-w-[30ch] text-[29px] leading-[1.14] text-pretty text-ink xl:text-[34px] xl:leading-[1.15]">
+          {/* body-serif, not the display italic: this is several sentences of
+              generated prose. */}
+          <p className="body-serif mt-2 max-w-[38ch] text-[22px] leading-[1.4] text-pretty text-ink xl:text-[25px]">
             {match.fit_reason}
           </p>
         </div>

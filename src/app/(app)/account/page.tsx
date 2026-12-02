@@ -39,7 +39,7 @@ export default async function AccountPage() {
       <section className="flex flex-col gap-6 border-t border-ink pt-6">
         <div className="flex max-w-[560px] flex-col gap-2">
           <h2 className="display text-[32px]">Your profile</h2>
-          <p className="serif text-[22px] leading-snug text-muted">
+          <p className="body-serif text-[20px] leading-snug text-muted">
             Keep follower counts current. They shape what your copilot asks brands for.
           </p>
         </div>
@@ -49,7 +49,7 @@ export default async function AccountPage() {
       <section id="interview" className="flex scroll-mt-8 flex-col gap-6 border-t border-ink pt-6">
         <div className="flex max-w-[560px] flex-col gap-2">
           <h2 className="display text-[32px]">Your interview</h2>
-          <p className="serif text-[22px] leading-snug text-muted">
+          <p className="body-serif text-[20px] leading-snug text-muted">
             This is how the copilot learns which brands actually fit you, and what to ask for on your behalf.
             Update it anytime.
           </p>
