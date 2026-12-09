@@ -71,6 +71,10 @@ describe('counter drafts never accept a deal outright', () => {
     }
   })
 
+  it('does not repeat the school line as news when the brand checks in', () => {
+    expect(buildCounterPrompt(args)).toContain('If the thread already says they are checking')
+  })
+
   it('still stops pushing for more when the offer already meets the preference', () => {
     expect(buildCounterPrompt(args)).toContain('do not push for more')
   })
