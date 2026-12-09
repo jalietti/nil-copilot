@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import { draftKind } from '@/lib/draft-kind'
 import { dealComplianceCheck } from '@/lib/deal-compliance'
+import { isPastAgreement } from '@/lib/deal-stage'
 import { activeDraft as liveDraft, isWaitingOnBrand } from '@/lib/deal-thread'
 import type { DealStatus, Message } from '@/lib/supabase/types'
 import type { DealVisaReminder } from '@/lib/visa-guidance'
@@ -58,7 +59,8 @@ export function DealThread({
   const justSent = sentDraftId !== null && sentDraftId === last?.id
   // A draft the athlete confirmed sending is history: it moves to the
   // conversation and the editor stops offering it (this survives a reload).
-  const activeDraft = liveDraft(messages)
+  // A dead deal has no next move, so its unsent draft is history too.
+  const activeDraft = dealStatus === 'dead' ? null : liveDraft(messages)
   const priorMessages = activeDraft ? messages.slice(0, -1) : messages
   const editing = activeDraft !== null && !justSent
   const compliance = dealComplianceCheck(dealStatus)
@@ -145,6 +147,7 @@ export function DealThread({
               draft={activeDraft}
               contactEmail={contactEmail}
               kind={draftKind(messages.slice(0, -1))}
+              agreed={isPastAgreement(dealStatus)}
               pending={pending}
               run={run}
               onSent={() => setSentDraftId(activeDraft.id)}

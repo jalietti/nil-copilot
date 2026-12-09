@@ -175,33 +175,53 @@ export interface CounterDraftArgs {
   interview: Interview
   brand: Brand
   thread: Pick<Message, 'direction' | 'subject' | 'content'>[]
+  // The deal is past agreement, so this is a reply about doing it.
+  agreed?: boolean
   previousDraft?: EmailDraft
 }
 
-// The draft never says a binding yes: agreeing to terms can start the Division I
-// NIL Go reporting clock, and some schools require approval first.
+// Never a binding yes: agreeing to terms can start the Division I NIL Go
+// reporting clock, and some schools require approval first.
+const NEGOTIATING_RULES = [
+  'For this negotiation reply specifically:',
+  "- Anchor the ask to the athlete's stated compensation preferences below and the",
+  '  apparent value of the product involved. Modest following = modest, honest asks.',
+  '- React like a person first — a genuine reaction to their message before the ask.',
+  '- Be collaborative, not adversarial; keep the relationship warm either way.',
+  '- Be concrete about what the athlete would deliver (posts they would make anyway).',
+  "- If the brand's offer already meets the athlete's stated preference, say warmly that",
+  '  the terms work for them; do not push for more.',
+  '- Never finalize the deal in this email, even when the offer is great. Whenever the',
+  '  terms are settled or the brand asks for a yes, say naturally that they need to',
+  '  check with their school before confirming. No "it\'s a deal", "I\'m in", or "we\'re set".',
+  '- If the thread already says they are checking with their school, do not repeat it as',
+  '  news; give a short, honest update that they will confirm once they hear back.',
+]
+
+const AGREED_RULES = [
+  'The athlete has already agreed to this deal. For this reply specifically:',
+  '- Answer what the brand actually wrote: logistics, timing, content, or a question.',
+  '- Do not reopen the terms or ask for more.',
+  '- If the brand proposes new or changed terms, do not say yes to them; say naturally that',
+  '  they need to check those with their school first.',
+  '- Earlier messages or drafts may say they still need to check with their school;',
+  '  that was before they agreed, so do not repeat it.',
+  '- Never claim the school approved or cleared anything unless the athlete said so in the',
+  '  thread. The brand saying it does not count.',
+]
+
 export function buildCounterPrompt(args: CounterDraftArgs): string {
   return [
-    "Draft the student-athlete's reply in an ongoing NIL negotiation with a brand.",
+    args.agreed
+      ? "Draft the student-athlete's reply to a brand about an NIL deal they already agreed on."
+      : "Draft the student-athlete's reply in an ongoing NIL negotiation with a brand.",
     'The athlete pasted in the brand\'s latest reply; write the response they would send',
     'from their own email account. First-person, ready to send.',
     '',
     VOICE,
     ...athleteVoiceSection(args.interview.voice_profile),
     '',
-    'For this negotiation reply specifically:',
-    '- Anchor the ask to the athlete\'s stated compensation preferences below and the',
-    '  apparent value of the product involved. Modest following = modest, honest asks.',
-    '- React like a person first — a genuine reaction to their message before the ask.',
-    '- Be collaborative, not adversarial; keep the relationship warm either way.',
-    '- Be concrete about what the athlete would deliver (posts they would make anyway).',
-    '- If the brand\'s offer already meets the athlete\'s stated preference, say warmly that',
-    '  the terms work for them; do not push for more.',
-    '- Never finalize the deal in this email, even when the offer is great. Whenever the',
-    '  terms are settled or the brand asks for a yes, say naturally that they need to',
-    '  check with their school before confirming. No "it\'s a deal", "I\'m in", or "we\'re set".',
-    '- If the thread already says they are checking with their school, do not repeat it as',
-    '  news; give a short, honest update that they will confirm once they hear back.',
+    ...(args.agreed ? AGREED_RULES : NEGOTIATING_RULES),
     '- No placeholders, no invented facts, no emoji.',
     '',
     '## Athlete',

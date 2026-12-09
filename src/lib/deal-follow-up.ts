@@ -1,3 +1,4 @@
+import { isPastAgreement } from './deal-stage'
 import type { DealStatus, Message } from './supabase/types'
 
 // The dashboard's "did you hear back?" prompt. Driven only by what the athlete
@@ -42,10 +43,13 @@ export function nextDealStatus(current: DealStatus, event: DealEvent): DealStatu
   switch (event) {
     case 'marked_sent':
       return current === 'draft' ? 'sent' : current
+    // Emails keep going after a deal is agreed. They never un-agree it: the
+    // compliance check would fall back to "before you say yes" while the
+    // reporting clock is already running. The athlete marks it dead instead.
     case 'reply_pasted':
-      return 'reply_received'
+      return current === 'agreed' ? current : 'reply_received'
     case 'counter_drafted':
-      return 'negotiating'
+      return isPastAgreement(current) ? current : 'negotiating'
     case 'follow_up_drafted':
       // Still waiting on the brand; the follow-up is just another outbound draft.
       return current

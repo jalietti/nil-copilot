@@ -86,6 +86,32 @@ describe('counter drafts never accept a deal outright', () => {
   })
 })
 
+describe('drafts on a deal that is already agreed', () => {
+  const agreed = buildCounterPrompt({ profile, interview: interview(null), brand, thread, agreed: true })
+
+  it('does not reopen the terms or say the athlete still has to confirm', () => {
+    expect(agreed).toContain('already agreed')
+    expect(agreed).toContain('Do not reopen the terms')
+    expect(agreed).not.toContain('before confirming')
+    expect(agreed).not.toContain('Anchor the ask')
+  })
+
+  it('still sends new terms past the school and never invents an approval', () => {
+    expect(agreed).toContain('new or changed terms')
+    expect(agreed).toContain('Never claim the school approved')
+    expect(agreed).toContain('unless the athlete said so')
+  })
+
+  it('treats an earlier "checking with my school" line as out of date', () => {
+    expect(agreed).toContain('that was before they agreed')
+  })
+
+  it('keeps the shared voice and no-invention rules', () => {
+    expect(agreed).toContain('Warm ≠ gushing')
+    expect(agreed).toContain('no invented facts')
+  })
+})
+
 describe('draftEditUpdate (edit capture)', () => {
   const generated = { subject: 'Reef-safe + water polo', content: 'Generated body', athlete_edited: false }
 

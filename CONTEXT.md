@@ -47,7 +47,8 @@ decisions are in [`docs/adr/`](docs/adr/).
 
 - **Deal:** one athlete's conversation with one brand (`deals`):
   `draft` → `sent` → `reply_received` → `negotiating` → `agreed` → `closed`,
-  or `dead`. On screen, statuses group by who has the next move: *Your move*,
+  or `dead`. Once `agreed`, emails back and forth don't change the status; only
+  the athlete closes it or marks it dead. On screen, statuses group by who has the next move: *Your move*,
   *Waiting on them*, *Negotiating*, *Agreed*, *Past* (`src/lib/deal-stage.ts`).
 - **Message:** an entry in a deal thread (`messages`). Either an
   **outbound draft** (written by the copilot, edited and sent by the athlete) or
@@ -62,7 +63,8 @@ decisions are in [`docs/adr/`](docs/adr/).
   `messages.sent_at`; a sent draft leaves the editor for good.
 - **Counter draft:** a drafted negotiation reply, generated from a pasted brand
   reply and the athlete's deal preferences. It never accepts a deal outright: it says
-  the athlete needs to check with their school first.
+  the athlete needs to check with their school first. On an agreed deal it
+  answers the brand without reopening the terms.
 - **Compliance check:** the steps shown on a live deal ("Before you say yes", then
   "Before you start" once agreed): tell your school, check team conflicts, report
   on NIL Go if Division I, label posts. Informational, never blocking, and always

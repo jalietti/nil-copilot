@@ -83,7 +83,7 @@ export function DeadState() {
         </ButtonLink>
       }
     >
-      Not every brand says yes. Your next match is a few clicks away.
+      Not every deal works out. Your next match is a few clicks away.
     </EmptyState>
   )
 }

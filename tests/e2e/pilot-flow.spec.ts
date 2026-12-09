@@ -212,6 +212,24 @@ test('seeded athlete: follow-up prompt, draft, regenerate, edit, reply, counter,
   await expect(schoolStep).toBeVisible()
   await expect(page.getByText('Visa check')).toBeVisible()
 
+  // Emails after agreeing never un-agree the deal; only the athlete can.
+  const agreedHeading = page.getByRole('heading', { name: 'Deal agreed. Nice work.' })
+  await page.getByRole('button', { name: 'Paste a new reply' }).click()
+  await page.locator('#reply textarea').fill('Great, where should we ship the fins?')
+  await page.getByRole('button', { name: 'Save reply' }).click()
+  await page.getByRole('button', { name: 'Draft my reply' }).click()
+  await expect(page.getByLabel('Body')).toHaveValue(/E2E AGREED REPLY/)
+  await expect(page.getByRole('heading', { name: 'Your reply' })).toBeVisible()
+  await page.reload()
+  await expect(agreedHeading).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Before you start/ })).toBeVisible()
+  await page.getByRole('button', { name: 'More actions' }).click()
+  await page.getByRole('button', { name: 'This deal fell through' }).click()
+  await expect(agreedHeading).toBeHidden()
+  await expect(page.getByRole('heading', { name: 'You closed this one out' })).toBeVisible()
+  await expect(page.getByLabel('Body')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: /Before you/ })).toHaveCount(0)
+
   // "I'm done with this one" from the dashboard prompt closes the deal.
   await page.goto('/dashboard')
   await prompt.getByRole('button', { name: "I'm done with this one" }).click()
