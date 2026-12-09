@@ -59,6 +59,59 @@ describe('voice profile injection', () => {
   })
 })
 
+describe('counter drafts never accept a deal outright', () => {
+  const args = { profile, interview: interview(null), brand, thread }
+  const previousDraft = { subject: 'Re: hi', body: 'Sounds great.' }
+
+  it('says yes in spirit but leaves the agreement until the school has checked', () => {
+    for (const prompt of [buildCounterPrompt(args), buildCounterPrompt({ ...args, previousDraft })]) {
+      expect(prompt).toContain('Never finalize the deal in this email')
+      expect(prompt).toContain('check with their school before confirming')
+      expect(prompt).not.toContain('accept')
+    }
+  })
+
+  it('does not repeat the school line as news when the brand checks in', () => {
+    expect(buildCounterPrompt(args)).toContain('If the thread already says they are checking')
+  })
+
+  it('still stops pushing for more when the offer already meets the preference', () => {
+    expect(buildCounterPrompt(args)).toContain('do not push for more')
+  })
+
+  it('leaves first-touch outreach alone, where nothing is on the table yet', () => {
+    expect(buildOutreachPrompt({ profile, interview: interview(null), brand, fitReason: 'fits' })).not.toContain(
+      'check with their school',
+    )
+  })
+})
+
+describe('drafts on a deal that is already agreed', () => {
+  const agreed = buildCounterPrompt({ profile, interview: interview(null), brand, thread, agreed: true })
+
+  it('does not reopen the terms or say the athlete still has to confirm', () => {
+    expect(agreed).toContain('already agreed')
+    expect(agreed).toContain('Do not reopen the terms')
+    expect(agreed).not.toContain('before confirming')
+    expect(agreed).not.toContain('Anchor the ask')
+  })
+
+  it('still sends new terms past the school and never invents an approval', () => {
+    expect(agreed).toContain('new or changed terms')
+    expect(agreed).toContain('Never claim the school approved')
+    expect(agreed).toContain('unless the athlete said so')
+  })
+
+  it('treats an earlier "checking with my school" line as out of date', () => {
+    expect(agreed).toContain('that was before they agreed')
+  })
+
+  it('keeps the shared voice and no-invention rules', () => {
+    expect(agreed).toContain('Warm ≠ gushing')
+    expect(agreed).toContain('no invented facts')
+  })
+})
+
 describe('draftEditUpdate (edit capture)', () => {
   const generated = { subject: 'Reef-safe + water polo', content: 'Generated body', athlete_edited: false }
 

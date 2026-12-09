@@ -81,6 +81,29 @@ describe('prompt branches -> deal state', () => {
   })
 })
 
+describe('an agreed deal', () => {
+  it('stays agreed when the brand writes back and a reply is drafted', () => {
+    expect(nextDealStatus('agreed', 'reply_pasted')).toBe('agreed')
+    expect(nextDealStatus('agreed', 'counter_drafted')).toBe('agreed')
+    expect(nextDealStatus('agreed', 'marked_sent')).toBe('agreed')
+  })
+
+  it('can still be closed, or marked dead if it falls through', () => {
+    expect(nextDealStatus('agreed', 'closed')).toBe('closed')
+    expect(nextDealStatus('agreed', 'dead')).toBe('dead')
+  })
+
+  it('stays closed when a reply to the last email is drafted', () => {
+    expect(nextDealStatus('closed', 'counter_drafted')).toBe('closed')
+  })
+
+  it('is the only status a pasted reply leaves alone', () => {
+    for (const status of ['draft', 'sent', 'reply_received', 'negotiating', 'closed', 'dead'] as const) {
+      expect(nextDealStatus(status, 'reply_pasted')).toBe('reply_received')
+    }
+  })
+})
+
 describe('buildFollowUpPrompt', () => {
   it('is a short nudge in the athlete voice, grounded in what was already sent', () => {
     const prompt = buildFollowUpPrompt({

@@ -136,6 +136,7 @@ test('seeded athlete: follow-up prompt, draft, regenerate, edit, reply, counter,
   await expect(body).toHaveValue(/E2E OUTREACH DRAFT/)
   await expect(page.getByText('Optional: if they write back')).toBeVisible()
   await expect(page.getByText('Visa check')).toBeHidden()
+  await expect(page.getByRole('heading', { name: /Before you/ })).toHaveCount(0)
   const gmail = page.getByRole('link', { name: 'Open in Gmail' })
   await expect(gmail).toHaveAttribute(
     'href',
@@ -189,6 +190,45 @@ test('seeded athlete: follow-up prompt, draft, regenerate, edit, reply, counter,
   // Maya is on an F-1 visa: once a deal is live, the DSO reminder shows.
   await expect(page.getByText('Visa check')).toBeVisible()
   await expect(page.getByText(/check it with your Designated School Official/)).toBeVisible()
+
+  // The compliance check sits under it: one line until the deal is agreed,
+  // then open on its own.
+  const schoolStep = page.getByRole('heading', { name: /^Tell your school/ })
+  const beforeYes = page.getByRole('heading', { name: /Before you say yes/ })
+  await expect(beforeYes).toBeVisible()
+  const visaBox = await page.getByText('Visa check').boundingBox()
+  const checkBox = await beforeYes.boundingBox()
+  expect(visaBox!.y).toBeLessThan(checkBox!.y)
+  await expect(schoolStep).toBeHidden()
+  await beforeYes.click()
+  await expect(schoolStep).toBeVisible()
+  await expect(page.getByRole('link', { name: /Open NIL Go/ })).toHaveAttribute('href', 'https://nilgo.com/')
+  await beforeYes.click()
+  await expect(schoolStep).toBeHidden()
+  await page.getByRole('button', { name: 'More actions' }).click()
+  await page.getByRole('button', { name: 'We agreed on a deal' }).click()
+  await expect(page.getByRole('heading', { name: 'Deal agreed. Nice work.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Before you start/ })).toBeVisible()
+  await expect(schoolStep).toBeVisible()
+  await expect(page.getByText('Visa check')).toBeVisible()
+
+  // Emails after agreeing never un-agree the deal; only the athlete can.
+  const agreedHeading = page.getByRole('heading', { name: 'Deal agreed. Nice work.' })
+  await page.getByRole('button', { name: 'Paste a new reply' }).click()
+  await page.locator('#reply textarea').fill('Great, where should we ship the fins?')
+  await page.getByRole('button', { name: 'Save reply' }).click()
+  await page.getByRole('button', { name: 'Draft my reply' }).click()
+  await expect(page.getByLabel('Body')).toHaveValue(/E2E AGREED REPLY/)
+  await expect(page.getByRole('heading', { name: 'Your reply' })).toBeVisible()
+  await page.reload()
+  await expect(agreedHeading).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Before you start/ })).toBeVisible()
+  await page.getByRole('button', { name: 'More actions' }).click()
+  await page.getByRole('button', { name: 'This deal fell through' }).click()
+  await expect(agreedHeading).toBeHidden()
+  await expect(page.getByRole('heading', { name: 'You closed this one out' })).toBeVisible()
+  await expect(page.getByLabel('Body')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: /Before you/ })).toHaveCount(0)
 
   // "I'm done with this one" from the dashboard prompt closes the deal.
   await page.goto('/dashboard')
