@@ -59,6 +59,29 @@ describe('voice profile injection', () => {
   })
 })
 
+describe('counter drafts never accept a deal outright', () => {
+  const args = { profile, interview: interview(null), brand, thread }
+  const previousDraft = { subject: 'Re: hi', body: 'Sounds great.' }
+
+  it('says yes in spirit but leaves the agreement until the school has checked', () => {
+    for (const prompt of [buildCounterPrompt(args), buildCounterPrompt({ ...args, previousDraft })]) {
+      expect(prompt).toContain('Never finalize the deal in this email')
+      expect(prompt).toContain('check with their school before confirming')
+      expect(prompt).not.toContain('accept')
+    }
+  })
+
+  it('still stops pushing for more when the offer already meets the preference', () => {
+    expect(buildCounterPrompt(args)).toContain('do not push for more')
+  })
+
+  it('leaves first-touch outreach alone, where nothing is on the table yet', () => {
+    expect(buildOutreachPrompt({ profile, interview: interview(null), brand, fitReason: 'fits' })).not.toContain(
+      'check with their school',
+    )
+  })
+})
+
 describe('draftEditUpdate (edit capture)', () => {
   const generated = { subject: 'Reef-safe + water polo', content: 'Generated body', athlete_edited: false }
 

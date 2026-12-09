@@ -178,6 +178,8 @@ export interface CounterDraftArgs {
   previousDraft?: EmailDraft
 }
 
+// The draft never says a binding yes: agreeing to terms can start the Division I
+// NIL Go reporting clock, and some schools require approval first.
 export function buildCounterPrompt(args: CounterDraftArgs): string {
   return [
     "Draft the student-athlete's reply in an ongoing NIL negotiation with a brand.",
@@ -193,8 +195,11 @@ export function buildCounterPrompt(args: CounterDraftArgs): string {
     '- React like a person first — a genuine reaction to their message before the ask.',
     '- Be collaborative, not adversarial; keep the relationship warm either way.',
     '- Be concrete about what the athlete would deliver (posts they would make anyway).',
-    '- If the brand\'s offer already meets the athlete\'s stated preference, accept',
-    '  gracefully and enthusiastically instead of pushing for more.',
+    '- If the brand\'s offer already meets the athlete\'s stated preference, say warmly that',
+    '  the terms work for them; do not push for more.',
+    '- Never finalize the deal in this email, even when the offer is great. Whenever the',
+    '  terms are settled or the brand asks for a yes, say naturally that they need to',
+    '  check with their school before confirming. No "deal", "I\'m in", or "we\'re set".',
     '- No placeholders, no invented facts, no emoji.',
     '',
     '## Athlete',
