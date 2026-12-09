@@ -3,11 +3,13 @@
 import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import { draftKind } from '@/lib/draft-kind'
+import { dealComplianceCheck } from '@/lib/deal-compliance'
 import { activeDraft as liveDraft, isWaitingOnBrand } from '@/lib/deal-thread'
 import type { DealStatus, Message } from '@/lib/supabase/types'
 import type { DealVisaReminder } from '@/lib/visa-guidance'
 import { BrandMark, Notice, StageChip, sheetClass } from '@/components/ui'
 import { ArrowLeftIcon } from '@/components/icons'
+import { ComplianceCheck } from './compliance-check'
 import { Conversation } from './conversation'
 import type { ActionResult } from './deal-types'
 import { DraftEditor } from './draft-sheet'
@@ -59,6 +61,7 @@ export function DealThread({
   const activeDraft = liveDraft(messages)
   const priorMessages = activeDraft ? messages.slice(0, -1) : messages
   const editing = activeDraft !== null && !justSent
+  const compliance = dealComplianceCheck(dealStatus)
 
   function run(action: () => Promise<ActionResult>) {
     setError(null)
@@ -119,6 +122,12 @@ export function DealThread({
       {dealStatus === 'agreed' && (
         <div className="mt-6">
           <AgreedMoment />
+        </div>
+      )}
+
+      {compliance && (
+        <div className={compliance.agreed ? '' : 'mt-6'}>
+          <ComplianceCheck key={compliance.heading} check={compliance} />
         </div>
       )}
 

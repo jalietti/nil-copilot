@@ -61,7 +61,12 @@ decisions are in [`docs/adr/`](docs/adr/).
 - **"I sent it":** the athlete's confirmation that they sent a draft. Stamps
   `messages.sent_at`; a sent draft leaves the editor for good.
 - **Counter draft:** a drafted negotiation reply, generated from a pasted brand
-  reply and the athlete's deal preferences.
+  reply and the athlete's deal preferences. It never accepts a deal outright: it says
+  the athlete needs to check with their school first.
+- **Compliance check:** the steps shown on a live deal ("Before you say yes", then
+  "Before you start" once agreed): tell your school, check team conflicts, report
+  on NIL Go if Division I, label posts. Informational, never blocking, and always
+  below the visa reminder (`src/lib/deal-compliance.ts`).
 
 ## Server-only data
 
