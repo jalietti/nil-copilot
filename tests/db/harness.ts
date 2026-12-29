@@ -63,13 +63,12 @@ export async function createTestDb(): Promise<PGlite> {
 
 // Creates an auth user the way GoTrue does — as supabase_auth_admin, which
 // fires handle_new_user.
-export async function signUp(db: PGlite, id: string, inviteCode: string | null): Promise<void> {
+export async function signUp(db: PGlite, id: string): Promise<void> {
   await db.transaction(async (tx) => {
     await tx.exec('set local role supabase_auth_admin')
-    await tx.query('insert into auth.users (id, email, raw_user_meta_data) values ($1, $2, $3)', [
+    await tx.query('insert into auth.users (id, email) values ($1, $2)', [
       id,
       `${id}@example.com`,
-      inviteCode === null ? {} : { invite_code: inviteCode },
     ])
   })
 }

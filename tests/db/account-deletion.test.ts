@@ -46,9 +46,8 @@ async function rowsFor(uid: string): Promise<Record<string, number>> {
 
 beforeAll(async () => {
   db = await createTestDb()
-  await db.exec(`insert into invite_codes (code) values ('PILOT001')`)
-  await signUp(db, A, 'PILOT001')
-  await signUp(db, B, 'PILOT001')
+  await signUp(db, A)
+  await signUp(db, B)
   await db.query(`insert into brands (id, domain, name) values ($1, 'shared.test', 'Shared')`, [BRAND])
   await seedAthlete(A)
   await seedAthlete(B)
@@ -75,8 +74,7 @@ describe('account deletion', () => {
 describe('api_usage (owner-only)', () => {
   it('keeps a deleted athlete’s calls in the totals but drops the link', async () => {
     const fresh = await createTestDb()
-    await fresh.exec(`insert into invite_codes (code) values ('PILOT001')`)
-    await signUp(fresh, B, 'PILOT001')
+    await signUp(fresh, B)
     await fresh.query(
       `insert into api_usage (provider, operation, source, athlete_id, input_tokens) values ('anthropic', 'messages', 'draft', $1, 100)`,
       [B],
@@ -84,5 +82,16 @@ describe('api_usage (owner-only)', () => {
     await fresh.query('delete from auth.users where id = $1', [B])
     const { rows } = await fresh.query('select athlete_id, input_tokens from api_usage')
     expect(rows).toEqual([{ athlete_id: null, input_tokens: 100 }])
+  })
+
+  it('keeps usage claims too, so deleting an account doesn’t refill the site-wide budget', async () => {
+    const fresh = await createTestDb()
+    await signUp(fresh, B)
+    await fresh.query(`select claim_usage($1, 'draft', 30, 1)`, [B])
+    await fresh.query('delete from auth.users where id = $1', [B])
+    expect((await fresh.query('select athlete_id from usage_claims')).rows).toEqual([{ athlete_id: null }])
+    await signUp(fresh, A)
+    const { rows } = await fresh.query(`select claim_usage($1, 'draft', 30, 1) as result`, [A])
+    expect(rows).toEqual([{ result: 'global_cap' }])
   })
 })

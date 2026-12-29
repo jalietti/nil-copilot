@@ -15,9 +15,8 @@ let db: PGlite
 
 beforeEach(async () => {
   db = await createTestDb()
-  await db.exec(`insert into invite_codes (code) values ('PILOT001')`)
-  await signUp(db, A, 'PILOT001')
-  await signUp(db, B, 'PILOT001')
+  await signUp(db, A)
+  await signUp(db, B)
   await db.query(
     `insert into brands (id, domain, name, contact_email) values ($1, 'reef.test', 'Reef', 'partnerships@reef.test')`,
     [BRAND],

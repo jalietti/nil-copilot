@@ -1,54 +1,73 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { createAdminClient } from './supabase/admin'
 import { reportError } from './observability/sentry'
-import { dailyWindowStart } from './discovery-guard'
 
-// Per-athlete daily limits on the Claude calls an athlete can trigger on
-// demand. Every draft and interview submission spends real Anthropic budget,
-// so the cap is counted from the owner-only api_usage table (0011) on the
-// server — never trusted to client state. Discovery has its own limits in
-// discovery-guard.ts.
+// Daily limits on everything that spends Anthropic or Tavily budget: one per
+// athlete, and one across the whole site so a wave of new accounts can't run
+// up the bill. Each action claims its unit in the database before the call
+// (claim_usage, 0018), so parallel requests can't slip past. Discovery also
+// has friendlier per-run rules in discovery-guard.ts.
 
-export type CappedSource = 'draft' | 'interview'
+export type CappedSource = 'draft' | 'interview' | 'discovery'
 
-export const DAILY_DRAFT_CAP = 30
-export const DAILY_INTERVIEW_CAP = 5
-// Each interview submission makes two calls (tags + voice profile).
-const INTERVIEW_CALLS_PER_SUBMISSION = 2
+export const ATHLETE_DAILY_CAPS: Record<CappedSource, number> = {
+  draft: 30,
+  interview: 5,
+  // Every attempt discovery-guard can allow: 6 regular + 4 focused.
+  discovery: 10,
+}
 
-export const DAILY_CALL_CAPS: Record<CappedSource, number> = {
-  draft: DAILY_DRAFT_CAP,
-  interview: DAILY_INTERVIEW_CAP * INTERVIEW_CALLS_PER_SUBMISSION,
+// Site-wide ceilings per 24 hours. At roughly 24 Tavily credits and 95k tokens
+// a run, discovery is the expensive one. Raise them in Vercel (no code change)
+// as the budget grows.
+const DEFAULT_GLOBAL_CAPS: Record<CappedSource, number> = { draft: 200, interview: 60, discovery: 15 }
+const GLOBAL_CAP_ENV: Record<CappedSource, string> = {
+  draft: 'GLOBAL_DAILY_DRAFTS',
+  interview: 'GLOBAL_DAILY_INTERVIEWS',
+  discovery: 'GLOBAL_DAILY_DISCOVERY_RUNS',
+}
+
+// 0 is a valid setting: it pauses the feature. Anything unreadable falls back
+// to the default, never to "unlimited".
+export function globalDailyCap(
+  source: CappedSource,
+  env: Record<string, string | undefined> = process.env,
+): number {
+  const raw = env[GLOBAL_CAP_ENV[source]]?.trim()
+  return raw && /^\d{1,6}$/.test(raw) ? Number(raw) : DEFAULT_GLOBAL_CAPS[source]
 }
 
 export const USAGE_CAP_MESSAGES: Record<CappedSource, string> = {
-  draft: `You've written ${DAILY_DRAFT_CAP} drafts today — that's the daily limit. Try again tomorrow.`,
+  draft: `You've written ${ATHLETE_DAILY_CAPS.draft} drafts today — that's the daily limit. Try again tomorrow.`,
   interview: 'You’ve updated your interview a lot today — try again tomorrow.',
+  discovery: 'You’ve used all your brand searches for today — try again tomorrow.',
 }
 
-const CHECK_FAILED = 'Couldn’t check your usage just now — try again in a minute.'
+export const GLOBAL_CAP_MESSAGE =
+  'NIL Copilot has hit its limit for today, so this one has to wait. Nothing you wrote is lost — try again tomorrow.'
 
-export function isOverDailyCap(source: CappedSource, callsToday: number): boolean {
-  return callsToday >= DAILY_CALL_CAPS[source]
-}
+export const CHECK_FAILED = 'Couldn’t check your usage just now — try again in a minute.'
 
-// Returns a message for the athlete if they're out of calls for today, or null
-// if they may go ahead. Fails closed: if the count can't be read, no call is
-// made, so an outage can't turn into unlimited spend.
-export async function checkDailyAllowance(
-  source: CappedSource,
-  athleteId: string,
-  now: Date = new Date(),
-): Promise<string | null> {
-  const { count, error } = await createAdminClient()
-    .from('api_usage')
-    .select('id', { count: 'exact', head: true })
-    .eq('athlete_id', athleteId)
-    .eq('source', source)
-    .eq('provider', 'anthropic')
-    .gte('created_at', dailyWindowStart(now))
-  if (error || count === null) {
-    reportError(error ?? new Error('api_usage count missing'), { area: 'usage-guard', source })
+// Claims one unit of today's allowance. Returns a message for the athlete if
+// there's none left, or null if they may go ahead. Fails closed: if the claim
+// can't be made, no call is made, so an outage can't turn into unlimited spend.
+export async function claimDailyAllowance(source: CappedSource, athleteId: string): Promise<string | null> {
+  // Untyped on purpose: adding a Functions entry to the hand-written Database
+  // type breaks embedded-select inference.
+  const admin = createAdminClient() as unknown as SupabaseClient
+  const { data, error } = await admin.rpc('claim_usage', {
+    p_athlete_id: athleteId,
+    p_source: source,
+    p_athlete_cap: ATHLETE_DAILY_CAPS[source],
+    p_global_cap: globalDailyCap(source),
+  })
+  if (error) {
+    reportError(error, { area: 'usage-guard', source })
     return CHECK_FAILED
   }
-  return isOverDailyCap(source, count) ? USAGE_CAP_MESSAGES[source] : null
+  if (data === 'ok') return null
+  if (data === 'athlete_cap') return USAGE_CAP_MESSAGES[source]
+  // Either real demand or abuse; the owner should hear about both.
+  reportError(new Error(`Site-wide daily limit reached: ${source}`), { area: 'usage-guard', source })
+  return GLOBAL_CAP_MESSAGE
 }

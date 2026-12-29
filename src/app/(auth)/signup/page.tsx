@@ -6,26 +6,28 @@ import { ResendConfirmation } from '@/components/resend-confirmation'
 import { AuthShell, authInputClass } from '@/components/auth-shell'
 import { Button, Field, Notice } from '@/components/ui'
 import { ArrowRightIcon } from '@/components/icons'
+import { useCaptcha } from '@/components/captcha'
 import { MINIMUM_AGE } from '@/lib/legal'
-import { signUpWithInvite } from './actions'
+import { signUp } from './actions'
 
 export default function SignupPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [inviteCode, setInviteCode] = useState('')
   const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [sent, setSent] = useState(false)
+  const { captcha, captchaToken, waiting, reset } = useCaptcha()
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
     setError(null)
-    const { error } = await signUpWithInvite({ email, password, inviteCode, acceptedTerms })
+    const { error } = await signUp({ email, password, acceptedTerms, captchaToken })
     if (error) {
       setError(error)
       setLoading(false)
+      reset()
       return
     }
     setSent(true)
@@ -47,17 +49,8 @@ export default function SignupPage() {
   }
 
   return (
-    <AuthShell title="Join the pilot" subtitle="You'll need the invite code from whoever brought you in.">
+    <AuthShell title="Create your account" subtitle="Free, and open to anyone. You don't need to play for a school.">
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <Field label="Invite code">
-          <input
-            required
-            autoComplete="off"
-            value={inviteCode}
-            onChange={(e) => setInviteCode(e.target.value)}
-            className={`${authInputClass} uppercase`}
-          />
-        </Field>
         <Field label="Email">
           <input
             type="email"
@@ -99,8 +92,9 @@ export default function SignupPage() {
             .
           </span>
         </label>
+        {captcha}
         {error && <Notice tone="error">{error}</Notice>}
-        <Button type="submit" size="lg" disabled={loading} className="w-full">
+        <Button type="submit" size="lg" disabled={loading || waiting} className="w-full">
           {loading ? 'Creating…' : 'Sign up'}
           {!loading && <ArrowRightIcon size={18} />}
         </Button>

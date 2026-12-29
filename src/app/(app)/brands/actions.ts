@@ -11,6 +11,7 @@ import { track } from '@/lib/analytics'
 import { reportError } from '@/lib/observability/sentry'
 import { hasValidMx, isUsableAthleteEmail } from '@/lib/contact-email'
 import { searchPreferencesSchema } from '@/lib/validators/interview'
+import { claimDailyAllowance } from '@/lib/usage-guard'
 import { contactEmailInputSchema, isRecordId } from '@/lib/validators/action-inputs'
 import { saveFailed } from '@/lib/action-errors'
 import { z } from 'zod'
@@ -82,6 +83,10 @@ async function startRun(kind: DiscoveryRunKind, focus: string | null): Promise<S
       .in('id', guard.staleRunIds)
       .in('status', ['queued', 'running'])
   }
+
+  // After the guard, so a blocked click doesn't use up a claim.
+  const blocked = await claimDailyAllowance('discovery', user.id)
+  if (blocked) return { ok: false, reason: 'error', message: blocked }
 
   const { data: run, error } = await supabase
     .from('discovery_runs')

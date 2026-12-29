@@ -8,10 +8,8 @@
 --
 -- Log in at http://localhost:3000/login:
 --   maya@example.test / nilcopilot-local   fully set up, deals in every status
---   new@example.test  / nilcopilot-local   confirmed but not onboarded yet
--- Sign up new accounts with invite code LOCALDEV1.
-
-insert into public.invite_codes (code, label, max_uses) values ('LOCALDEV1', 'local dev', null);
+--   new@example.test  / nilcopilot-local   confirmed, not onboarded, hasn't agreed to the terms
+-- Anyone can sign up for a new account; confirmation emails land in Mailpit.
 
 -- Auth users the way GoTrue stores them (empty strings, not nulls, for tokens).
 insert into auth.users (
@@ -22,12 +20,12 @@ insert into auth.users (
 select
   '00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authenticated', u.email,
   extensions.crypt('nilcopilot-local', extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"invite_code":"LOCALDEV1"}',
+  '{"provider":"email","providers":["email"]}', u.metadata::jsonb,
   now() - interval '14 days', now(), '', '', '', ''
 from (values
-  ('11111111-1111-4111-8111-111111111111'::uuid, 'maya@example.test'),
-  ('22222222-2222-4222-8222-222222222222'::uuid, 'new@example.test')
-) as u (id, email);
+  ('11111111-1111-4111-8111-111111111111'::uuid, 'maya@example.test', '{"terms_version":"2026-12-29"}'),
+  ('22222222-2222-4222-8222-222222222222'::uuid, 'new@example.test', '{}')
+) as u (id, email, metadata);
 
 insert into auth.identities (id, user_id, provider_id, provider, identity_data, created_at, updated_at, last_sign_in_at)
 select gen_random_uuid(), id, id::text, 'email',
@@ -56,16 +54,16 @@ values (
 );
 
 insert into public.brands (id, domain, name, description, categories, contact_email, contact_checked_at, source_urls, discovered_via, verified_at) values
-  ('b0000000-0000-4000-8000-000000000001', 'ridgelineswim.test', 'Ridgeline Swim', 'Small-batch recycled-nylon swimwear for open water swimmers.', '{sustainable-swimwear,open-water-swimming}', 'partnerships@ridgelineswim.test', now(), '{https://ridgelineswim.test}', 'tavily:sustainable-swimwear', now()),
-  ('b0000000-0000-4000-8000-000000000002', 'tidewatersun.test', 'Tidewater Sun', 'Mineral, reef-safe sunscreen made for long days in the water.', '{reef-safe-sunscreen}', 'hello@tidewatersun.test', now(), '{https://tidewatersun.test}', 'tavily:reef-safe-sunscreen', now()),
-  ('b0000000-0000-4000-8000-000000000003', 'saltlinegoggles.test', 'Saltline Goggles', 'Open water goggles with wide, fog-free lenses.', '{open-water-swimming}', 'team@saltlinegoggles.test', now(), '{https://saltlinegoggles.test}', 'tavily:open-water-swimming', now()),
-  ('b0000000-0000-4000-8000-000000000004', 'kelpandco.test', 'Kelp & Co', 'Ocean-cleanup apparel; a share of every sale funds kelp restoration.', '{ocean-conservation,sustainable-swimwear}', 'collabs@kelpandco.test', now(), '{https://kelpandco.test}', 'tavily:ocean-conservation', now()),
-  ('b0000000-0000-4000-8000-000000000005', 'driftwoodcoffee.test', 'Driftwood Coffee', 'Tiny coastal roaster doing single-origin light roasts.', '{specialty-coffee}', 'hello@driftwoodcoffee.test', now(), '{https://driftwoodcoffee.test}', 'tavily:specialty-coffee', now()),
-  ('b0000000-0000-4000-8000-000000000006', 'summitbars.test', 'Summit Bars', 'Plant-based energy bars for endurance athletes.', '{endurance-nutrition}', 'info@summitbars.test', now(), '{https://summitbars.test}', 'tavily:endurance-nutrition', now()),
-  ('b0000000-0000-4000-8000-000000000007', 'bluecurrent.test', 'Blue Current', 'Tow floats and safety gear for open water swimmers.', '{open-water-swimming}', null, now(), '{https://bluecurrent.test}', 'tavily:open-water-swimming', now()),
-  ('b0000000-0000-4000-8000-000000000008', 'harborroast.test', 'Harbor Roast', 'Direct-trade coffee roaster with a surf-town cafe.', '{specialty-coffee}', null, now(), '{https://harborroast.test}', 'tavily:specialty-coffee', now()),
-  ('b0000000-0000-4000-8000-000000000009', 'glassreef.test', 'Glass Reef', 'Reusable dive and snorkel gear.', '{ocean-conservation}', 'press@glassreef.test', now(), '{https://glassreef.test}', 'tavily:ocean-conservation', now()),
-  ('b0000000-0000-4000-8000-000000000010', 'shorebreak.test', 'Shorebreak Towels', 'Quick-dry towels made from recycled bottles.', '{sustainable-swimwear}', 'hi@shorebreak.test', now(), '{https://shorebreak.test}', 'tavily:sustainable-swimwear', now());
+  ('b0000000-0000-4000-8000-000000000001', 'ridgelineswim.test', 'Ridgeline Swim', 'Small-batch recycled-nylon swimwear for open water swimmers.', '{sustainable-swimwear,open-water-swimming}', 'partnerships@ridgelineswim.test', now(), '{https://ridgelineswim.test}', 'tavily:regular', now()),
+  ('b0000000-0000-4000-8000-000000000002', 'tidewatersun.test', 'Tidewater Sun', 'Mineral, reef-safe sunscreen made for long days in the water.', '{reef-safe-sunscreen}', 'hello@tidewatersun.test', now(), '{https://tidewatersun.test}', 'tavily:regular', now()),
+  ('b0000000-0000-4000-8000-000000000003', 'saltlinegoggles.test', 'Saltline Goggles', 'Open water goggles with wide, fog-free lenses.', '{open-water-swimming}', 'team@saltlinegoggles.test', now(), '{https://saltlinegoggles.test}', 'tavily:regular', now()),
+  ('b0000000-0000-4000-8000-000000000004', 'kelpandco.test', 'Kelp & Co', 'Ocean-cleanup apparel; a share of every sale funds kelp restoration.', '{ocean-conservation,sustainable-swimwear}', 'collabs@kelpandco.test', now(), '{https://kelpandco.test}', 'tavily:regular', now()),
+  ('b0000000-0000-4000-8000-000000000005', 'driftwoodcoffee.test', 'Driftwood Coffee', 'Tiny coastal roaster doing single-origin light roasts.', '{specialty-coffee}', 'hello@driftwoodcoffee.test', now(), '{https://driftwoodcoffee.test}', 'tavily:regular', now()),
+  ('b0000000-0000-4000-8000-000000000006', 'summitbars.test', 'Summit Bars', 'Plant-based energy bars for endurance athletes.', '{endurance-nutrition}', 'info@summitbars.test', now(), '{https://summitbars.test}', 'tavily:regular', now()),
+  ('b0000000-0000-4000-8000-000000000007', 'bluecurrent.test', 'Blue Current', 'Tow floats and safety gear for open water swimmers.', '{open-water-swimming}', null, now(), '{https://bluecurrent.test}', 'tavily:regular', now()),
+  ('b0000000-0000-4000-8000-000000000008', 'harborroast.test', 'Harbor Roast', 'Direct-trade coffee roaster with a surf-town cafe.', '{specialty-coffee}', null, now(), '{https://harborroast.test}', 'tavily:regular', now()),
+  ('b0000000-0000-4000-8000-000000000009', 'glassreef.test', 'Glass Reef', 'Reusable dive and snorkel gear.', '{ocean-conservation}', 'press@glassreef.test', now(), '{https://glassreef.test}', 'tavily:regular', now()),
+  ('b0000000-0000-4000-8000-000000000010', 'shorebreak.test', 'Shorebreak Towels', 'Quick-dry towels made from recycled bottles.', '{sustainable-swimwear}', 'hi@shorebreak.test', now(), '{https://shorebreak.test}', 'tavily:regular', now());
 
 -- Matches in every card state: new with email, new without email (the
 -- "add it" prompt), email added by the athlete, in a deal, and dismissed.

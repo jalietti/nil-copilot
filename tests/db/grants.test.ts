@@ -13,8 +13,7 @@ let db: PGlite
 
 beforeEach(async () => {
   db = await createTestDb()
-  await db.exec(`insert into invite_codes (code) values ('PILOT001')`)
-  await signUp(db, A, 'PILOT001')
+  await signUp(db, A)
   await db.query(
     `insert into brands (id, domain, name, verified_at) values ($1, 'ridgeline.test', 'Ridgeline', now())`,
     [BRAND],
@@ -186,6 +185,7 @@ describe('anon', () => {
     'discovery_runs',
     'invite_codes',
     'api_usage',
+    'usage_claims',
   ])('has no access to %s', async (table) => {
     await expect(as(db, 'anon', null, (tx) => tx.query(`select * from ${table}`))).rejects.toThrow(
       /permission denied/,

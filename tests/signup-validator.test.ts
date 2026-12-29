@@ -4,7 +4,6 @@ import { signupSchema } from '@/lib/validators/signup'
 const valid = {
   email: 'alex@example.test',
   password: 'long-enough-pw',
-  inviteCode: 'localdev1',
   acceptedTerms: true,
 }
 
@@ -17,9 +16,5 @@ describe('signupSchema', () => {
     const result = signupSchema.safeParse({ ...valid, acceptedTerms })
     expect(result.success).toBe(false)
     expect(result.error?.issues[0]?.message).toBe('Agree to the Terms and Privacy Policy to continue')
-  })
-
-  it('still requires an invite code', () => {
-    expect(signupSchema.safeParse({ ...valid, inviteCode: ' ' }).success).toBe(false)
   })
 })

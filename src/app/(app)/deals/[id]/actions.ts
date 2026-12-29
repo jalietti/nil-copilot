@@ -13,7 +13,7 @@ import { needsFollowUp, nextDealStatus } from '@/lib/deal-follow-up'
 import { isPastAgreement } from '@/lib/deal-stage'
 import { reportError } from '@/lib/observability/sentry'
 import { withUsageContext } from '@/lib/usage'
-import { checkDailyAllowance } from '@/lib/usage-guard'
+import { claimDailyAllowance } from '@/lib/usage-guard'
 import { saveFailed } from '@/lib/action-errors'
 import {
   brandReplySchema,
@@ -31,7 +31,7 @@ class DailyDraftLimitReached extends Error {}
 // Drafting calls are recorded (owner-only api_usage) against the athlete, and
 // refused once the athlete hits today's draft limit (usage-guard).
 async function drafting<T>(athleteId: string, fn: () => Promise<T>): Promise<T> {
-  const blocked = await checkDailyAllowance('draft', athleteId)
+  const blocked = await claimDailyAllowance('draft', athleteId)
   if (blocked) throw new DailyDraftLimitReached(blocked)
   return withUsageContext({ source: 'draft', athleteId }, fn)
 }

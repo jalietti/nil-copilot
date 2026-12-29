@@ -18,7 +18,6 @@
     "usage:report": "tsx --env-file-if-exists=.env.local scripts/usage-report.ts",
     "pilot:db-push": "bash scripts/pilot/db-push.sh",
     "pilot:vercel-env": "bash scripts/pilot/vercel-env.sh",
-    "pilot:invites": "tsx scripts/pilot/mint-invites.ts",
     "pilot:verify": "tsx scripts/pilot/verify-prod.ts"
   },
   "dependencies": {
@@ -26,6 +25,7 @@
     "@sentry/nextjs": "^11.4.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.117.2",
+    "@vercel/analytics": "^2.0.1",
     "inngest": "^4.22.0",
     "next": "^16.4.6",
     "posthog-node": "^5.55.0",
@@ -34,6 +34,7 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@electric-sql/pglite": "^0.5.8",
     "@playwright/test": "^1.63.0",
     "@tailwindcss/postcss": "^4",

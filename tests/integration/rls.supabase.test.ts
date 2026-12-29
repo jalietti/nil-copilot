@@ -21,14 +21,13 @@ type Client = SupabaseClient<Database>
 const noSession = { auth: { persistSession: false, autoRefreshToken: false } }
 const admin: Client = createClient<Database>(url, serviceKey, noSession)
 
-async function createAthlete(inviteCode: string) {
+async function createAthlete() {
   const email = `rls-${randomUUID()}@example.test`
   const password = randomBytes(18).toString('base64url')
   const { data, error } = await admin.auth.admin.createUser({
     email,
     password,
     email_confirm: true,
-    user_metadata: { invite_code: inviteCode },
   })
   if (error) throw error
   const client = createClient<Database>(url!, anonKey!, noSession)
@@ -42,11 +41,8 @@ let b: { id: string; client: Client }
 const ids = { brand: '', interview: '', match: '', deal: '', message: '', run: '' }
 
 beforeAll(async () => {
-  const code = `RLS${randomBytes(4).toString('hex').toUpperCase()}`
-  const { error } = await admin.from('invite_codes').insert({ code, max_uses: 2 })
-  if (error) throw error
-  a = await createAthlete(code)
-  b = await createAthlete(code)
+  a = await createAthlete()
+  b = await createAthlete()
 
   // B's data, written the way the app writes it.
   const bc = b.client
@@ -210,6 +206,18 @@ describe('shared and service-only tables', () => {
     expect(read.error?.message).toMatch(/permission denied/)
     const write = await a.client.from('invite_codes').insert({ code: 'SNEAKY01' })
     expect(write.error?.message).toMatch(/permission denied/)
+  })
+
+  it('usage claims and claim_usage are closed to athletes', async () => {
+    const read = await a.client.from('usage_claims').select('*')
+    expect(read.error?.message).toMatch(/permission denied/)
+    const claim = await (a.client as unknown as SupabaseClient).rpc('claim_usage', {
+      p_athlete_id: a.id,
+      p_source: 'draft',
+      p_athlete_cap: 1000,
+      p_global_cap: 1000,
+    })
+    expect(claim.error?.message).toMatch(/permission denied/)
   })
 
   it("brand outcomes (fed by B's pasted reply) are closed to athletes", async () => {

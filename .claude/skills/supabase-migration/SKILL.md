@@ -1,6 +1,6 @@
 ---
 name: supabase-migration
-description: Use whenever a change needs anything new or different in supabase/migrations/ — a table, column, grant, RLS policy, trigger, function, or index. Covers designing the schema with the owner, writing the migration, isolation tests, types, pilot checks, and moving it local → dev → prod without touching the wrong database. Not for app code that only uses existing columns, or prod operations with no schema change (e.g. minting invite codes).
+description: Use whenever a change needs anything new or different in supabase/migrations/ — a table, column, grant, RLS policy, trigger, function, or index. Covers designing the schema with the owner, writing the migration, isolation tests, types, pilot checks, and moving it local → dev → prod without touching the wrong database. Not for app code that only uses existing columns, or prod operations with no schema change.
 ---
 
 # Supabase migration
