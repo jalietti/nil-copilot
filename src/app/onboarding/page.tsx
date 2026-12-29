@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import { hasAgreedToTerms } from '@/lib/legal'
 import { createClient } from '@/lib/supabase/server'
 import { OnboardingWizard } from './onboarding-wizard'
 
@@ -8,6 +9,7 @@ export default async function OnboardingPage() {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) redirect('/login')
+  if (!hasAgreedToTerms(user)) redirect('/agree')
 
   const [{ data: profile }, { data: interview }] = await Promise.all([
     supabase

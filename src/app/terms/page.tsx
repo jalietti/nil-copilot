@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: 'Terms of Service · NIL Copilot' }
 // Bump LEGAL_VERSION in src/lib/legal.ts when these change materially.
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of Service" dek="The ground rules for using the pilot.">
+    <LegalPage title="Terms of Service" dek="The ground rules for using NIL Copilot.">
       <LegalLead>
         These terms are an agreement between you and {LEGAL_NAME} (“we”, “us”). By creating an account or
         using {LEGAL_NAME}, you agree to them and to our{' '}
@@ -20,8 +20,9 @@ export default function TermsPage() {
 
       <LegalSection title="Who can use it">
         <p>
-          You must be at least {MINIMUM_AGE} and able to agree to these terms. {LEGAL_NAME} is an invite-only
-          pilot. Keep your login to yourself; you’re responsible for activity on your account.
+          You must be at least {MINIMUM_AGE} and able to agree to these terms. You don’t have to be an athlete.
+          {LEGAL_NAME} is built for people in the United States. One account per person; keep your login to
+          yourself, and you’re responsible for activity on your account.
         </p>
       </LegalSection>
 
@@ -37,9 +38,9 @@ export default function TermsPage() {
           </li>
           <li>
             We are not a law firm and don’t give legal, tax, financial, or immigration advice. Guidance in the
-            app, including citizenship and visa guidance, is general information. Talk to your school’s
-            compliance office, your international student office (DSO), or a qualified professional before you
-            act on it.
+            app, including citizenship and visa guidance, is general information. Talk to a
+            qualified professional before you act on it and, if you’re a student, to your school’s compliance
+            office or international student office (DSO).
           </li>
           <li>
             We aren’t affiliated with or endorsed by the NCAA, any conference, any school, or any brand shown
@@ -51,11 +52,16 @@ export default function TermsPage() {
       <LegalSection title="Your responsibilities">
         <ul>
           <li>
-            Follow the NIL rules that apply to you, including NCAA, conference, school, and state rules, and
-            any disclosure or reporting your school requires.
+            If you play for a school, follow the NIL rules that apply to you, including NCAA, conference,
+            school, and state rules, and any disclosure or reporting your school requires.
           </li>
           <li>
-            If you’re on a visa, make sure any NIL activity is allowed for your status before you agree to
+            Make it clear in your posts when a brand paid you or gave you product, as the Federal Trade
+            Commission (FTC) requires.
+          </li>
+          <li>Give true information about yourself, including your follower counts.</li>
+          <li>
+            If you’re on a visa, make sure any paid or gifted brand work is allowed for your status before you agree to
             anything.
           </li>
           <li>
@@ -72,7 +78,7 @@ export default function TermsPage() {
           <li>send spam, mass email, or anything deceptive, or impersonate anyone;</li>
           <li>break the law or anyone else’s rights;</li>
           <li>scrape, overload, reverse engineer, or get around usage limits or security; or</li>
-          <li>share or resell access.</li>
+          <li>create accounts automatically, open extra accounts, or share or resell access.</li>
         </ul>
         <p>To keep costs fair, we set daily limits on drafts and brand searches, and may change them.</p>
       </LegalSection>
@@ -80,7 +86,9 @@ export default function TermsPage() {
       <LegalSection title="Brand information">
         <p>
           Brand suggestions and contact details come from public web sources and AI analysis. They may be out
-          of date or wrong. We don’t guarantee that any brand will reply, offer a deal, or pay you.
+          of date or wrong. We don’t guarantee that any brand will reply, offer a deal, or pay you. Check who you’re dealing with
+          before you share personal details, sign, or ship anything. If you represent a brand and want its
+          listing corrected or removed, email <ContactEmail />.
         </p>
       </LegalSection>
 
@@ -91,9 +99,10 @@ export default function TermsPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="The pilot">
+      <LegalSection title="The service">
         <p>
-          {LEGAL_NAME} is free during the pilot. It’s early software: features may change, break, or be
+          {LEGAL_NAME} is free right now. If that changes, we’ll tell you first and never charge you without your
+          say-so. It’s early software: features may change, break, or be
           discontinued, and we may suspend or close accounts that break these terms. You can stop using it and
           delete your account any time.
         </p>
