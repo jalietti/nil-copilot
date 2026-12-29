@@ -7,7 +7,7 @@ export interface VisaGuidance {
 }
 
 const DISCLAIMER =
-  'This is general information, not legal or immigration advice. Before accepting any NIL deal, talk to your Designated School Official (DSO) or international student office — decisions here can affect your visa status.'
+  'This is general information, not legal or immigration advice. Before accepting any NIL deal, talk to your Designated School Official (DSO), your international student office, or an immigration attorney if you aren’t a student. Decisions here can affect your visa status.'
 
 // Real guidance, not silence: international athletes face immigration
 // restrictions on NIL income that US athletes don't.
@@ -37,7 +37,7 @@ export function getVisaGuidance(status: CitizenshipStatus): VisaGuidance | null 
       return {
         headline: 'A note in case your status is relevant:',
         points: [
-          'If you are in the US on a student or other visa, NIL income can have serious immigration consequences. We recommend checking with your international student office before accepting any deal.',
+          'If you are in the US on a student or other visa, NIL income can have serious immigration consequences. We recommend checking with your international student office or an immigration attorney before accepting any deal.',
         ],
         disclaimer: DISCLAIMER,
       }
@@ -70,7 +70,7 @@ export function dealVisaReminder(
   // disclaimer is only the not-legal-advice line: the instruction is said once.
   return {
     message:
-      'Before you agree to or start this deal, check it with your Designated School Official (DSO) or international student office. NIL work can affect your visa status.',
+      'Before you agree to or start this deal, check it with your Designated School Official (DSO) or international student office, or an immigration attorney if you aren’t a student. This work can affect your visa status.',
     disclaimer: REMINDER_DISCLAIMER,
   }
 }

@@ -59,7 +59,7 @@ export function buildMentionsPrompt(
   tag: string,
 ): string {
   return [
-    'These web pages came up when researching brands for a student-athlete. Most are',
+    'These web pages came up when researching brands for an athlete or creator. Most are',
     'articles or reviews; some may be a brand\'s own site. List the brands they mention',
     'that make and sell their own products in this category.',
     '',
@@ -138,7 +138,7 @@ export function buildEvaluationPrompt(
 ): string {
   return [
     'Evaluate whether this website belongs to a real brand that could be a',
-    'genuine NIL partnership fit for a student-athlete.',
+    'genuine partnership fit for an athlete or creator.',
     '',
     `Athlete's stated interests: ${JSON.stringify(athlete.interests)}`,
     ...valuesLines(

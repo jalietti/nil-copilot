@@ -36,6 +36,7 @@ interface Props {
   contactEmail: string | null
   messages: Message[]
   visaReminder: DealVisaReminder | null
+  schoolAthlete: boolean
 }
 
 export function DealThread({
@@ -47,6 +48,7 @@ export function DealThread({
   contactEmail,
   messages,
   visaReminder,
+  schoolAthlete,
 }: Props) {
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
@@ -63,7 +65,7 @@ export function DealThread({
   const activeDraft = dealStatus === 'dead' ? null : liveDraft(messages)
   const priorMessages = activeDraft ? messages.slice(0, -1) : messages
   const editing = activeDraft !== null && !justSent
-  const compliance = dealComplianceCheck(dealStatus)
+  const compliance = dealComplianceCheck(dealStatus, schoolAthlete)
 
   function run(action: () => Promise<ActionResult>) {
     setError(null)
