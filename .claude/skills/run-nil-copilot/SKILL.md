@@ -87,6 +87,9 @@ npx tsx probe.ts; rm probe.ts
 
 - **Drafts are canned.** They read "E2E OUTREACH DRAFT". To judge real AI output, use the
   human path. Brand discovery doesn't run here: it needs Tavily and Inngest.
+- **`wait` matches loosely.** It ignores case and matches part of a sentence, so
+  `wait Before you start` still passes on an agreed deal when that heading is missing.
+  Wait for text that appears once, and break the behavior once to see the check fail.
 - **On phones, use `view`, not `ss`.** A full-page shot draws the fixed bottom bar
   across the middle of the page.
 - **Don't run `npm run dev` at the same time.** Next.js allows one dev server per folder.
