@@ -29,6 +29,12 @@ export function dealStage(status: DealStatus) {
   return STAGES[status]
 }
 
+// The terms are settled (agreed, or agreed and since delivered), so emails from
+// here on are about doing the deal, not negotiating it.
+export function isPastAgreement(status: DealStatus): boolean {
+  return status === 'agreed' || status === 'closed'
+}
+
 // The 4-step pipeline shown on the deal page's stepper: Outreach sent → They
 // replied → Negotiate → Agreed. `dead` mutes every step (the chip alone says
 // "Dead"); `agreed`/`closed` complete every step, including the last.

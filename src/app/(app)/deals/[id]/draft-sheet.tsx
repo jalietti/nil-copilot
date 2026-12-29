@@ -26,6 +26,7 @@ interface DraftEditorProps {
   draft: Message
   contactEmail: string | null
   kind: DraftKind
+  agreed: boolean
   pending: boolean
   run: RunAction
   onSent: () => void
@@ -45,6 +46,7 @@ export function DraftEditor({
   draft,
   contactEmail,
   kind,
+  agreed,
   pending,
   run,
   onSent,
@@ -69,7 +71,7 @@ export function DraftEditor({
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id="draft-h" className="display text-[32px] md:text-[40px]">
-          {DRAFT_TITLES[kind]}
+          {agreed && kind === 'counter' ? 'Your reply' : DRAFT_TITLES[kind]}
         </h2>
         <span className="serif text-[15px] text-subtle md:text-[17px]">
           Drafted by your copilot{draft.athlete_edited ? ', edited by you' : ''}

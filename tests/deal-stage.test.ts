@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEAL_GROUPS, dealProgress, dealStage, groupDeals } from '@/lib/deal-stage'
+import { DEAL_GROUPS, dealProgress, dealStage, groupDeals, isPastAgreement } from '@/lib/deal-stage'
 import type { DealStatus } from '@/lib/supabase/types'
 
 describe('dealStage', () => {
@@ -75,5 +75,15 @@ describe('dealProgress', () => {
       'Negotiate',
       'Agreed',
     ])
+  })
+})
+
+describe('isPastAgreement', () => {
+  it('covers agreed and closed deals, and nothing still open or dead', () => {
+    expect(isPastAgreement('agreed')).toBe(true)
+    expect(isPastAgreement('closed')).toBe(true)
+    for (const status of ['draft', 'sent', 'reply_received', 'negotiating', 'dead'] as const) {
+      expect(isPastAgreement(status)).toBe(false)
+    }
   })
 })

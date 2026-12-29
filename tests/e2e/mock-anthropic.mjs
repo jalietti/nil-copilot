@@ -23,6 +23,9 @@ function answer(prompt) {
   if (prompt.includes('ongoing NIL negotiation')) {
     return { subject: 'Re: partnership', body: 'E2E COUNTER DRAFT\n\nThanks so much — could we do product plus $100?\n\nMaya' }
   }
+  if (prompt.includes('they already agreed on')) {
+    return { subject: 'Re: partnership', body: 'E2E AGREED REPLY\n\nHappy to send my address.\n\nMaya' }
+  }
   if (prompt.includes('follow-up')) {
     return { subject: 'Re: partnership', body: 'E2E FOLLOW-UP DRAFT\n\nJust floating this back up.\n\nMaya' }
   }

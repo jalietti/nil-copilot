@@ -43,9 +43,8 @@ export function MoreActionsMenu({
     }
   }, [open])
 
-  const canAgreeOrKill = !['agreed', 'closed', 'dead'].includes(dealStatus)
-  const canClose = dealStatus === 'agreed'
-  if (!canAgreeOrKill && !canClose) return null
+  if (dealStatus === 'closed' || dealStatus === 'dead') return null
+  const agreed = dealStatus === 'agreed'
 
   function choose(status: 'agreed' | 'closed' | 'dead') {
     setOpen(false)
@@ -67,7 +66,7 @@ export function MoreActionsMenu({
       </button>
       {open && (
         <div className="absolute right-0 z-20 mt-1 w-56 rounded-xl border border-line-soft bg-surface p-1.5 shadow-lg">
-          {canAgreeOrKill && (
+          {!agreed && (
             <button
               type="button"
               disabled={pending}
@@ -77,7 +76,7 @@ export function MoreActionsMenu({
               We agreed on a deal
             </button>
           )}
-          {canClose && (
+          {agreed && (
             <button
               type="button"
               disabled={pending}
@@ -87,16 +86,14 @@ export function MoreActionsMenu({
               Mark as closed
             </button>
           )}
-          {canAgreeOrKill && (
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => choose('dead')}
-              className={`${MENU_ITEM} text-warn`}
-            >
-              This one&apos;s dead
-            </button>
-          )}
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => choose('dead')}
+            className={`${MENU_ITEM} text-warn`}
+          >
+            {agreed ? 'This deal fell through' : "This one's dead"}
+          </button>
         </div>
       )}
     </div>

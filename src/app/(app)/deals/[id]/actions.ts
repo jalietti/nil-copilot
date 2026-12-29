@@ -10,6 +10,7 @@ import { draftEditUpdate, regeneratedDraftUpdate } from '@/lib/draft-edits'
 import { draftKind, type DraftKind } from '@/lib/draft-kind'
 import { activeDraft, canMarkSent } from '@/lib/deal-thread'
 import { needsFollowUp, nextDealStatus } from '@/lib/deal-follow-up'
+import { isPastAgreement } from '@/lib/deal-stage'
 import { reportError } from '@/lib/observability/sentry'
 import { withUsageContext } from '@/lib/usage'
 import { checkDailyAllowance } from '@/lib/usage-guard'
@@ -170,6 +171,7 @@ export async function generateCounterDraft(dealId: string): Promise<{ error?: st
         interview: ctx.interview,
         brand: ctx.brand,
         thread: ctx.messages,
+        agreed: isPastAgreement(ctx.dealStatus),
       }),
     )
   } catch (e) {
@@ -185,7 +187,8 @@ export async function generateCounterDraft(dealId: string): Promise<{ error?: st
   })
   if (error) return { error: saveFailed(error, 'generateCounterDraft') }
   const status = nextDealStatus(ctx.dealStatus, 'counter_drafted')
-  await supabase.from('deals').update({ status }).eq('id', dealId)
+  // Drafting takes seconds: skip this if the athlete moved the deal meanwhile.
+  await supabase.from('deals').update({ status }).eq('id', dealId).eq('status', ctx.dealStatus)
   after(() =>
     track('counter_draft_generated', ctx.athleteId, {
       deal_id: dealId,
@@ -296,7 +299,7 @@ export async function saveBrandReply(
   })
   if (error) return { error: saveFailed(error, 'saveBrandReply') }
   const status = nextDealStatus(deal.status, 'reply_pasted')
-  await supabase.from('deals').update({ status }).eq('id', dealId)
+  await supabase.from('deals').update({ status }).eq('id', dealId).eq('status', deal.status)
   after(() => track('reply_pasted', user.id, { deal_id: dealId }))
   trackStatusChange(user.id, dealId, deal.status, status)
   revalidatePath(`/deals/${dealId}`)
@@ -408,7 +411,7 @@ export async function regenerateDraft(dealId: string, messageId: string): Promis
       kind === 'outreach'
         ? draftOutreachEmail({ ...shared, fitReason: ctx.fitReason })
         : kind === 'counter'
-          ? draftCounterEmail({ ...shared, thread: before })
+          ? draftCounterEmail({ ...shared, thread: before, agreed: isPastAgreement(ctx.dealStatus) })
           : draftFollowUpEmail({ ...shared, thread: before }),
     )
   } catch (e) {

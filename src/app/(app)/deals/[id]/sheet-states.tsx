@@ -83,7 +83,7 @@ export function DeadState() {
         </ButtonLink>
       }
     >
-      Not every brand says yes. Your next match is a few clicks away.
+      Not every deal works out. Your next match is a few clicks away.
     </EmptyState>
   )
 }
@@ -170,7 +170,8 @@ export function AgreedMoment() {
       <div className="flex flex-col gap-1">
         <h2 className="display text-[28px] md:text-[34px]">Deal agreed. Nice work.</h2>
         <p className="max-w-md text-[15px] text-muted">
-          Deliver what you promised, then mark it closed from More actions when it&apos;s done.
+          Run through your checks before you start. Once you&apos;ve delivered, mark it closed from
+          More actions.
         </p>
       </div>
     </div>
