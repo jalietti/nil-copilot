@@ -19,7 +19,7 @@ of a small shim of what the Supabase platform provides (`anon` /
 `authenticated` / `service_role` / `supabase_auth_admin` roles, `auth.users`,
 `auth.uid()`, and Supabase's default table grants). Queries run under
 `set role` + JWT claims exactly as PostgREST issues them, so grants and RLS
-policies are enforced for real. Covers invite-code signup, least-privilege
+policies are enforced for real. Covers signup, spend limits, size limits, least-privilege
 grants, and cross-athlete isolation on every table holding athlete data.
 
 ## API-level RLS tests (`npm run test:rls`)
@@ -34,8 +34,8 @@ npx supabase start   # needs Docker; applies supabase/migrations
 npm run test:rls
 ```
 
-`npx supabase stop` shuts the stack down. The tests create their own invite
-code and throwaway users, so they can run against a stack you're also using
+`npx supabase stop` shuts the stack down. The tests create their own
+throwaway users, so they can run against a stack you're also using
 for local development.
 
 ## End-to-end tests (`npm run test:e2e`)
@@ -44,11 +44,12 @@ Playwright drives Chromium through the core athlete flow against a production
 build of the app (`scripts/e2e-server.sh`, port 3400), the local Supabase
 stack, and a mock Anthropic API (`tests/e2e/mock-anthropic.mjs`, which
 returns canned drafts/profiles/tags so no API keys or credits are needed):
-invite-gated signup -> email confirmation (via Mailpit) -> onboarding visa
+signup -> email confirmation (via Mailpit) -> onboarding visa
 step -> interview consent; and, as the seeded athlete, the dashboard
 follow-up prompt -> draft outreach -> try another version -> edit -> sent ->
 paste reply -> counter draft -> "I'm done". Every page is checked for CSP
-violations. Discovery isn't covered (it needs Tavily + Inngest; see the unit
+violations, and the main ones for WCAG 2.2 A/AA problems with axe, public pages in
+light and dark. The bot check is off here (no site key). Discovery isn't covered (it needs Tavily + Inngest; see the unit
 tests and `eval:discovery`). Each run resets the local database first.
 
 ## Local app against the local stack (design + manual testing)
@@ -65,7 +66,7 @@ every state — matches with and without emails, deals in every status, a
 "did you hear back?" prompt, a pasted reply and an edited counter draft — so
 every screen can be designed without spending API credits. Log in as
 `maya@example.test` / `nilcopilot-local` (or `new@example.test` for the
-onboarding flow); sign up new test accounts with invite code `LOCALDEV1`.
+terms prompt and onboarding flow), or sign up for new accounts.
 Confirmation and reset emails land in Mailpit at http://127.0.0.1:54324.
 Seeds run only locally; `supabase db push` never applies them.
 

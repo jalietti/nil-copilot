@@ -17,3 +17,9 @@ One line each: date, decision, why. Architecture-level decisions also get an ADR
 - 2026-12-28: Code review runs once per branch, before the pull request, not before every commit (replaces that part of the 2026-11-26 quality-bar entry). Why: decided by the owner; one review sees the whole change.
 - 2026-12-28: No separate dev guide. Why: the README, tech-stack doc and ADRs already cover it; decided by the owner.
 - 2026-12-28: The Supabase keep-alive pings prod only, several requests a day; dev is resumed by hand when a preview needs it. Why: dev paused despite one successful ping a day, and every failed run emailed the owner; chosen by Claude, easy to reverse.
+- 2026-12-29: Open to anyone, not only student-athletes; the line is "Made by athletes, for athletes. Open to anyone." Why: the invite-only pilot was too slow; decided by the owner. The name stays for now.
+- 2026-12-29: Whether someone is a school athlete is read from having a school on their profile, not a new column. Why: one fact in one place, and existing accounts need no change; chosen by Claude.
+- 2026-12-29: Bots are kept out by Cloudflare Turnstile checked by Supabase Auth, not by our own server. Why: sign-in goes from the browser straight to Supabase, so a check on our server could be skipped; chosen by Claude.
+- 2026-12-29: Paid actions claim a unit in the database before the call, with a limit per person and one across the site. Why: anyone can sign up now, so the total bill needs a ceiling; when the site-wide limit is reached everyone waits. Chosen by Claude; limits change through env vars.
+- 2026-12-29: Page views use Vercel Web Analytics; PostHog stays server-side. Why: no cookies means no cookie banner, and form contents can't be recorded; chosen by Claude.
+- 2026-12-29: Anyone on an older version of the terms must agree to the new one before carrying on. Why: both documents already promised it; chosen by Claude.

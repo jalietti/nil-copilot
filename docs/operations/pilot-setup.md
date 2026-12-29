@@ -1,4 +1,4 @@
-# Pilot setup — owner checklist
+# Production setup — owner checklist
 
 Everything here is a dashboard or account action only the owner can do. Work
 top to bottom; each step depends on the ones before it. Budget ~2 hours.
@@ -15,7 +15,6 @@ at Vercel, Supabase, Inngest, Sentry, PostHog, Anthropic, and Tavily.
 | --- | --- |
 | `npm run pilot:db-push -- <ref>` (`--adopt-existing` if 0001 was applied by hand) | Step 2's link + push |
 | `npm run pilot:vercel-env -- <prod-ref>` | Step 7: fetches the Supabase values, prompts (hidden) for the rest |
-| `npm run pilot:invites -- <prod-ref>` | Step 8's SQL |
 | `npm run pilot:verify -- --url <app url> --project-ref <prod-ref>` | Most of step 9: pages, security headers, email confirmation, Inngest keys, migrations, anon lockout |
 
 ---
@@ -41,7 +40,7 @@ at Vercel, Supabase, Inngest, Sentry, PostHog, Anthropic, and Tavily.
 1. supabase.com → **New project**. Pick a region near your users (e.g.
    `us-west-1` / `us-east-1`) and generate a strong database password. Save the
    password in your password manager, not in the repo.
-2. Apply every migration in `supabase/migrations/` (0001 → 0017 as of this writing, in order) from
+2. Apply every migration in `supabase/migrations/` (0001 → 0018 as of this writing, in order) from
    your laptop:
 
    ```bash
@@ -50,11 +49,11 @@ at Vercel, Supabase, Inngest, Sentry, PostHog, Anthropic, and Tavily.
    npx supabase db push                            # prompts for the database password
    ```
 
-   `db push` must list every file in `supabase/migrations/` (0001 through 0017) and finish without errors.
+   `db push` must list every file in `supabase/migrations/` (0001 through 0018) and finish without errors.
 3. Check it worked (**SQL Editor**):
 
    ```sql
-   select count(*) from public.invite_codes;          -- 0, and no error
+   select count(*) from public.usage_claims;          -- 0, and no error (0018 applied)
    select column_name from information_schema.columns
     where table_name = 'messages' and column_name = 'sent_at';  -- 1 row (0015 applied)
    select public.keepalive();                         -- a timestamp (0016 applied)
@@ -92,9 +91,9 @@ at Vercel, Supabase, Inngest, Sentry, PostHog, Anthropic, and Tavily.
      `NIL Copilot`.
    - **Authentication → Rate Limits**: emails per hour → `30`.
    This sender is platform email only (confirmations, password resets) —
-   never brand outreach. Once you own a domain, swap it for Resend SMTP.
-   (If email ever breaks mid-pilot, turning Confirm email OFF is a safe
-   fallback: invite codes still gate signup and the app handles both.)
+   never brand outreach. Gmail allows about 500 emails a day; with your own
+   domain, use Resend instead (step 8). Keep Confirm email ON: signup is open,
+   and confirmation is what ties an account to a real inbox.
 3. **Authentication → URL Configuration** (confirmation and password-reset
    links use it; without it they point at localhost):
    - Site URL: `$APP_URL`
@@ -167,6 +166,7 @@ Vercel → project → **Settings → Environment Variables**. Scope each one to
 | `SENTRY_AUTH_TOKEN` | Step 5 (Sensitive) |
 | `POSTHOG_KEY` | Step 5 |
 | `POSTHOG_HOST` | Step 5 |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Step 8 |
 
 Leave unset: `RESEND_API_KEY` (not used by anything yet) and `COPILOT_MODEL`
 (only an override; the default model lives in `src/lib/anthropic.ts`, and
@@ -176,46 +176,45 @@ Then **Deployments → Redeploy** (or push to `main`). The build must succeed.
 The `NEXT_PUBLIC_*` values are baked in at build time, so any change to them
 needs another redeploy.
 
-## 8. Mint the first batch of invite codes
+## 8. Domain, bot check and email
 
-Supabase → **SQL Editor** → run once per batch. This makes ten single-use codes:
+**Domain**
+1. Vercel → project → **Settings → Domains** → add the domain (or buy one there;
+   DNS is then set up for you). Make it the primary domain.
+2. Supabase → **Authentication → URL Configuration**: Site URL = the new domain,
+   and add `https://<domain>/**` to Redirect URLs. Keep the old address in the
+   list until nobody uses it.
+3. **Redeploy**, so the sitemap and link previews use the new domain.
 
-```sql
-insert into public.invite_codes (code, label, max_uses)
-select upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 10)), 'pilot batch 1', 1
-from generate_series(1, 10)
-returning code;
-```
+**Bot check (Cloudflare Turnstile, free).** The order matters: switching on
+Supabase's check before the site has the widget locks everyone out.
+1. dash.cloudflare.com → **Turnstile → Add widget**: your domain and the
+   `vercel.app` address, mode **Managed**.
+2. Put the **site key** in Vercel as `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
+   (Production) and redeploy. The check appears on `/login`.
+3. Only then: Supabase → **Authentication → Attack Protection** → enable
+   CAPTCHA, choose Turnstile, and paste the **secret key**.
 
-Copy the returned codes and send one to each athlete privately, along with
-`$APP_URL/signup`. Codes aren't case-sensitive for them.
+**Email (Resend).** Add the domain at resend.com and create the DNS records it
+lists. In Supabase → **Authentication → Emails → SMTP Settings** use host
+`smtp.resend.com`, port `465`, username `resend`, password = a Resend API key with
+sending access only. Then raise **Rate Limits → emails per hour** to fit.
 
-Useful follow-ups:
+**Page counts.** Vercel → project → **Analytics → Enable**, then redeploy.
 
-```sql
--- Who's used what (uses = 1 means claimed)
-select code, label, uses, max_uses, revoked_at, created_at from public.invite_codes order by created_at;
-
--- One shared code for a team, e.g. up to 12 signups
-insert into public.invite_codes (code, label, max_uses) values ('POLO2026TEAM', 'water polo team', 12);
-
--- Kill a code that leaked
-update public.invite_codes set revoked_at = now() where code = 'ABC123DEF4';
-```
-
-Codes are only readable and writable through the SQL editor or the service
-role; athletes can't list or edit them. Signup without a valid code is
-rejected by the database itself, not just the form.
+**Spending.** The site-wide daily limits are in `src/lib/usage-guard.ts`; change them
+with `GLOBAL_DAILY_DISCOVERY_RUNS`, `GLOBAL_DAILY_DRAFTS` and
+`GLOBAL_DAILY_INTERVIEWS` in Vercel, then redeploy (`0` pauses one). Sentry tells you
+when a limit is reached. To stop new accounts: Supabase → **Authentication → Sign In /
+Providers → Allow new users to sign up** OFF.
 
 ## 9. Production smoke test (do this before sending anyone the link)
 
-Use a real inbox you control and a code from step 8 (it will consume a use;
-mint one extra for yourself).
+Use a real inbox you control.
 
-1. [ ] Open `$APP_URL/signup` and try a made-up code. You should get
-   "That invite code isn't valid…".
-2. [ ] Sign up with a real code. You get "Check your email"; the email
-   arrives from the Gmail sender within a minute, and its link lands you on
+1. [ ] Open `$APP_URL/signup`. The bot check shows and passes.
+2. [ ] Sign up. You get "Check your email"; the email
+   arrives within a minute, and its link lands you on
    onboarding (open it in the same browser).
 3. [ ] Onboarding: choose **International student (F-1 visa)**. The amber
    visa guidance and the "not legal advice, talk to your DSO" disclaimer
@@ -240,13 +239,14 @@ mint one extra for yourself).
    email link. You land on the dashboard, and the new password works for
    log in.
 10. [ ] Sentry: nothing new under Issues (or only errors you expect).
-   PostHog → **Activity**: `interview_completed`, `discovery_run_started`,
+   Vercel → **Analytics** shows your visits, with `/deals/[id]` and never a real id.
+   PostHog → **Activity**: `signed_up`, `interview_completed`, `discovery_run_started`,
    `discovery_run_completed`, `outreach_draft_generated`, and `mailto_clicked`
    showed up, with no email text or visa status in their properties.
 11. [ ] Clean up: in Supabase **Authentication → Users**, delete your test
     user. Its profile, interview, deals, and messages cascade away.
 
-Only after all eleven pass, send the codes.
+Only after all eleven pass, share the link.
 
 ## 10. Post-pilot survey (Google Form)
 
@@ -280,7 +280,7 @@ SUPABASE_SERVICE_ROLE_KEY=<production secret key> \
 npm run pilot:report
 ```
 
-It prints counts only: signups per invite code, onboarding and interview
+It prints counts only: signups (and pilot invite codes), onboarding and interview
 completion, discovery runs and yields, matches with a usable email, deals by
 status, and the success signals below. It never prints names, visa status,
 or message text. Don't paste the secret key into a file in the repo;

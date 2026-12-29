@@ -19,6 +19,7 @@ changing auth, database policies, logging, or what gets sent to another service.
    public, so one mistake can reach everyone.
 2. **A curious insider:** a signed-in athlete trying to see someone else's deals.
 3. **An outside attacker:** scanning public apps, or reusing passwords leaked elsewhere.
+4. **Bots:** mass sign-ups to spend our AI and search budget or send junk email.
 
 ## What defends it
 
@@ -31,7 +32,10 @@ changing auth, database policies, logging, or what gets sent to another service.
 | One athlete's outcomes leak to others | Brand outcomes hold brand-level facts only, readable by the server alone ([ADR 4](adr/0004-brand-outcomes-may-only-reorder-matches.md)) |
 | Injected scripts | A per-request nonce Content-Security-Policy |
 | Keys leak | Keys stay in environment variables; `.env*` files are gitignored |
-| Strangers sign up | Invite codes and email confirmation |
+| Bots sign up or guess passwords | Turnstile bot check that Supabase Auth verifies itself, email confirmation, and Supabase's rate limits |
+| Someone runs up the AI or search bill | Daily limits per account and across the site, claimed in the database before each call; if the check fails, no call is made |
+| Oversized data | Size and row limits in the database, not only in the forms |
+| Page counts identify someone | Ids and query strings are removed from page addresses before they're counted |
 
 ## Risks we accept
 

@@ -2,8 +2,8 @@
 
 [![CI](https://github.com/jalietti/nil-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/jalietti/nil-copilot/actions/workflows/ci.yml)
 
-**An AI copilot that helps student-athletes find and negotiate NIL brand deals
-that actually fit them, without an agent.**
+**An AI copilot that helps people find and negotiate brand deals that actually fit
+them, without an agent. Made by athletes, for athletes, and open to anyone.**
 
 NIL marketplaces show every athlete the same handful of generic brands, and
 traditional agents aren't interested in small deals for non-revenue-sport or
@@ -11,8 +11,8 @@ low-follower athletes. NIL Copilot researches real brands that match what an
 athlete actually cares about, drafts the outreach in their voice, and helps
 them negotiate. The athlete stays the sender of every email.
 
-Built solo, end to end, and running a friends-and-family pilot at
-[nil-copilot.vercel.app](https://nil-copilot.vercel.app) (invite-only).
+Built solo, end to end, and live at
+[nil-copilot.vercel.app](https://nil-copilot.vercel.app).
 
 | Home: who has the next move | Brand matches, researched live |
 | --- | --- |
@@ -24,8 +24,9 @@ Built solo, end to end, and running a friends-and-family pilot at
 
 ## How it works
 
-1. **Onboarding:** invite-gated sign-up, then a citizenship/visa step. International
-   athletes get real guidance on NIL income and visas, up front.
+1. **Onboarding:** open sign-up with a bot check and email confirmation, then a
+   citizenship/visa step. You don't need to play for a school; if you do, you also get
+   the school and reporting rules that apply to you. International athletes get real guidance on NIL income and visas, up front.
 2. **Interview:** a short questionnaire about interests, brands already used,
    values and deal preferences. Claude turns it into search tags and a voice profile.
 3. **Discovery:** a background job searches the web for brands that fit, reads
@@ -76,7 +77,8 @@ flowchart LR
   only by the server, and may only reorder matches, never add off-interest ones
   ([ADR 4](docs/adr/0004-brand-outcomes-may-only-reorder-matches.md)).
 - **Cost controls.** Every Anthropic and Tavily call is recorded per athlete,
-  with daily caps enforced on the server.
+  with daily caps per person and across the whole site. Each paid action claims its
+  place in the database before the call, so parallel requests can't slip past.
 - **Measured AI quality.** `npm run eval:discovery` runs the real discovery
   pipeline against sample athlete profiles and reports matches per tag and
   contact-email hit rate, before and after any change.
@@ -91,7 +93,8 @@ flowchart LR
 | Web research | Tavily search and extract |
 | Background jobs | Inngest |
 | Hosting | Vercel |
-| Observability | Sentry (errors), PostHog (pilot funnel) |
+| Bot protection | Cloudflare Turnstile, verified by Supabase Auth |
+| Observability | Sentry (errors), PostHog (product funnel), Vercel Web Analytics (page counts) |
 | Testing | Vitest, PGlite, Playwright |
 
 Why these, what was cut and what's deferred: [`docs/tech-stack.md`](docs/tech-stack.md).

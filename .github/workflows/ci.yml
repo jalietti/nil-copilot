@@ -19,7 +19,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
-      # Includes the database-level RLS/grants/invite tests (PGlite: the real
+      # Includes the database-level RLS, grants and limits tests (PGlite: the real
       # Postgres engine in-process, all migrations applied).
       - run: npm run test
       - run: npm run build
