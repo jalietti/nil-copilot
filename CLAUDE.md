@@ -54,6 +54,7 @@ before it's pushed for a pull request. The app has real pilot users.
 
 - `npm test` (unit + database tests), `npm run lint`, `npm run build`. The suites that
   need Docker, and what each one proves: `docs/testing.md`.
+- To run the app and check a change in it, use the `run-nil-copilot` skill.
 - `npm run test:e2e` and `npm run db:reset` wipe the local database back to the seed.
 - `src/app` routes and server actions · `src/components` shared UI · `src/lib` logic
   and clients · `src/inngest` background jobs · `supabase/migrations` schema ·
