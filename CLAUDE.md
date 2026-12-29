@@ -37,6 +37,9 @@ decisions — do not re-derive, relitigate, or "improve" them.
   "not legal advice — talk to your DSO/international office" disclaimer). Never
   remove or bury this step.
 
+Read `docs/THREAT_MODEL.md` before changing auth, database policies, logging, or what
+is sent to another service.
+
 ## Quality bar
 
 **Solid:** tests for logic, plan multi-file changes, one code review per branch,
