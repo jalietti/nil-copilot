@@ -46,6 +46,10 @@ before it's pushed for a pull request. The app has real pilot users.
 
 **Public:** anyone can read every file, commit message, issue and pull request.
 
+## Dev guide
+
+**No:** the README, `docs/tech-stack.md` and `docs/adr/` cover it.
+
 ## Commands and layout
 
 - `npm test` (unit + database tests), `npm run lint`, `npm run build`. The suites that
