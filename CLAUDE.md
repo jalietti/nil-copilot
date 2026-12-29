@@ -46,6 +46,17 @@ before it's pushed for a pull request. The app has real pilot users.
 
 **Public:** anyone can read every file, commit message, issue and pull request.
 
+## Commands and layout
+
+- `npm test` (unit + database tests), `npm run lint`, `npm run build`. The suites that
+  need Docker, and what each one proves: `docs/testing.md`.
+- `npm run test:e2e` and `npm run db:reset` wipe the local database back to the seed.
+- `src/app` routes and server actions · `src/components` shared UI · `src/lib` logic
+  and clients · `src/inngest` background jobs · `supabase/migrations` schema ·
+  `tests` every suite.
+- Work on a branch. Never push to `main`, and merge a pull request only when the
+  owner asks for that one.
+
 ## Stack (v1)
 
 Next.js (App Router, TypeScript) on Vercel · Supabase (Postgres, Auth, storage,

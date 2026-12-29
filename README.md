@@ -98,7 +98,7 @@ Why these, what was cut and what's deferred: [`docs/tech-stack.md`](docs/tech-st
 
 ## Testing
 
-320 unit and database tests, plus API-level RLS tests and Playwright end-to-end
+More than 480 unit and database tests, plus API-level RLS tests and Playwright end-to-end
 tests. CI runs all of them, along with lint and a production build, on every push
 and pull request.
 
@@ -108,6 +108,7 @@ and pull request.
 | `npm run test:rls` | Athlete A can't read or write athlete B's data through the real Supabase stack |
 | `npm run test:e2e` | The core flow in Chromium: sign-up, onboarding, draft, send, paste reply, counter |
 | `npm run eval:discovery` | Discovery quality against sample profiles (live, run by hand) |
+| `npm run lint` / `npm run build` | ESLint / typecheck and production build |
 
 Details: [`docs/testing.md`](docs/testing.md).
 
@@ -123,6 +124,18 @@ npm run dev:local            # starts local Supabase in Docker, then the app on 
 
 Log in as the seeded athlete `maya@example.test` / `nilcopilot-local`. The seed
 covers every screen state, so you can explore without spending API credits.
+
+## Layout
+
+| Path | What's there |
+| --- | --- |
+| `src/app/` | Routes, pages and server actions |
+| `src/components/` | Shared UI |
+| `src/lib/` | Business logic, validators and API clients |
+| `src/inngest/` | Background jobs (brand discovery) |
+| `supabase/` | Migrations and local seed data |
+| `tests/` | Unit, database, RLS and end-to-end tests |
+| `scripts/` | Local dev, evals and pilot operations |
 
 ## Project docs
 
