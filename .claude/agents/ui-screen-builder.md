@@ -41,14 +41,12 @@ to the approved design. The orchestrator verifies your work in a browser and com
 - UI only. Do not change server actions' behavior, database queries' meaning,
   Supabase schema, RLS, Inngest jobs, or API routes, unless the task explicitly says so.
   Reading new columns in a page's existing query is fine.
-- Never add a send-on-behalf path: outreach goes out via `mailto:` only, and the
-  athlete confirms "I sent it" themselves. Keep visa/DSO guidance and its disclaimer.
+- Never add a send-on-behalf path: outreach goes out by handoff only (a prefilled
+  Gmail compose link, copy-to-clipboard, or `mailto:`; ADR 5), and the athlete sends
+  it and confirms "I sent it" themselves. Keep visa/DSO guidance and its disclaimer.
 - Keep existing accessible names that tests rely on unless told to rename them; list
   every visible label/button text you changed in your report.
 - Don't start dev servers, don't commit, don't push.
-- A PreToolUse "Fact-Forcing Gate" hook may block your first Write/Edit of a file.
-  When it does, state in one line: importers/callers, affected API, data schema (if any),
-  and the user instruction ("looks great, go ahead"), then retry the same call.
 
 ## Done means
 1. `npx tsc --noEmit`, `npm run lint`, and `npm test` all pass (paste the tail of each).

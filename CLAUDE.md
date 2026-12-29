@@ -1,5 +1,7 @@
 # NIL Copilot — Project Rules
 
+@AGENTS.md
+
 Planning docs: `docs/problem-framing-canvas.md`, `docs/storyboard.md`, `docs/tech-stack.md`.
 Read them before proposing architecture changes. The constraints below are settled
 decisions — do not re-derive, relitigate, or "improve" them.
@@ -37,8 +39,12 @@ decisions — do not re-derive, relitigate, or "improve" them.
 
 ## Quality bar
 
-**Solid:** tests for logic, plan multi-file changes, code review before each
-commit. The repo is public and has real pilot users.
+**Solid:** tests for logic, plan multi-file changes, one code review per branch,
+before it's pushed for a pull request. The app has real pilot users.
+
+## Visibility
+
+**Public:** anyone can read every file, commit message, issue and pull request.
 
 ## Stack (v1)
 
