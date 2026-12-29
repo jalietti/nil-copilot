@@ -100,7 +100,7 @@ alter table public.messages
     and length(coalesce(subject, '')) <= 300
     and length(coalesce(original_content, '')) <= 20000
     and length(coalesce(original_subject, '')) <= 300
-    and length(previous_versions::text) <= 500000
+    and length(previous_versions::text) <= 200000
   );
 
 -- One interview per athlete, which the app already assumed.
@@ -122,15 +122,36 @@ $$;
 create trigger deals_limit before insert on public.deals
   for each row execute function public.enforce_deal_limit ();
 
+-- Also runs on updates: rewriting a message, or moving it to another deal,
+-- mustn't get around the limits. The 20 MB is everything one person's threads
+-- take up. The lock makes parallel writes by one person take turns.
 create function public.enforce_message_limit () returns trigger
 language plpgsql set search_path = '' as $$
+declare
+  owner uuid;
+  used bigint;
 begin
-  if (select count(*) from public.messages where deal_id = new.deal_id) >= 200 then
+  select athlete_id into owner from public.deals where id = new.deal_id;
+  perform pg_advisory_xact_lock(hashtext('messages:' || coalesce(owner::text, '')));
+
+  if (select count(*) from public.messages where deal_id = new.deal_id and id <> new.id) >= 200 then
     raise exception 'message_limit_reached';
+  end if;
+
+  select coalesce(sum(
+      pg_column_size(m.content) + coalesce(pg_column_size(m.original_content), 0)
+      + pg_column_size(m.previous_versions)), 0)
+    into used
+    from public.messages m
+    join public.deals d on d.id = m.deal_id
+   where d.athlete_id = owner and m.id <> new.id;
+  if used + octet_length(new.content) + octet_length(coalesce(new.original_content, ''))
+     + octet_length(new.previous_versions::text) > 20 * 1024 * 1024 then
+    raise exception 'message_storage_limit_reached';
   end if;
   return new;
 end;
 $$;
 
-create trigger messages_limit before insert on public.messages
+create trigger messages_limit before insert or update on public.messages
   for each row execute function public.enforce_message_limit ();

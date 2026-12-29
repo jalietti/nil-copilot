@@ -98,6 +98,32 @@ describe('limits on direct writes', () => {
     )
   })
 
+  it('counts moved and rewritten messages, and caps one person’s total', async () => {
+    const { rows: deals } = await db.query<{ id: string }>(
+      'insert into deals (athlete_id, brand_id) values ($1, $2), ($1, $2) returning id',
+      [A, BRAND],
+    )
+    const [full, other] = deals.map((d) => d.id)
+    await db.query(
+      `insert into messages (deal_id, direction, content)
+         select $1, 'inbound_pasted', 'hi' from generate_series(1, 200)`,
+      [full],
+    )
+    const { rows } = await db.query<{ id: string }>(
+      `insert into messages (deal_id, direction, content) values ($1, 'outbound_draft', 'hi') returning id`,
+      [other],
+    )
+    await expect(
+      asA((tx) => tx.query('update messages set deal_id = $1 where id = $2', [full, rows[0].id])),
+    ).rejects.toThrow(/message_limit_reached/)
+    // Random text, because the database compresses repeated characters.
+    const fill = `(select jsonb_build_array(string_agg(md5(random()::text || g), '')) from generate_series(1, 6000) g where m.id is not null)`
+    await expect(
+      asA((tx) => tx.query(`update messages m set previous_versions = ${fill} where deal_id = $1`, [full])),
+    ).rejects.toThrow(/message_storage_limit_reached/)
+    await asA((tx) => tx.query(`update messages set content = 'edited' where id = $1`, [rows[0].id]))
+  })
+
   it('allows one interview per athlete', async () => {
     await db.query('insert into interviews (athlete_id) values ($1)', [A])
     await expect(asA((tx) => tx.query('insert into interviews (athlete_id) values ($1)', [A]))).rejects.toThrow(

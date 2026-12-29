@@ -84,10 +84,6 @@ async function startRun(kind: DiscoveryRunKind, focus: string | null): Promise<S
       .in('status', ['queued', 'running'])
   }
 
-  // After the guard, so a blocked click doesn't use up a claim.
-  const blocked = await claimDailyAllowance('discovery', user.id)
-  if (blocked) return { ok: false, reason: 'error', message: blocked }
-
   const { data: run, error } = await supabase
     .from('discovery_runs')
     .insert({ athlete_id: user.id, kind, focus })
@@ -99,6 +95,15 @@ async function startRun(kind: DiscoveryRunKind, focus: string | null): Promise<S
       return { ok: false, reason: 'in_progress', message: DISCOVERY_BLOCK_MESSAGES.in_progress }
     }
     return { ok: false, reason: 'error', message: saveFailed(error, 'startDiscovery') }
+  }
+
+  // Claimed only once this request holds the one in-flight slot, so parallel
+  // clicks can't use up the site-wide allowance.
+  const blocked = await claimDailyAllowance('discovery', user.id)
+  if (blocked) {
+    const { error: undoError } = await createAdminClient().from('discovery_runs').delete().eq('id', run.id)
+    if (undoError) reportError(undoError, { action: 'startDiscovery', kind })
+    return { ok: false, reason: 'error', message: blocked }
   }
 
   try {

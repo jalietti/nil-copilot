@@ -2,6 +2,7 @@
 
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { after } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { track } from '@/lib/analytics'
 import { authErrorMessage } from '@/lib/auth-errors'
@@ -27,7 +28,9 @@ export async function signUp(raw: unknown): Promise<{ error?: string }> {
   if (error) return { error: authErrorMessage(error) }
   // For an address that already has an account, Supabase answers as if it
   // worked (so nobody can test who has signed up) with no identities.
-  if (data.user?.identities?.length) await track('signed_up', data.user.id, {})
+  // Sent after the response, so timing doesn't give it away either.
+  const newUserId = data.user?.identities?.length ? data.user.id : null
+  if (newUserId) after(() => track('signed_up', newUserId, {}))
   // With email confirmation on (production's setting) they get a confirmation
   // email and the page says so; with it off they're signed in right away.
   if (data.session) redirect('/onboarding')

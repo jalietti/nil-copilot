@@ -48,6 +48,18 @@ export const GLOBAL_CAP_MESSAGE =
 
 export const CHECK_FAILED = 'Couldn’t check your usage just now — try again in a minute.'
 
+// Either real demand or abuse; the owner should hear about both. Once an hour
+// is enough: an error per refused click would use up the Sentry quota.
+const HOUR_MS = 60 * 60 * 1000
+const lastReported = new Map<CappedSource, number>()
+
+function reportGlobalCap(source: CappedSource): void {
+  const now = Date.now()
+  if (now - (lastReported.get(source) ?? -Infinity) < HOUR_MS) return
+  lastReported.set(source, now)
+  reportError(new Error(`Site-wide daily limit reached: ${source}`), { area: 'usage-guard', source })
+}
+
 // Claims one unit of today's allowance. Returns a message for the athlete if
 // there's none left, or null if they may go ahead. Fails closed: if the claim
 // can't be made, no call is made, so an outage can't turn into unlimited spend.
@@ -67,7 +79,6 @@ export async function claimDailyAllowance(source: CappedSource, athleteId: strin
   }
   if (data === 'ok') return null
   if (data === 'athlete_cap') return USAGE_CAP_MESSAGES[source]
-  // Either real demand or abuse; the owner should hear about both.
-  reportError(new Error(`Site-wide daily limit reached: ${source}`), { area: 'usage-guard', source })
+  reportGlobalCap(source)
   return GLOBAL_CAP_MESSAGE
 }
