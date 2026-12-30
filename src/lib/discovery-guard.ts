@@ -34,21 +34,35 @@ export type DiscoveryGuardResult =
 export const SEARCH_NOT_STARTED =
   'That search didn’t start. Your answers are saved. Give it a minute, then run it again.'
 
-// Says what happened, then a next move the athlete can actually make: someone
-// with no matches yet can't be told to go and pitch one.
-export function discoveryBlockMessage(reason: DiscoveryBlockReason, hasMatches: boolean): string {
-  const nextMove = hasMatches
-    ? 'Pick your best match and send that email.'
-    : 'Get more specific about what you’re into, so tomorrow’s search lands better.'
+// Says what happened, then a next move the athlete can actually make.
+export function discoveryBlockMessage(
+  reason: DiscoveryBlockReason,
+  can: {
+    // A match they haven't emailed yet.
+    unsentMatch?: boolean
+    // Focused and regular searches have separate allowances.
+    regularSearchLeft?: boolean
+  },
+): string {
+  const pitch = 'Pick your best match and send that email.'
+  const sharpen = 'Get more specific about what you’re into, so tomorrow’s search lands better.'
   switch (reason) {
     case 'in_progress':
       return 'You’ve already got a search going. Give it a few minutes; new brands show up here as they’re found.'
     case 'daily_cap':
-      return `That’s your ${DAILY_RUN_CAP} searches for today. ${nextMove}`
+      return `That’s your ${DAILY_RUN_CAP} searches for today. ${can.unsentMatch ? pitch : sharpen}`
     case 'focused_cap':
-      return `That’s your ${DAILY_FOCUSED_CAP} focused searches for today. ${nextMove}`
+      return `That’s your ${DAILY_FOCUSED_CAP} focused searches for today. ${
+        can.unsentMatch
+          ? pitch
+          : can.regularSearchLeft
+            ? 'You can still run a regular search from Brands.'
+            : sharpen
+      }`
     case 'too_many_attempts':
-      return `Searches keep hitting problems today. That’s on us, and we’ve been told. ${nextMove}`
+      return `Searches keep hitting problems today. That’s on us, and we’ve been told. ${
+        can.unsentMatch ? pitch : 'Your answers are saved. Come back tomorrow and run it again.'
+      }`
   }
 }
 

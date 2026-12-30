@@ -14,7 +14,7 @@ import { isPastAgreement } from '@/lib/deal-stage'
 import { reportError } from '@/lib/observability/sentry'
 import { withUsageContext } from '@/lib/usage'
 import { claimDailyAllowance } from '@/lib/usage-guard'
-import { saveFailed } from '@/lib/action-errors'
+import { NOT_SAVED, saveFailed } from '@/lib/action-errors'
 import {
   brandReplySchema,
   dealOutcomeSchema,
@@ -145,7 +145,7 @@ export async function generateOutreachDraft(dealId: string): Promise<{ error?: s
     subject: draft.subject,
     content: draft.body,
   })
-  if (error) return { error: saveFailed(error, 'generateOutreachDraft') }
+  if (error) return { error: saveFailed(error, 'generateOutreachDraft', DRAFTING_FAILED) }
   after(() =>
     track('outreach_draft_generated', ctx.athleteId, {
       deal_id: dealId,
@@ -186,7 +186,7 @@ export async function generateCounterDraft(dealId: string): Promise<{ error?: st
     subject: draft.subject,
     content: draft.body,
   })
-  if (error) return { error: saveFailed(error, 'generateCounterDraft') }
+  if (error) return { error: saveFailed(error, 'generateCounterDraft', DRAFTING_FAILED) }
   const status = nextDealStatus(ctx.dealStatus, 'counter_drafted')
   // Drafting takes seconds: skip this if the athlete moved the deal meanwhile.
   await supabase.from('deals').update({ status }).eq('id', dealId).eq('status', ctx.dealStatus)
@@ -224,7 +224,7 @@ export async function saveDraftEdits(
   const update = draftEditUpdate(message, parsed.data)
   if (!update) return {}
   const { error } = await supabase.from('messages').update(update).eq('id', messageId)
-  if (error) return { error: saveFailed(error, 'saveDraftEdits') }
+  if (error) return { error: saveFailed(error, 'saveDraftEdits', NOT_SAVED) }
   revalidatePath(`/deals/${dealId}`)
   return {}
 }
@@ -298,7 +298,7 @@ export async function saveBrandReply(
     direction: 'inbound_pasted',
     content: trimmed,
   })
-  if (error) return { error: saveFailed(error, 'saveBrandReply') }
+  if (error) return { error: saveFailed(error, 'saveBrandReply', NOT_SAVED) }
   const status = nextDealStatus(deal.status, 'reply_pasted')
   await supabase.from('deals').update({ status }).eq('id', dealId).eq('status', deal.status)
   after(() => track('reply_pasted', user.id, { deal_id: dealId }))
@@ -356,7 +356,7 @@ export async function generateFollowUpDraft(dealId: string): Promise<{ error?: s
     subject: draft.subject,
     content: draft.body,
   })
-  if (error) return { error: saveFailed(error, 'generateFollowUpDraft') }
+  if (error) return { error: saveFailed(error, 'generateFollowUpDraft', DRAFTING_FAILED) }
   after(() =>
     track('follow_up_draft_generated', ctx.athleteId, {
       deal_id: dealId,
@@ -424,7 +424,7 @@ export async function regenerateDraft(dealId: string, messageId: string): Promis
     .from('messages')
     .update(regeneratedDraftUpdate(current, { subject: draft.subject, content: draft.body }, new Date()))
     .eq('id', messageId)
-  if (error) return { error: saveFailed(error, 'regenerateDraft') }
+  if (error) return { error: saveFailed(error, 'regenerateDraft', DRAFTING_FAILED) }
   after(() => track('draft_regenerated', ctx.athleteId, { deal_id: dealId, kind }))
   revalidatePath(`/deals/${dealId}`)
   return {}

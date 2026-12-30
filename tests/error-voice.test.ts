@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { authErrorMessage } from '@/lib/auth-errors'
-import { SAVE_FAILED } from '@/lib/action-errors'
+import { ACTION_FAILED, NOT_SAVED } from '@/lib/action-errors'
 import { discoveryBlockMessage, SEARCH_NOT_STARTED, type DiscoveryBlockReason } from '@/lib/discovery-guard'
 import { CHECK_FAILED, GLOBAL_CAP_MESSAGES, USAGE_CAP_MESSAGES } from '@/lib/usage-guard'
 
@@ -10,21 +10,31 @@ const REASONS: DiscoveryBlockReason[] = ['in_progress', 'daily_cap', 'focused_ca
 describe('error messages', () => {
   it('never use our internal words', () => {
     const all = [
-      ...REASONS.flatMap((r) => [discoveryBlockMessage(r, true), discoveryBlockMessage(r, false)]),
+      ...REASONS.flatMap((r) => [discoveryBlockMessage(r, { unsentMatch: true }), discoveryBlockMessage(r, {})]),
       ...Object.values(USAGE_CAP_MESSAGES),
       ...Object.values(GLOBAL_CAP_MESSAGES),
       SEARCH_NOT_STARTED,
       CHECK_FAILED,
-      SAVE_FAILED,
+      ACTION_FAILED,
+      NOT_SAVED,
     ]
     for (const message of all) expect(message).not.toMatch(/\bruns\b|\ba run\b|discovery|enqueue|usage/i)
   })
 
-  it('only send someone to their matches when they have some', () => {
+  it('only send someone to a match when one is still waiting for an email', () => {
     for (const reason of ['daily_cap', 'focused_cap', 'too_many_attempts'] as const) {
-      expect(discoveryBlockMessage(reason, true)).toMatch(/best match/)
-      expect(discoveryBlockMessage(reason, false)).not.toMatch(/match/)
+      expect(discoveryBlockMessage(reason, { unsentMatch: true })).toMatch(/best match/)
+      expect(discoveryBlockMessage(reason, {})).not.toMatch(/match/)
     }
+  })
+
+  it('point to a regular search when only the focused ones are used up', () => {
+    expect(discoveryBlockMessage('focused_cap', { regularSearchLeft: true })).toMatch(/regular search/)
+    expect(discoveryBlockMessage('focused_cap', {})).not.toMatch(/regular search/)
+  })
+
+  it('never blame someone’s answers for a problem on our side', () => {
+    expect(discoveryBlockMessage('too_many_attempts', {})).not.toMatch(/specific/)
   })
 
   it('warn that interview answers are not saved when a limit stops the save', () => {

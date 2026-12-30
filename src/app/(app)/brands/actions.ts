@@ -13,7 +13,7 @@ import { hasValidMx, isUsableAthleteEmail } from '@/lib/contact-email'
 import { searchPreferencesSchema } from '@/lib/validators/interview'
 import { claimDailyAllowance } from '@/lib/usage-guard'
 import { contactEmailInputSchema, isRecordId } from '@/lib/validators/action-inputs'
-import { saveFailed } from '@/lib/action-errors'
+import { NOT_SAVED, saveFailed } from '@/lib/action-errors'
 import { z } from 'zod'
 import type { DiscoveryRunKind } from '@/lib/supabase/types'
 import {
@@ -72,14 +72,17 @@ async function startRun(kind: DiscoveryRunKind, focus: string | null): Promise<S
 
   const guard = evaluateDiscoveryGuard(runs ?? [], now, kind)
   if (!guard.allowed) {
-    // If this lookup fails, the wording for someone with no matches fits anyone.
+    // If this lookup fails, the wording for someone with nothing to send fits anyone.
     const { data: matches } = await supabase
       .from('brand_matches')
       .select('id')
       .eq('athlete_id', user.id)
-      .neq('status', 'dismissed')
+      .in('status', ['suggested', 'drafting'])
       .limit(1)
-    const message = discoveryBlockMessage(guard.reason, (matches ?? []).length > 0)
+    const message = discoveryBlockMessage(guard.reason, {
+      unsentMatch: (matches ?? []).length > 0,
+      regularSearchLeft: evaluateDiscoveryGuard(runs ?? [], now, 'regular').allowed,
+    })
     return { ok: false, reason: guard.reason, message }
   }
 
@@ -101,7 +104,7 @@ async function startRun(kind: DiscoveryRunKind, focus: string | null): Promise<S
   if (error) {
     // Unique violation on the one-in-flight index: a concurrent request won.
     if (error.code === '23505') {
-      return { ok: false, reason: 'in_progress', message: discoveryBlockMessage('in_progress', false) }
+      return { ok: false, reason: 'in_progress', message: discoveryBlockMessage('in_progress', {}) }
     }
     return { ok: false, reason: 'error', message: saveFailed(error, 'startDiscovery', SEARCH_NOT_STARTED) }
   }
@@ -225,7 +228,7 @@ export async function addContactEmail(
     .eq('id', matchId)
     .select('brand_id')
     .maybeSingle()
-  if (error) return { error: saveFailed(error, 'addContactEmail') }
+  if (error) return { error: saveFailed(error, 'addContactEmail', NOT_SAVED) }
   if (!match) return { error: MATCH_NOT_FOUND }
 
   after(() => track('contact_email_added', user.id, { match_id: matchId, brand_id: match.brand_id }))
@@ -256,7 +259,7 @@ export async function saveSearchPreferences(raw: unknown): Promise<{ error?: str
     .eq('athlete_id', user.id)
     .select('id')
     .maybeSingle()
-  if (error) return { error: saveFailed(error, 'saveSearchPreferences') }
+  if (error) return { error: saveFailed(error, 'saveSearchPreferences', NOT_SAVED) }
   if (!data) return { error: 'Finish your interview first, then set what you’re looking for.' }
 
   after(() =>

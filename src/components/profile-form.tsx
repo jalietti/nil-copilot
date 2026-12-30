@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { saveFailed } from '@/lib/action-errors'
+import { NOT_SAVED, saveFailed } from '@/lib/action-errors'
 import { createClient } from '@/lib/supabase/client'
 import { onboardingSchema } from '@/lib/validators/onboarding'
 import { getVisaGuidance } from '@/lib/visa-guidance'
@@ -159,7 +159,7 @@ export function useProfileForm({
 
     setSaving(false)
     if (updateError) {
-      setFormError(saveFailed(updateError, 'saveProfile'))
+      setFormError(saveFailed(updateError, 'saveProfile', NOT_SAVED))
       return false
     }
     setSaved(true)
