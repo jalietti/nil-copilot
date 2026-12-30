@@ -66,9 +66,9 @@ describe('submitInterview', () => {
     expect(m.startDiscovery).not.toHaveBeenCalled()
   })
 
-  it('still finishes onboarding when the search cannot start', async () => {
+  it('finishes onboarding but says so when the search cannot start', async () => {
     m.startDiscovery.mockResolvedValue({ ok: false, reason: 'error', message: 'busy' })
     await submitInterview(ANSWERS)
-    expect(m.redirect).toHaveBeenCalledWith('/brands')
+    expect(m.redirect).toHaveBeenCalledWith('/brands?search=not-started')
   })
 })

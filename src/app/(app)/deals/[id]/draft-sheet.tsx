@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { buildGmailComposeUrl, buildMailtoUrl } from '@/lib/mailto'
-import { clearHandedOff, markHandedOff } from '@/lib/draft-handoff'
+import { draftVersionKey } from '@/lib/deal-thread'
+import { clearHandedOff, isHandedOff, markHandedOff } from '@/lib/draft-handoff'
 import type { DraftKind } from '@/lib/draft-kind'
 import type { Message } from '@/lib/supabase/types'
 import type { HandoffMethod } from '@/lib/validators/action-inputs'
@@ -62,11 +63,22 @@ export function DraftEditor({
   const [subject, setSubject] = useState(draft.subject ?? '')
   const [body, setBody] = useState(draft.content)
   const sentPromptRef = useRef<HTMLDivElement>(null)
+  const versionKey = draftVersionKey(draft)
   // On desktop the prompt sits at the end of a tall sheet, so bring it into
-  // view when they come back. On phones it's pinned and this does nothing.
+  // view when they come back. Never on the click itself: that would slide
+  // "Email sent" under the second half of a double click.
   useEffect(() => {
-    if (handedOff) sentPromptRef.current?.scrollIntoView({ block: 'nearest' })
-  }, [handedOff])
+    const reveal = () => {
+      if (isHandedOff(versionKey)) sentPromptRef.current?.scrollIntoView({ block: 'nearest' })
+    }
+    // After a reload the prompt renders just after this effect runs.
+    const frame = requestAnimationFrame(reveal)
+    window.addEventListener('focus', reveal)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('focus', reveal)
+    }
+  }, [versionKey])
   const dirty = subject !== (draft.subject ?? '') || body !== draft.content
 
   const primaryClass = buttonClass({
@@ -79,14 +91,14 @@ export function DraftEditor({
     // Keep what they actually sent, even if they never hit Save.
     if (dirty) void saveDraftEdits(draft.id, dealId, subject, body)
     void recordDraftHandoff(dealId, kind, method)
-    markHandedOff(draft.id)
+    markHandedOff(versionKey)
   }
 
   function confirmSent() {
     run(async () => {
       const result = await markSent(dealId, draft.id)
       if (!result?.error) {
-        clearHandedOff(draft.id)
+        clearHandedOff(versionKey)
         onSent()
       }
       return result
@@ -145,12 +157,7 @@ export function DraftEditor({
           onClick={() => {
             const edited = dirty || draft.athlete_edited
             if (edited && !window.confirm('Replace your edited draft with a new version?')) return
-            run(async () => {
-              const result = await regenerateDraft(dealId, draft.id)
-              // A new version hasn't been opened yet.
-              if (!result.error) clearHandedOff(draft.id)
-              return result
-            })
+            run(() => regenerateDraft(dealId, draft.id))
           }}
         >
           <RefreshIcon size={16} />

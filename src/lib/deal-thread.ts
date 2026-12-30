@@ -16,6 +16,11 @@ export function activeDraft<T extends ThreadMessage>(messages: T[]): T | null {
   return last && last.direction === 'outbound_draft' && last.sent_at === null ? last : null
 }
 
+// Changes when "Try another version" rewrites the draft, which keeps its id.
+export function draftVersionKey(draft: Pick<Message, 'id' | 'previous_versions'>): string {
+  return `${draft.id}:${draft.previous_versions.length}`
+}
+
 // "Email sent" only applies to the live draft — not an earlier draft, an
 // already-sent one (double click / stale tab), or a pasted brand reply.
 export function canMarkSent(messages: ThreadMessage[], messageId: string): boolean {

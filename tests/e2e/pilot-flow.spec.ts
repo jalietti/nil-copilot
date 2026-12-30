@@ -107,7 +107,7 @@ test('new athlete: signup, confirmation, visa step, interview with consent', asy
   await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page.getByText('How your answers are used')).toBeVisible()
   await page.getByRole('button', { name: 'Finish and find brands' }).click()
-  await page.waitForURL('**/brands')
+  await page.waitForURL(/\/brands/)
   // Finishing starts the first search. The job runner isn't running in this
   // suite, so the attempt shows up as a search that failed to start.
   await expect(page.getByText('That search hit a problem')).toBeVisible()
@@ -189,6 +189,15 @@ test('seeded athlete: follow-up prompt, draft, regenerate, edit, reply, counter,
   const emailSent = page.getByRole('button', { name: 'Email sent' })
   await expect(emailSent).toBeInViewport({ ratio: 1 })
   await expect(page.getByText('Draft ready', { exact: true })).toBeVisible()
+  // Same on desktop, with the button just above the bottom of a short window.
+  await page.setViewportSize({ width: desktop.width, height: 500 })
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  await expect(emailSent).toHaveCount(0)
+  await mailto.evaluate((el) => el.scrollIntoView({ block: 'end' }))
+  await mailto.dblclick()
+  await expect(emailSent).toBeAttached()
+  await expect(page.getByText('Draft ready', { exact: true })).toBeAttached()
   await page.setViewportSize(desktop)
   await page.reload()
   await expect(emailSent).toBeInViewport({ ratio: 1 })

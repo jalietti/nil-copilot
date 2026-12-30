@@ -7,7 +7,7 @@ import { MatchList } from './match-list'
 import { ScoutingReport } from './scouting-report'
 import { TuneDrawer } from './tune-drawer'
 import { isRunInFlight } from '@/lib/discovery-guard'
-import { cardClass } from '@/components/ui'
+import { Notice, cardClass } from '@/components/ui'
 import { interestFit, normalizeTag } from '@/lib/interest-fit'
 import { nextMatchId, resolveMatchId } from '@/lib/match-selection'
 import { ReportNavigation } from './report-navigation'
@@ -19,9 +19,9 @@ const NEW_PILL_MS = 3 * 24 * 60 * 60 * 1000
 export default async function BrandsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ match?: string | string[] }>
+  searchParams: Promise<{ match?: string | string[]; search?: string | string[] }>
 }) {
-  const { match: matchParam } = await searchParams
+  const { match: matchParam, search: searchParam } = await searchParams
   const supabase = await createClient()
   const {
     data: { user },
@@ -154,6 +154,15 @@ export default async function BrandsPage({
 
         {/* DiscoveryControls portals its start-run error here, below the header. */}
         <div id="discovery-error-slot" />
+
+        {/* Set when onboarding couldn't start the first search. A search that
+            did get a row reports on itself in DiscoveryStatus. */}
+        {searchParam === 'not-started' && !latestRun && (
+          <Notice tone="error">
+            We couldn&apos;t start your first search just now. Your answers are saved, so tap Find
+            brands to try again.
+          </Notice>
+        )}
 
         <DiscoveryStatus
           latestRun={latestRun}

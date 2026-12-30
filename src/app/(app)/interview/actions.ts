@@ -86,7 +86,7 @@ export async function submitInterview(raw: unknown): Promise<InterviewActionResu
       voice_profile_generated: voiceProfile !== null,
     }))
   // Only the first time: every search costs money and uses one of the day's runs.
-  // If it can't start, Brands shows what happened and a button to try again.
-  if (!existing) await startDiscovery()
-  redirect('/brands')
+  // If it can't start, onboarding is still done; Brands says so and offers a retry.
+  const search = existing ? null : await startDiscovery()
+  redirect(search && !search.ok ? '/brands?search=not-started' : '/brands')
 }

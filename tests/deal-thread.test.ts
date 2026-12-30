@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activeDraft, canMarkSent, isSent, isUnsentFirstDraft, pasteMode } from '@/lib/deal-thread'
+import { activeDraft, canMarkSent, draftVersionKey, isSent, isUnsentFirstDraft, pasteMode } from '@/lib/deal-thread'
 import type { MessageDirection } from '@/lib/supabase/types'
 
 const SENT = '2026-10-01T12:00:00Z'
@@ -47,6 +47,15 @@ describe('activeDraft', () => {
 
   it('is null when the latest message is a pasted reply', () => {
     expect(activeDraft([msg('a', 'outbound_draft'), msg('b', 'inbound_pasted')])).toBeNull()
+  })
+})
+
+describe('draftVersionKey', () => {
+  it('changes when the draft is rewritten in place', () => {
+    const version = { subject: 's', content: 'c', athlete_edited: false, created_at: SENT, replaced_at: SENT }
+    expect(draftVersionKey({ id: 'a', previous_versions: [] })).not.toBe(
+      draftVersionKey({ id: 'a', previous_versions: [version] }),
+    )
   })
 })
 

@@ -6,7 +6,7 @@ import { draftKind } from '@/lib/draft-kind'
 import { dealComplianceCheck } from '@/lib/deal-compliance'
 import { isPastAgreement } from '@/lib/deal-stage'
 import { isHandedOff, subscribeHandoff } from '@/lib/draft-handoff'
-import { activeDraft as liveDraft, isWaitingOnBrand } from '@/lib/deal-thread'
+import { activeDraft as liveDraft, draftVersionKey, isWaitingOnBrand } from '@/lib/deal-thread'
 import type { DealStatus, Message } from '@/lib/supabase/types'
 import type { DealVisaReminder } from '@/lib/visa-guidance'
 import { BrandMark, Notice, StageChip, sheetClass } from '@/components/ui'
@@ -69,7 +69,7 @@ export function DealThread({
   // The server can't know, so the first paint assumes it hasn't been opened.
   const handedOff = useSyncExternalStore(
     subscribeHandoff,
-    () => activeDraft !== null && isHandedOff(activeDraft.id),
+    () => activeDraft !== null && isHandedOff(draftVersionKey(activeDraft)),
     () => false,
   )
   const compliance = dealComplianceCheck(dealStatus, schoolAthlete)
@@ -151,7 +151,7 @@ export function DealThread({
             <SentMoment brandName={brandName} followUpClock={dealStatus === 'sent'} celebrate />
           ) : activeDraft ? (
             <DraftEditor
-              key={`${activeDraft.id}:${activeDraft.previous_versions.length}`}
+              key={draftVersionKey(activeDraft)}
               dealId={dealId}
               draft={activeDraft}
               contactEmail={contactEmail}
