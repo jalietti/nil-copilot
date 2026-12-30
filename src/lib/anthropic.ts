@@ -2,9 +2,13 @@ import Anthropic from '@anthropic-ai/sdk'
 import { reportError } from './observability/sentry'
 import { recordUsage } from './usage'
 
-// One model constant for all copilot calls (drafting, fit eval, normalization).
+// Writing for the athlete (drafts, voice, interview clean-up).
 // claude-sonnet-5 per the approved v1 plan; override via env without a deploy.
 export const COPILOT_MODEL = process.env.COPILOT_MODEL ?? 'claude-sonnet-5'
+
+// Brand search: mostly reading web pages, so input tokens are nearly all of the
+// cost. On identical pages Haiku made the same calls as Sonnet for ~1/18 the price.
+export const DISCOVERY_MODEL = 'claude-haiku-5-5'
 
 // Server-side only — the key must never reach client code.
 export function createAnthropicClient() {
