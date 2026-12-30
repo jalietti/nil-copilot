@@ -14,7 +14,7 @@ import { isPastAgreement } from '@/lib/deal-stage'
 import { reportError } from '@/lib/observability/sentry'
 import { withUsageContext } from '@/lib/usage'
 import { claimDailyAllowance } from '@/lib/usage-guard'
-import { saveFailed } from '@/lib/action-errors'
+import { NOT_SAVED, saveFailed } from '@/lib/action-errors'
 import {
   brandReplySchema,
   dealOutcomeSchema,
@@ -36,7 +36,8 @@ async function drafting<T>(athleteId: string, fn: () => Promise<T>): Promise<T> 
   return withUsageContext({ source: 'draft', athleteId }, fn)
 }
 
-const DRAFTING_FAILED = 'The copilot couldn’t write a draft just now — try again in a minute.'
+const DRAFTING_FAILED = 
+  'That draft didn’t come through. Nothing here was changed. Give it a minute, then tap it again.'
 
 // The athlete-facing message for a failed draft. Hitting the daily limit is
 // expected, so only real failures are reported.
@@ -72,7 +73,7 @@ interface DealContext {
   fitReason: string
 }
 
-const DEAL_NOT_FOUND = 'Deal not found'
+const DEAL_NOT_FOUND = 'We can’t find that deal. Go to Home and open it from there.'
 
 async function loadDealContext(dealId: string): Promise<DealContext | { error: string }> {
   if (!isRecordId(dealId)) return { error: DEAL_NOT_FOUND }
@@ -103,8 +104,8 @@ async function loadDealContext(dealId: string): Promise<DealContext | { error: s
         .maybeSingle(),
     ])
 
-  if (!brand || !profile) return { error: 'Missing brand or profile' }
-  if (!interview) return { error: 'Do the interview first — drafts are grounded in it' }
+  if (!brand || !profile) return { error: 'Something’s missing from this deal or your profile. Refresh the page, then check your profile in Account.' }
+  if (!interview) return { error: 'Finish your interview first, then come back for the draft. It’s how your copilot learns to sound like you.' }
 
   return {
     dealId,
@@ -144,7 +145,7 @@ export async function generateOutreachDraft(dealId: string): Promise<{ error?: s
     subject: draft.subject,
     content: draft.body,
   })
-  if (error) return { error: saveFailed(error, 'generateOutreachDraft') }
+  if (error) return { error: saveFailed(error, 'generateOutreachDraft', DRAFTING_FAILED) }
   after(() =>
     track('outreach_draft_generated', ctx.athleteId, {
       deal_id: dealId,
@@ -160,7 +161,7 @@ export async function generateCounterDraft(dealId: string): Promise<{ error?: st
   const ctx = await loadDealContext(dealId)
   if ('error' in ctx) return { error: ctx.error }
   if (ctx.messages.at(-1)?.direction !== 'inbound_pasted') {
-    return { error: 'Paste the brand’s reply first — counters are drafted from it' }
+    return { error: 'Paste the brand’s reply first. Your copilot writes the answer from it.' }
   }
 
   let draft
@@ -185,7 +186,7 @@ export async function generateCounterDraft(dealId: string): Promise<{ error?: st
     subject: draft.subject,
     content: draft.body,
   })
-  if (error) return { error: saveFailed(error, 'generateCounterDraft') }
+  if (error) return { error: saveFailed(error, 'generateCounterDraft', DRAFTING_FAILED) }
   const status = nextDealStatus(ctx.dealStatus, 'counter_drafted')
   // Drafting takes seconds: skip this if the athlete moved the deal meanwhile.
   await supabase.from('deals').update({ status }).eq('id', dealId).eq('status', ctx.dealStatus)
@@ -206,7 +207,7 @@ export async function saveDraftEdits(
   subject: string,
   content: string,
 ): Promise<{ error?: string }> {
-  if (!isRecordId(messageId) || !isRecordId(dealId)) return { error: 'Draft not found' }
+  if (!isRecordId(messageId) || !isRecordId(dealId)) return { error: 'We can’t find that draft. Refresh the page to get the latest one.' }
   const parsed = draftEditSchema.safeParse({ subject, content })
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Check the draft' }
 
@@ -217,13 +218,13 @@ export async function saveDraftEdits(
     .eq('id', messageId)
     .eq('deal_id', dealId)
     .maybeSingle()
-  if (!message || message.direction !== 'outbound_draft') return { error: 'Draft not found' }
-  if (message.sent_at !== null) return { error: 'You already sent this one — it can’t be edited now' }
+  if (!message || message.direction !== 'outbound_draft') return { error: 'We can’t find that draft. Refresh the page to get the latest one.' }
+  if (message.sent_at !== null) return { error: 'You already sent this one, so it can’t be edited. When they reply, paste it here for your next draft.' }
 
   const update = draftEditUpdate(message, parsed.data)
   if (!update) return {}
   const { error } = await supabase.from('messages').update(update).eq('id', messageId)
-  if (error) return { error: saveFailed(error, 'saveDraftEdits') }
+  if (error) return { error: saveFailed(error, 'saveDraftEdits', NOT_SAVED) }
   revalidatePath(`/deals/${dealId}`)
   return {}
 }
@@ -232,7 +233,7 @@ export async function saveDraftEdits(
 // never sends anything itself — this only records what already happened.
 export async function markSent(dealId: string, messageId: string): Promise<{ error?: string }> {
   if (!isRecordId(dealId)) return { error: DEAL_NOT_FOUND }
-  if (!isRecordId(messageId)) return { error: 'Draft not found' }
+  if (!isRecordId(messageId)) return { error: 'We can’t find that draft. Refresh the page to get the latest one.' }
   const { supabase, user } = await requireUser()
 
   const [{ data: deal }, { data: messages }] = await Promise.all([
@@ -248,7 +249,7 @@ export async function markSent(dealId: string, messageId: string): Promise<{ err
   if (!canMarkSent(thread, messageId)) {
     // A double click or a stale tab: it's already recorded as sent.
     if (thread.some((m) => m.id === messageId && m.sent_at !== null)) return {}
-    return { error: 'Only your latest draft can be marked sent' }
+    return { error: 'This page is out of date. Refresh it to see where this deal stands.' }
   }
 
   const now = new Date().toISOString()
@@ -297,7 +298,7 @@ export async function saveBrandReply(
     direction: 'inbound_pasted',
     content: trimmed,
   })
-  if (error) return { error: saveFailed(error, 'saveBrandReply') }
+  if (error) return { error: saveFailed(error, 'saveBrandReply', NOT_SAVED) }
   const status = nextDealStatus(deal.status, 'reply_pasted')
   await supabase.from('deals').update({ status }).eq('id', dealId).eq('status', deal.status)
   after(() => track('reply_pasted', user.id, { deal_id: dealId }))
@@ -311,7 +312,7 @@ export async function setDealStatus(
   status: 'agreed' | 'closed' | 'dead',
 ): Promise<{ error?: string }> {
   if (!isRecordId(dealId)) return { error: DEAL_NOT_FOUND }
-  if (!dealOutcomeSchema.safeParse(status).success) return { error: 'Unknown deal status' }
+  if (!dealOutcomeSchema.safeParse(status).success) return { error: 'That didn’t work. Refresh the page and try again.' }
   const { supabase, user } = await requireUser()
   const { data: deal } = await supabase.from('deals').select('status').eq('id', dealId).maybeSingle()
   if (!deal) return { error: DEAL_NOT_FOUND }
@@ -331,7 +332,7 @@ export async function generateFollowUpDraft(dealId: string): Promise<{ error?: s
   const ctx = await loadDealContext(dealId)
   if ('error' in ctx) return { error: ctx.error }
   if (!needsFollowUp({ ...ctx.deal, messages: ctx.messages }, new Date())) {
-    return { error: 'No follow-up needed for this one right now' }
+    return { error: 'This one doesn’t need a follow-up right now. Check Home for your next move.' }
   }
 
   let draft
@@ -355,7 +356,7 @@ export async function generateFollowUpDraft(dealId: string): Promise<{ error?: s
     subject: draft.subject,
     content: draft.body,
   })
-  if (error) return { error: saveFailed(error, 'generateFollowUpDraft') }
+  if (error) return { error: saveFailed(error, 'generateFollowUpDraft', DRAFTING_FAILED) }
   after(() =>
     track('follow_up_draft_generated', ctx.athleteId, {
       deal_id: dealId,
@@ -394,7 +395,7 @@ export async function regenerateDraft(dealId: string, messageId: string): Promis
 
   const current = activeDraft(ctx.messages)
   if (!current || current.id !== messageId) {
-    return { error: 'Only your latest unsent draft can be redrafted' }
+    return { error: 'This page is out of date. Refresh it to see your latest draft.' }
   }
   const before = ctx.messages.slice(0, -1)
   const kind = draftKind(before)
@@ -423,7 +424,7 @@ export async function regenerateDraft(dealId: string, messageId: string): Promis
     .from('messages')
     .update(regeneratedDraftUpdate(current, { subject: draft.subject, content: draft.body }, new Date()))
     .eq('id', messageId)
-  if (error) return { error: saveFailed(error, 'regenerateDraft') }
+  if (error) return { error: saveFailed(error, 'regenerateDraft', DRAFTING_FAILED) }
   after(() => track('draft_regenerated', ctx.athleteId, { deal_id: dealId, kind }))
   revalidatePath(`/deals/${dealId}`)
   return {}

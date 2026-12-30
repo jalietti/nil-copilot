@@ -84,7 +84,7 @@ test('new athlete: signup, confirmation, visa step, interview with consent', asy
   // Onboarding is one 4-step flow: about you, citizenship/visa, interests,
   // deal preferences.
   await page.getByRole('button', { name: 'Continue' }).click()
-  await expect(page.getByText('Name is required')).toBeVisible()
+  await expect(page.getByText('Add your name')).toBeVisible()
   await page.getByLabel('Full name').fill('Riley Test')
   await expect(page.getByText('Pick one to continue')).toBeVisible()
   await page.getByRole('radio', { name: 'Yes' }).check()
@@ -110,7 +110,7 @@ test('new athlete: signup, confirmation, visa step, interview with consent', asy
   await page.waitForURL(/\/brands/)
   // Finishing starts the first search. The job runner isn't running in this
   // suite, so the attempt shows up as a search that failed to start.
-  await expect(page.getByText('That search hit a problem')).toBeVisible()
+  await expect(page.getByText('That search didn’t finish')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Find brands' })).toBeVisible()
 
   // Values pre-filled from the interview; editable in the Tune search drawer.

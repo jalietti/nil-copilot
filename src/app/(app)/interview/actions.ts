@@ -10,7 +10,7 @@ import { withUsageContext } from '@/lib/usage'
 import { claimDailyAllowance } from '@/lib/usage-guard'
 import { track } from '@/lib/analytics'
 import { reportError } from '@/lib/observability/sentry'
-import { saveFailed } from '@/lib/action-errors'
+import { NOT_SAVED, saveFailed } from '@/lib/action-errors'
 import { startDiscovery } from '../brands/actions'
 
 export interface InterviewActionResult {
@@ -79,7 +79,7 @@ export async function submitInterview(raw: unknown): Promise<InterviewActionResu
     ? await supabase.from('interviews').update({ ...row, ...values }).eq('id', existing.id)
     : await supabase.from('interviews').insert({ athlete_id: user.id, ...row, ...values })
 
-  if (error) return { error: saveFailed(error, 'submitInterview') }
+  if (error) return { error: saveFailed(error, 'submitInterview', NOT_SAVED) }
   const athleteId = user.id
   after(() => track('interview_completed', athleteId, {
       first_time: !existing,

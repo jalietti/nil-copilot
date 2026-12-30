@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const reportError = vi.fn()
 vi.mock('@/lib/observability/sentry', () => ({ reportError }))
 
-const { SAVE_FAILED, saveFailed } = await import('@/lib/action-errors')
+const { ACTION_FAILED, saveFailed } = await import('@/lib/action-errors')
 
 describe('saveFailed', () => {
   beforeEach(() => reportError.mockClear())
@@ -13,7 +13,7 @@ describe('saveFailed', () => {
 
     const message = saveFailed(dbError, 'saveBrandReply')
 
-    expect(message).toBe(SAVE_FAILED)
+    expect(message).toBe(ACTION_FAILED)
     expect(message).not.toContain('messages')
   })
 

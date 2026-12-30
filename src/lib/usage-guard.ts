@@ -38,15 +38,21 @@ export function globalDailyCap(
 }
 
 export const USAGE_CAP_MESSAGES: Record<CappedSource, string> = {
-  draft: `You've written ${ATHLETE_DAILY_CAPS.draft} drafts today — that's the daily limit. Try again tomorrow.`,
-  interview: 'You’ve updated your interview a lot today — try again tomorrow.',
-  discovery: 'You’ve used all your brand searches for today — try again tomorrow.',
+  draft: `That’s your ${ATHLETE_DAILY_CAPS.draft} drafts for today. Polish the one you like best and send it. New drafts open up tomorrow.`,
+  interview: `That’s ${ATHLETE_DAILY_CAPS.interview} interview updates today, which is the limit. This change isn’t saved, so copy anything you want to keep and add it tomorrow.`,
+  discovery: 'That’s all your brand searches for today. Get more specific about what you’re into, so tomorrow’s search lands better.',
 }
 
-export const GLOBAL_CAP_MESSAGE =
-  'Rookie Pitch has hit its limit for today, so this one has to wait. Nothing you wrote is lost — try again tomorrow.'
+// The site-wide limit. Per action, because what's safe differs: interview
+// answers are still only in the form when this stops the save.
+export const GLOBAL_CAP_MESSAGES: Record<CappedSource, string> = {
+  draft: 'We’ve hit today’s drafting limit for everyone. Your deals are saved, and you can still edit and send any draft you have. New ones open up tomorrow.',
+  interview: 'We’ve hit today’s limit for everyone. Your answers aren’t saved yet, so copy anything you want to keep and finish this tomorrow.',
+  discovery: 'We’ve hit today’s search limit for everyone. Your answers are saved. Come back tomorrow and run it then.',
+}
 
-export const CHECK_FAILED = 'Couldn’t check your usage just now — try again in a minute.'
+export const CHECK_FAILED =
+  'Something went wrong on our side before this could start. Stay on this page, give it a minute and try again.'
 
 // Either real demand or abuse; the owner should hear about both. Once an hour
 // is enough: an error per refused click would use up the Sentry quota.
@@ -80,5 +86,5 @@ export async function claimDailyAllowance(source: CappedSource, athleteId: strin
   if (data === 'ok') return null
   if (data === 'athlete_cap') return USAGE_CAP_MESSAGES[source]
   reportGlobalCap(source)
-  return GLOBAL_CAP_MESSAGE
+  return GLOBAL_CAP_MESSAGES[source]
 }

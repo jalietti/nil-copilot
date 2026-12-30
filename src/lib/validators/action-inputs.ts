@@ -34,7 +34,7 @@ export const brandReplySchema = z
   .string()
   .trim()
   .min(1, 'Paste the brand’s reply first')
-  .max(20_000, 'That reply is too long')
+  .max(20_000, 'That reply is too long. Paste just their latest message.')
 
 // Syntax and MX checks happen afterwards (contact-email.ts); this only makes
 // sure it's a sane-length string first. 320 is the RFC 5321 address limit.

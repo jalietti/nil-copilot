@@ -27,7 +27,7 @@ export async function deleteAccount(confirmation: string): Promise<{ error?: str
   const { error } = await createAdminClient().auth.admin.deleteUser(user.id)
   if (error) {
     reportError(error, { action: 'deleteAccount' })
-    return { error: 'Couldn’t delete your account just now — try again in a minute.' }
+    return { error: 'Your account wasn’t deleted. Give it a minute and try again.' }
   }
 
   // The session belongs to a user that no longer exists; just clear cookies.

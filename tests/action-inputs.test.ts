@@ -88,7 +88,7 @@ describe('brandReplySchema', () => {
 
   it('rejects a reply over 20,000 characters', () => {
     expect(brandReplySchema.safeParse('x'.repeat(20_001)).error?.issues[0]?.message).toBe(
-      'That reply is too long',
+      'That reply is too long. Paste just their latest message.',
     )
   })
 

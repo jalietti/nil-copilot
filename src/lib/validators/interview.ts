@@ -30,7 +30,7 @@ export const normalizedTagsSchema = z.object({
   values: z.array(z.string().trim().min(1).max(60)).max(8).default([]),
 })
 
-const preferenceItem = z.string().trim().min(2, 'Too short').max(60, 'Keep each one under 60 characters')
+const preferenceItem = z.string().trim().min(2, 'Make each one at least 2 characters').max(60, 'Keep each one under 60 characters')
 
 // Edited on the Brands page ("What you're looking for").
 export const searchPreferencesSchema = z.object({

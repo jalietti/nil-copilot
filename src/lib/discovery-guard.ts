@@ -31,12 +31,39 @@ export type DiscoveryGuardResult =
   | { allowed: true; staleRunIds: string[] }
   | { allowed: false; reason: DiscoveryBlockReason }
 
-export const DISCOVERY_BLOCK_MESSAGES: Record<DiscoveryBlockReason, string> = {
-  in_progress: 'A run is already in progress — give it a few minutes.',
-  daily_cap: `You've used your ${DAILY_RUN_CAP} runs for today — try again tomorrow.`,
-  focused_cap: `You've used your ${DAILY_FOCUSED_CAP} focused searches for today — try again tomorrow.`,
-  too_many_attempts:
-    'Discovery has hit problems a few times today (they didn’t count against your runs). We’ve been alerted — please try again tomorrow.',
+export const SEARCH_NOT_STARTED =
+  'That search didn’t start. Your answers are saved. Give it a minute, then run it again.'
+
+// Says what happened, then a next move the athlete can actually make.
+export function discoveryBlockMessage(
+  reason: DiscoveryBlockReason,
+  can: {
+    // A match they haven't emailed yet.
+    unsentMatch?: boolean
+    // Focused and regular searches have separate allowances.
+    regularSearchLeft?: boolean
+  },
+): string {
+  const pitch = 'Pick your best match and send that email.'
+  const sharpen = 'Get more specific about what you’re into, so tomorrow’s search lands better.'
+  switch (reason) {
+    case 'in_progress':
+      return 'You’ve already got a search going. Give it a few minutes; new brands show up here as they’re found.'
+    case 'daily_cap':
+      return `That’s your ${DAILY_RUN_CAP} searches for today. ${can.unsentMatch ? pitch : sharpen}`
+    case 'focused_cap':
+      return `That’s your ${DAILY_FOCUSED_CAP} focused searches for today. ${
+        can.unsentMatch
+          ? pitch
+          : can.regularSearchLeft
+            ? 'You can still run a regular search from Brands.'
+            : sharpen
+      }`
+    case 'too_many_attempts':
+      return `Searches keep hitting problems today. That’s on us, and we’ve been told. ${
+        can.unsentMatch ? pitch : 'Your answers are saved. Come back tomorrow and run it again.'
+      }`
+  }
 }
 
 export function isRunInFlight(run: Pick<GuardRun, 'status' | 'created_at'>, now: Date): boolean {

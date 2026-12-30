@@ -28,11 +28,14 @@ export function DiscoveryStatus({
   latestRun,
   inFlight,
   newMatchesCount,
+  canRetry,
   now,
 }: {
   latestRun: LatestRun | null
   inFlight: boolean
   newMatchesCount: number
+  // After a failed run: false once today's attempts are used up too.
+  canRetry: boolean
   now: Date
 }) {
   if (inFlight && latestRun) {
@@ -77,7 +80,13 @@ export function DiscoveryStatus({
   }
 
   if (latestRun?.status === 'failed') {
-    return <Notice tone="error">That search hit a problem. Try searching again.</Notice>
+    return (
+      <Notice tone="error">
+        {canRetry
+          ? 'That search didn’t finish. That’s on us, so it won’t count against your daily searches. Run it again.'
+          : 'That search didn’t finish. That’s on us, and your answers are saved. Come back tomorrow and run it again.'}
+      </Notice>
+    )
   }
 
   if (latestRun?.status === 'completed' && latestRun.finished_at) {

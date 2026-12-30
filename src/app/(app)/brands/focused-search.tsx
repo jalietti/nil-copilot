@@ -51,7 +51,7 @@ export function FocusedSearch({ disabled }: { disabled: boolean }) {
         </Button>
       </form>
       <p className="text-[13px] text-muted">
-        {DAILY_FOCUSED_CAP} a day, on top of your regular runs.
+        {DAILY_FOCUSED_CAP} a day, on top of your regular searches.
       </p>
     </section>
   )

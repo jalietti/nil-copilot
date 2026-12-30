@@ -6,7 +6,7 @@ import { MatchRowSkeleton } from './match-card'
 import { MatchList } from './match-list'
 import { ScoutingReport } from './scouting-report'
 import { TuneDrawer } from './tune-drawer'
-import { isRunInFlight } from '@/lib/discovery-guard'
+import { dailyWindowStart, evaluateDiscoveryGuard, isRunInFlight } from '@/lib/discovery-guard'
 import { Notice, cardClass } from '@/components/ui'
 import { interestFit, normalizeTag } from '@/lib/interest-fit'
 import { nextMatchId, resolveMatchId } from '@/lib/match-selection'
@@ -54,6 +54,15 @@ export default async function BrandsPage({
   const now = new Date()
   const matchList = (matches ?? []) as (BrandMatch & { brands: Brand })[]
   const inFlight = latestRun ? isRunInFlight(latestRun, now) : false
+  let canRetry = true
+  if (latestRun?.status === 'failed') {
+    const { data: recentRuns } = await supabase
+      .from('discovery_runs')
+      .select('id, status, created_at, kind')
+      .eq('athlete_id', user.id)
+      .gte('created_at', dailyWindowStart(now))
+    canRetry = evaluateDiscoveryGuard(recentRuns ?? [], now, latestRun.kind).allowed
+  }
   const newMatchesCount = latestRun
     ? matchList.filter((m) => new Date(m.created_at).getTime() >= new Date(latestRun.created_at).getTime())
         .length
@@ -159,8 +168,8 @@ export default async function BrandsPage({
             did get a row reports on itself in DiscoveryStatus. */}
         {searchParam === 'not-started' && !latestRun && (
           <Notice tone="error">
-            We couldn&apos;t start your first search just now. Your answers are saved, so tap Find
-            brands to try again.
+            Your first search didn&apos;t start. Your answers are saved. Tap Find brands to run it
+            again.
           </Notice>
         )}
 
@@ -168,6 +177,7 @@ export default async function BrandsPage({
           latestRun={latestRun}
           inFlight={inFlight}
           newMatchesCount={newMatchesCount}
+          canRetry={canRetry}
           now={now}
         />
       </div>

@@ -15,10 +15,10 @@ function resendErrorMessage(status: number | undefined, message: string): string
     const seconds = Number(wait[1])
     return seconds <= 1
       ? 'Wait a moment and try again.'
-      : `For security, you can request another email in ${seconds} seconds.`
+      : `You can ask for another email in ${seconds} seconds. Check your spam folder while you wait.`
   }
   if (status === 429 || /rate limit/i.test(message)) {
-    return 'We’ve hit our email limit for the moment — please try again in an hour.'
+    return 'We’ve hit our email limit for now. Check your spam folder for the first one, or ask again in an hour.'
   }
   return message
 }
