@@ -39,6 +39,7 @@ decisions — do not re-derive, relitigate, or "improve" them.
 
 Read `docs/THREAT_MODEL.md` before changing auth, database policies, logging, or what
 is sent to another service.
+Read `docs/DESIGN.md` before changing a screen or anything the app says.
 
 ## Quality bar
 
