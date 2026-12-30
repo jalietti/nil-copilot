@@ -74,7 +74,7 @@ export default async function AccountPage() {
       <TwoStepLogin enabled={user.factors?.some((factor) => factor.status === 'verified') ?? false} />
 
       <section className="flex max-w-[560px] flex-col gap-4 border-t border-ink pt-6 text-sm text-ink">
-        <h2 className="display text-[32px]">What NIL Copilot stores about you</h2>
+        <h2 className="display text-[32px]">What Rookie Pitch stores about you</h2>
         <ul className="flex flex-col gap-2 text-[15px] leading-relaxed text-muted">
           <li>Your profile: name, school and sport if you gave them, follower counts, and citizenship/visa status</li>
           <li>Your interview answers and the voice profile made from them</li>

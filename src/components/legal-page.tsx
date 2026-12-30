@@ -72,7 +72,7 @@ function LegalFooter() {
     <footer className="border-t border-line-soft">
       <div className="mx-auto flex max-w-[1080px] flex-wrap justify-between gap-3 px-5 py-6 text-sm text-muted sm:px-8">
         <Link href="/" className="inline-flex min-h-11 items-center hover:text-ink">
-          NIL Copilot
+          Rookie Pitch
         </Link>
         <LegalLinks />
       </div>

@@ -1,9 +1,9 @@
 ---
 name: run-nil-copilot
-description: Build, run, start, drive and screenshot the NIL Copilot web app locally. Use when asked to run or start the app, verify a change in the real app, click through a flow, take a screenshot of a screen, or call a src/lib function directly.
+description: Build, run, start, drive and screenshot the Rookie Pitch web app locally. Use when asked to run or start the app, verify a change in the real app, click through a flow, take a screenshot of a screen, or call a src/lib function directly.
 ---
 
-NIL Copilot is a Next.js app on Supabase. `start.sh` launches it against the local
+Rookie Pitch is a Next.js app on Supabase. `start.sh` launches it against the local
 Supabase stack and a canned-answer AI mock, so a run never spends API credits.
 `driver.mjs` then drives it in headless Chromium.
 

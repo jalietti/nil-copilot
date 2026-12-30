@@ -41,7 +41,7 @@ export function TwoStepLogin({ enabled }: { enabled: boolean }) {
       }
       const { data, error } = await mfa.enroll({
         factorType: 'totp',
-        issuer: 'NIL Copilot',
+        issuer: 'Rookie Pitch',
         friendlyName: 'Authenticator app',
       })
       if (error) return TRY_AGAIN
@@ -100,7 +100,7 @@ export function TwoStepLogin({ enabled }: { enabled: boolean }) {
         >
           <div className="flex flex-col gap-3 text-[15px] leading-relaxed">
             <p>
-              <strong>1. Add NIL Copilot to an authenticator app.</strong> Google Authenticator, 1Password and
+              <strong>1. Add Rookie Pitch to an authenticator app.</strong> Google Authenticator, 1Password and
               Apple Passwords all work. Scan this, or type in the setup key.
             </p>
             {/* eslint-disable-next-line @next/next/no-img-element -- an inline data: image, nothing to optimize */}
