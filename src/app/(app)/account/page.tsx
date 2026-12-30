@@ -73,12 +73,12 @@ export default async function AccountPage() {
       <section className="flex max-w-[560px] flex-col gap-4 border-t border-ink pt-6 text-sm text-ink">
         <h2 className="display text-[32px]">What NIL Copilot stores about you</h2>
         <ul className="flex flex-col gap-2 text-[15px] leading-relaxed text-muted">
-          <li>Your profile: name, school, sport, follower counts, and citizenship/visa status</li>
+          <li>Your profile: name, school and sport if you gave them, follower counts, and citizenship/visa status</li>
           <li>Your interview answers and the voice profile made from them</li>
           <li>Your brand matches, deals, drafted emails, and brand replies you pasted in</li>
         </ul>
         <p className="text-[15px] leading-relaxed text-muted">
-          Other athletes never see any of it. Nothing is sent to a brand unless you send it yourself.
+          Other people using the app never see any of it. Nothing is sent to a brand unless you send it yourself.
         </p>
       </section>
 

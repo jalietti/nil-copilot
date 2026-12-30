@@ -9,7 +9,7 @@ const PLAYS = [
   {
     n: '01',
     title: 'Tell it who you are',
-    body: 'A short interview: your sport, what you’re into, the brands you already use, and what a deal is worth to you.',
+    body: 'A short interview: what you’re into, the brands you already use, your sport if you play one, and what a deal is worth to you.',
   },
   {
     n: '02',
@@ -34,7 +34,7 @@ const PROMISES = [
   },
   {
     title: 'Visa guidance first',
-    body: 'International athletes get guidance before the first pitch, and a reminder to check with their DSO before agreeing.',
+    body: 'If you’re in the US on a visa, you get guidance before the first pitch, and a reminder to check before agreeing.',
   },
 ]
 
@@ -59,16 +59,16 @@ export default function Home() {
         </nav>
       </header>
 
-      <main>
+      <main id="main">
         <section
           className={`${SHELL} flex flex-wrap items-end gap-12 pt-10 pb-20 sm:pt-14 lg:gap-16 lg:pb-28`}
         >
           <div className="min-w-0 flex-[999_1_340px] lg:basis-[560px]">
             <p className="serif mb-5 text-[19px] text-muted sm:mb-7 sm:text-[22px]">
-              For student-athletes, by a student-athlete.
+              Made by athletes, for athletes. Open to anyone.
             </p>
             <h1 className="display text-[clamp(60px,13vw,148px)] text-balance">
-              NIL deals that fit who you are.
+              Brand deals that fit who you are.
             </h1>
             <p className="mt-8 max-w-[34ch] text-[18px] leading-relaxed text-pretty text-muted sm:mt-10 sm:text-[20px]">
               Your copilot scouts brands you actually care about and drafts the pitch. You make the
@@ -80,7 +80,7 @@ export default function Home() {
                 <ArrowRightIcon size={18} />
               </Link>
               <span className="text-sm text-subtle">
-                Invite-only pilot · setup takes about five minutes
+                Free · any follower count · setup takes about five minutes
               </span>
             </div>
           </div>

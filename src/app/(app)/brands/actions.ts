@@ -11,6 +11,7 @@ import { track } from '@/lib/analytics'
 import { reportError } from '@/lib/observability/sentry'
 import { hasValidMx, isUsableAthleteEmail } from '@/lib/contact-email'
 import { searchPreferencesSchema } from '@/lib/validators/interview'
+import { claimDailyAllowance } from '@/lib/usage-guard'
 import { contactEmailInputSchema, isRecordId } from '@/lib/validators/action-inputs'
 import { saveFailed } from '@/lib/action-errors'
 import { z } from 'zod'
@@ -94,6 +95,15 @@ async function startRun(kind: DiscoveryRunKind, focus: string | null): Promise<S
       return { ok: false, reason: 'in_progress', message: DISCOVERY_BLOCK_MESSAGES.in_progress }
     }
     return { ok: false, reason: 'error', message: saveFailed(error, 'startDiscovery') }
+  }
+
+  // Claimed only once this request holds the one in-flight slot, so parallel
+  // clicks can't use up the site-wide allowance.
+  const blocked = await claimDailyAllowance('discovery', user.id)
+  if (blocked) {
+    const { error: undoError } = await createAdminClient().from('discovery_runs').delete().eq('id', run.id)
+    if (undoError) reportError(undoError, { action: 'startDiscovery', kind })
+    return { ok: false, reason: 'error', message: blocked }
   }
 
   try {

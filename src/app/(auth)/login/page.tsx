@@ -6,6 +6,8 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { ResendConfirmation } from '@/components/resend-confirmation'
 import { AuthShell, authInputClass } from '@/components/auth-shell'
+import { useCaptcha } from '@/components/captcha'
+import { authErrorMessage } from '@/lib/auth-errors'
 import { Button, Field, Notice } from '@/components/ui'
 import { ArrowRightIcon } from '@/components/icons'
 
@@ -29,18 +31,24 @@ function LoginForm() {
   const [loading, setLoading] = useState(false)
   // Unconfirmed account: offer a fresh confirmation email.
   const [needsConfirmation, setNeedsConfirmation] = useState(false)
+  const { captcha, captchaToken, waiting, reset } = useCaptcha()
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
     setError(null)
     const supabase = createClient()
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+      options: { captchaToken },
+    })
     if (error) {
       const unconfirmed = error.code === 'email_not_confirmed' || /not confirmed/i.test(error.message)
       setNeedsConfirmation(unconfirmed)
-      setError(unconfirmed ? 'Confirm your email first — use the link we sent you.' : error.message)
+      setError(unconfirmed ? 'Confirm your email first — use the link we sent you.' : authErrorMessage(error))
       setLoading(false)
+      reset()
       return
     }
     router.push('/dashboard')
@@ -86,7 +94,8 @@ function LoginForm() {
           </Notice>
         )}
         {(needsConfirmation || linkFailed) && <ResendConfirmation email={email} />}
-        <Button type="submit" size="lg" disabled={loading} className="w-full">
+        {captcha}
+        <Button type="submit" size="lg" disabled={loading || waiting} className="w-full">
           {loading ? 'Logging in…' : 'Log in'}
           {!loading && <ArrowRightIcon size={18} />}
         </Button>

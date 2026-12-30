@@ -3,9 +3,9 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { createClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/supabase/types'
 
-// The daily draft/interview limits through the real api_usage table, counted
-// by the same service-role query the server actions run. Local Supabase only —
-// see `npm run test:rls`.
+// The daily limits through the real claim_usage function, called the way the
+// server actions call it. Needs real connections: the in-process test database
+// can't run two claims at once. Local Supabase only — see `npm run test:rls`.
 
 const url = process.env.API_URL
 const serviceKey = process.env.SERVICE_ROLE_KEY
@@ -16,61 +16,49 @@ if (!url || !serviceKey) {
 process.env.NEXT_PUBLIC_SUPABASE_URL = url
 process.env.SUPABASE_SERVICE_ROLE_KEY = serviceKey
 
-const { checkDailyAllowance, DAILY_DRAFT_CAP, USAGE_CAP_MESSAGES } = await import('@/lib/usage-guard')
+// High enough that claims left by earlier runs can't reach the site-wide cap.
+process.env.GLOBAL_DAILY_DRAFTS = '999999'
+process.env.GLOBAL_DAILY_INTERVIEWS = '999999'
+
+const { ATHLETE_DAILY_CAPS, GLOBAL_CAP_MESSAGE, USAGE_CAP_MESSAGES, claimDailyAllowance } = await import(
+  '@/lib/usage-guard'
+)
 
 const admin = createClient<Database>(url, serviceKey, {
   auth: { persistSession: false, autoRefreshToken: false },
 })
-const HOUR_MS = 60 * 60 * 1000
 
 async function createAthlete(): Promise<string> {
-  const code = `CAP${randomBytes(4).toString('hex').toUpperCase()}`
-  await admin.from('invite_codes').insert({ code, max_uses: 1 }).throwOnError()
   const { data, error } = await admin.auth.admin.createUser({
     email: `cap-${randomUUID()}@example.test`,
     password: randomBytes(18).toString('base64url'),
     email_confirm: true,
-    user_metadata: { invite_code: code },
   })
   if (error) throw error
   return data.user.id
 }
 
-async function recordCalls(athleteId: string, count: number, source: string, hoursAgo = 0) {
-  const created_at = new Date(Date.now() - hoursAgo * HOUR_MS).toISOString()
-  const rows = Array.from({ length: count }, () => ({
-    provider: 'anthropic' as const,
-    operation: 'messages',
-    source,
-    athlete_id: athleteId,
-    created_at,
-  }))
-  await admin.from('api_usage').insert(rows).throwOnError()
-}
-
-let underCap: string
-let atCap: string
-
+let athlete: string
 beforeAll(async () => {
-  underCap = await createAthlete()
-  atCap = await createAthlete()
-  // Calls older than a day, and calls from other features, don't count.
-  await recordCalls(underCap, DAILY_DRAFT_CAP - 1, 'draft')
-  await recordCalls(underCap, 10, 'draft', 25)
-  await recordCalls(underCap, 10, 'discovery')
-  await recordCalls(atCap, DAILY_DRAFT_CAP, 'draft')
+  athlete = await createAthlete()
 })
 
-describe('checkDailyAllowance against api_usage', () => {
-  it('lets an athlete under the daily draft limit keep drafting', async () => {
-    expect(await checkDailyAllowance('draft', underCap)).toBeNull()
-  })
-
-  it('stops an athlete who has hit the daily draft limit', async () => {
-    expect(await checkDailyAllowance('draft', atCap)).toBe(USAGE_CAP_MESSAGES.draft)
+describe('claimDailyAllowance against the real database', () => {
+  it('lets exactly the daily limit through when requests arrive at once', async () => {
+    const attempts = ATHLETE_DAILY_CAPS.draft + 15
+    const results = await Promise.all(
+      Array.from({ length: attempts }, () => claimDailyAllowance('draft', athlete)),
+    )
+    expect(results.filter((r) => r === null)).toHaveLength(ATHLETE_DAILY_CAPS.draft)
+    expect(results.filter((r) => r === USAGE_CAP_MESSAGES.draft)).toHaveLength(15)
   })
 
   it('keeps each feature’s limit separate', async () => {
-    expect(await checkDailyAllowance('interview', atCap)).toBeNull()
+    expect(await claimDailyAllowance('interview', athlete)).toBeNull()
+  })
+
+  it('stops everyone once the site-wide limit is reached', async () => {
+    process.env.GLOBAL_DAILY_DRAFTS = '0'
+    expect(await claimDailyAllowance('draft', await createAthlete())).toBe(GLOBAL_CAP_MESSAGE)
   })
 })

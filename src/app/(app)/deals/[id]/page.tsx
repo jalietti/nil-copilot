@@ -32,7 +32,7 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
       .eq('athlete_id', user.id)
       .eq('brand_id', deal.brand_id)
       .maybeSingle(),
-    supabase.from('profiles').select('citizenship_status').eq('id', user.id).single(),
+    supabase.from('profiles').select('citizenship_status, school').eq('id', user.id).single(),
   ])
   const visaReminder = dealVisaReminder(profile?.citizenship_status ?? null, deal.status)
 
@@ -48,6 +48,7 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
       contactEmail={match?.contact_email ?? brand.contact_email}
       messages={(messages ?? []) as Message[]}
       visaReminder={visaReminder}
+      schoolAthlete={!!profile?.school}
     />
   )
 }

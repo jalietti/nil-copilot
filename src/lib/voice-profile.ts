@@ -36,8 +36,8 @@ export async function generateVoiceProfile(input: InterviewInput): Promise<strin
       {
         role: 'user',
         content: [
-          "Write a short voice profile (60-100 words, hard limit 100) for a student-athlete, based only on",
-          'their interview answers below. It will guide an assistant that drafts NIL',
+          "Write a short voice profile (60-100 words, hard limit 100) for an athlete or creator, based only on",
+          'their interview answers below. It will guide an assistant that drafts',
           'partnership emails in their first-person voice.',
           '',
           'Describe: how they seem to talk (register, formality, energy level), what they',

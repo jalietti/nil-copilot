@@ -20,9 +20,8 @@ let db: PGlite
 
 beforeAll(async () => {
   db = await createTestDb()
-  await db.exec(`insert into invite_codes (code) values ('PILOT001')`)
-  await signUp(db, A, 'PILOT001')
-  await signUp(db, B, 'PILOT001')
+  await signUp(db, A)
+  await signUp(db, B)
   await db.query(
     `update profiles set full_name = 'Bea', citizenship_status = 'f1_visa' where id = $1`,
     [B],
@@ -188,6 +187,15 @@ describe('shared and service-only tables', () => {
     await expect(
       asA((tx) => tx.query(`insert into invite_codes (code) values ('SNEAKY01')`)),
     ).rejects.toThrow(/permission denied/)
+  })
+
+  it('usage claims are closed to athletes, and so is the function that makes them', async () => {
+    const denied = (sql: string) =>
+      expect(asA((tx) => tx.query(sql))).rejects.toThrow(/permission denied/)
+    await denied('select * from usage_claims')
+    await denied(`insert into usage_claims (source) values ('draft')`)
+    await denied('delete from usage_claims')
+    await denied(`select claim_usage('${A}', 'draft', 1000, 1000)`)
   })
 
   it("brand outcomes (fed by B's reply) are unreadable and unwritable by A", async () => {

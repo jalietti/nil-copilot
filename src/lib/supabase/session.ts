@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { isPublicPath } from '../public-paths'
 import type { Database } from './types'
 
 // Refreshes the auth session on every request. Called from src/proxy.ts
@@ -42,22 +43,7 @@ export async function updateSession(
     data: { user },
   } = await supabase.auth.getUser()
 
-  const { pathname } = request.nextUrl
-  const isAuthRoute =
-    pathname.startsWith('/login') ||
-    pathname.startsWith('/signup') ||
-    pathname.startsWith('/forgot-password') ||
-    pathname.startsWith('/auth')
-
-  // API routes authenticate themselves (e.g. Inngest verifies its own signing
-  // key) and must never be bounced to the HTML login page — doing so would make
-  // the background-job endpoint unreachable from Inngest's servers.
-  const isApiRoute = pathname.startsWith('/api')
-
-  // The legal pages must be readable before anyone signs up.
-  const isPublicPage = pathname === '/' || pathname === '/privacy' || pathname === '/terms'
-
-  if (!user && !isAuthRoute && !isApiRoute && !isPublicPage) {
+  if (!user && !isPublicPath(request.nextUrl.pathname)) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     return NextResponse.redirect(url)

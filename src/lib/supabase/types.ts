@@ -172,6 +172,14 @@ export type ApiUsage = {
   credits: number | null
 }
 
+// Owner-only (service role). One row per paid action, claimed before the call.
+export type UsageClaim = {
+  id: number
+  created_at: string
+  source: 'draft' | 'interview' | 'discovery'
+  athlete_id: string | null
+}
+
 type TableSpec<Row, Required extends keyof Row = never> = {
   Row: Row
   Insert: Partial<Row> & Pick<Row, Required>
@@ -192,6 +200,7 @@ export interface Database {
       invite_codes: TableSpec<InviteCode, 'code'>
       brand_outcomes: TableSpec<BrandOutcome, 'brand_id'>
       api_usage: TableSpec<ApiUsage, 'provider' | 'operation' | 'source'>
+      usage_claims: TableSpec<UsageClaim, 'source'>
     }
     Views: Record<string, never>
     Functions: Record<string, never>

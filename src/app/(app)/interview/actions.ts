@@ -7,7 +7,7 @@ import { interviewSchema } from '@/lib/validators/interview'
 import { fallbackTags, normalizeInterview } from '@/lib/normalize-interview'
 import { generateVoiceProfile } from '@/lib/voice-profile'
 import { withUsageContext } from '@/lib/usage'
-import { checkDailyAllowance } from '@/lib/usage-guard'
+import { claimDailyAllowance } from '@/lib/usage-guard'
 import { track } from '@/lib/analytics'
 import { reportError } from '@/lib/observability/sentry'
 import { saveFailed } from '@/lib/action-errors'
@@ -29,7 +29,7 @@ export async function submitInterview(raw: unknown): Promise<InterviewActionResu
   }
 
   // Checked before any call; the answers stay in the form, so nothing is lost.
-  const blocked = await checkDailyAllowance('interview', user.id)
+  const blocked = await claimDailyAllowance('interview', user.id)
   if (blocked) return { error: blocked }
 
   // Independent Claude calls; either failing must not lose the answers.

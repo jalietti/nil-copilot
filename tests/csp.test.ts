@@ -23,6 +23,12 @@ describe('buildCsp', () => {
     expect(directive(noSupabase, 'img-src')).toBe("img-src 'self' data: blob:")
   })
 
+  it('frames only Cloudflare’s bot check, and only when it’s switched on', () => {
+    expect(directive(prod, 'frame-src')).toBe("frame-src 'none'")
+    const withCaptcha = buildCsp({ nonce: 'n', isDev: false, supabaseUrl: undefined, captcha: true })
+    expect(directive(withCaptcha, 'frame-src')).toBe('frame-src https://challenges.cloudflare.com')
+  })
+
   it('keeps the lockdown directives', () => {
     for (const d of ["object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", 'upgrade-insecure-requests']) {
       expect(prod).toContain(d)

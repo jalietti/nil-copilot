@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
 import { Barlow_Condensed, Instrument_Serif, Inter, Newsreader } from "next/font/google";
+import { PageAnalytics } from "@/components/page-analytics";
+import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 const inter = Inter({
@@ -43,9 +45,12 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "NIL Copilot",
+  metadataBase: new URL(siteUrl()),
+  title: "NIL Copilot: brand deals that fit who you are",
   description:
-    "NIL deals that fit who you are — drafted by a copilot, always sent by you.",
+    "Find brands that fit you and draft the email that starts the deal. Made by athletes, for athletes, and open to anyone. You send every email yourself.",
+  openGraph: { siteName: "NIL Copilot", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
@@ -57,7 +62,17 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${inter.variable} ${barlowCondensed.variable} ${instrumentSerif.variable} ${newsreader.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-4 focus:py-3 focus:text-bg"
+        >
+          Skip to main content
+        </a>
+        {children}
+        {/* Only on Vercel, which serves the script. */}
+        {process.env.VERCEL && <PageAnalytics />}
+      </body>
     </html>
   );
 }

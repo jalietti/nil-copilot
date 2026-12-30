@@ -50,7 +50,7 @@ export async function normalizeInterview(input: InterviewInput): Promise<Normali
       {
         role: 'user',
         content: [
-          'Normalize this student-athlete\'s interview answers into brand-category tags',
+          'Normalize this person\'s interview answers into brand-category tags',
           'for matching them with brands they would genuinely want to work with.',
           'Return 3-10 lowercase kebab-case tags. Be specific ("sustainable-outdoor-gear",',
           'not "sports"). Base tags only on what they actually said.',

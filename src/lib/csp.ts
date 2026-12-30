@@ -12,10 +12,13 @@ export function buildCsp({
   nonce,
   isDev,
   supabaseUrl,
+  captcha = false,
 }: {
   nonce: string
   isDev: boolean
   supabaseUrl: string | undefined
+  // The bot check on the sign-in pages (src/components/captcha.tsx).
+  captcha?: boolean
 }): string {
   // Supabase auth + PostgREST from client components; Sentry's ingest host is
   // a region-dependent subdomain. PostHog is server-side only.
@@ -39,6 +42,9 @@ export function buildCsp({
     `img-src 'self' data: blob:${supabaseOrigin ? ` ${supabaseOrigin}` : ''}`,
     "font-src 'self'",
     `connect-src ${connect.filter(Boolean).join(' ')}`,
+    // Turnstile runs in Cloudflare's own frame; its script loads through
+    // 'strict-dynamic'.
+    captcha ? 'frame-src https://challenges.cloudflare.com' : "frame-src 'none'",
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",

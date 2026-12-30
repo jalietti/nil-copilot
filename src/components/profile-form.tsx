@@ -34,6 +34,7 @@ const asText = (n: number | null | undefined) => (n === null || n === undefined 
 
 type ProfileFieldErrors = Partial<{
   full_name: string
+  playsForSchool: string
   school: string
   sport: string
   instagram: string
@@ -58,6 +59,10 @@ export function useProfileForm({
   const router = useRouter()
   const [fullName, setFullName] = useState(initial?.full_name ?? '')
   const [citizenship, setCitizenship] = useState<CitizenshipStatus | ''>(initial?.citizenship_status ?? '')
+  // Unanswered until onboarding is done; after that, no school means "no".
+  const [playsForSchool, setPlaysForSchool] = useState<boolean | null>(
+    initial?.school ? true : mode === 'edit' ? false : null,
+  )
   const [school, setSchool] = useState(initial?.school ?? '')
   const [sport, setSport] = useState(initial?.sport ?? '')
   const [division, setDivision] = useState(initial?.division ?? '')
@@ -74,8 +79,9 @@ export function useProfileForm({
   function validateStep1(): boolean {
     const errors: ProfileFieldErrors = {}
     if (fullName.trim() === '') errors.full_name = 'Name is required'
-    if (school.trim() === '') errors.school = 'School is required'
-    if (sport.trim() === '') errors.sport = 'Sport is required'
+    if (playsForSchool === null) errors.playsForSchool = 'Pick one to continue'
+    if (playsForSchool && school.trim() === '') errors.school = 'School is required'
+    if (playsForSchool && sport.trim() === '') errors.sport = 'Sport is required'
     const ig = parseFollowers(instagram)
     if ('error' in ig) errors.instagram = ig.error
     const tk = parseFollowers(tiktok)
@@ -85,6 +91,7 @@ export function useProfileForm({
     // Clear only the fields this step owns; leave citizenship's error alone.
     setFieldErrors((e) => ({
       full_name: errors.full_name,
+      playsForSchool: errors.playsForSchool,
       school: errors.school,
       sport: errors.sport,
       instagram: errors.instagram,
@@ -111,7 +118,7 @@ export function useProfileForm({
     const ig = parseFollowers(instagram)
     const tk = parseFollowers(tiktok)
     const ot = parseFollowers(other)
-    if ('error' in ig || 'error' in tk || 'error' in ot || !citizenship) {
+    if ('error' in ig || 'error' in tk || 'error' in ot || !citizenship || playsForSchool === null) {
       // A step's Continue should have already caught this; re-validate to
       // be safe (e.g. the single-page Account form has no separate steps).
       validateStep1()
@@ -121,9 +128,9 @@ export function useProfileForm({
 
     const parsed = onboardingSchema.safeParse({
       full_name: fullName,
-      school,
-      sport,
-      division: division.trim() === '' ? null : division,
+      school: playsForSchool ? school : null,
+      sport: sport.trim() === '' ? null : sport,
+      division: playsForSchool && division.trim() !== '' ? division : null,
       instagram_followers: ig.value,
       tiktok_followers: tk.value,
       other_followers: ot.value,
@@ -164,6 +171,8 @@ export function useProfileForm({
     setFullName,
     citizenship,
     setCitizenship,
+    playsForSchool,
+    setPlaysForSchool,
     school,
     setSchool,
     sport,
@@ -204,39 +213,83 @@ export function ProfileStep1Fields({ form }: { form: ProfileFormState }) {
         />
       </Field>
 
-      <Field label="School" error={form.fieldErrors.school}>
-        <input
-          required
-          value={form.school}
-          onChange={(e) => form.setSchool(e.target.value)}
-          className={inputClass}
-        />
-      </Field>
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-3 p-0 text-sm font-semibold text-ink">
+          Do you play for a school team?{' '}
+          <span className="block text-[13px] font-normal text-muted">
+            School athletes have extra rules to follow, so we ask to show you the right ones.
+          </span>
+        </legend>
+        <div className="flex gap-6">
+          {[
+            { label: 'Yes', value: true },
+            { label: 'No', value: false },
+          ].map((option) => (
+            <label key={option.label} className="flex min-h-11 cursor-pointer items-center gap-2.5 text-base">
+              <input
+                type="radio"
+                name="plays-for-school"
+                checked={form.playsForSchool === option.value}
+                onChange={() => form.setPlaysForSchool(option.value)}
+                className="size-5 shrink-0 accent-accent"
+              />
+              {option.label}
+            </label>
+          ))}
+        </div>
+        {form.fieldErrors.playsForSchool && <FieldError>{form.fieldErrors.playsForSchool}</FieldError>}
+      </fieldset>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-4">
-        <Field label="Sport" error={form.fieldErrors.sport}>
+      {form.playsForSchool && (
+        <Field label="School" error={form.fieldErrors.school}>
           <input
             required
-            value={form.sport}
-            onChange={(e) => form.setSport(e.target.value)}
+            value={form.school}
+            onChange={(e) => form.setSchool(e.target.value)}
             className={inputClass}
           />
         </Field>
-        <Field
-          label={
-            <>
-              Division <span className="font-normal text-muted">(optional)</span>
-            </>
-          }
-        >
-          <input
-            value={form.division}
-            onChange={(e) => form.setDivision(e.target.value)}
-            placeholder="e.g. D1"
-            className={inputClass}
-          />
-        </Field>
-      </div>
+      )}
+
+      {form.playsForSchool !== null && (
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-4">
+          <Field
+            label={
+              form.playsForSchool ? (
+                'Sport'
+              ) : (
+                <>
+                  Sport or activity <span className="font-normal text-muted">(optional)</span>
+                </>
+              )
+            }
+            error={form.fieldErrors.sport}
+          >
+            <input
+              required={form.playsForSchool}
+              value={form.sport}
+              onChange={(e) => form.setSport(e.target.value)}
+              className={inputClass}
+            />
+          </Field>
+          {form.playsForSchool && (
+            <Field
+              label={
+                <>
+                  Division <span className="font-normal text-muted">(optional)</span>
+                </>
+              }
+            >
+              <input
+                value={form.division}
+                onChange={(e) => form.setDivision(e.target.value)}
+                placeholder="e.g. D1"
+                className={inputClass}
+              />
+            </Field>
+          )}
+        </div>
+      )}
 
       <fieldset className="flex flex-col gap-3 border-t border-line-soft pt-5">
         <legend className="float-left mb-3 w-full p-0 text-sm font-semibold text-ink">
@@ -312,7 +365,7 @@ function VisaGuidanceNote({
 
 // Step 2 of onboarding ("Citizenship and visa"), also a section of the
 // Account page's profile form. Asked early on purpose: visa status can make
-// NIL income a serious immigration problem, and athletes need to know before
+// deal income a serious immigration problem, and people need to know before
 // going further. Never skippable, never buried.
 export function ProfileStep2Fields({ form, level = 2 }: { form: ProfileFormState; level?: HeadingLevel }) {
   return (
@@ -353,7 +406,7 @@ export function ProfileStep2Fields({ form, level = 2 }: { form: ProfileFormState
 
       <p className="text-[13px] leading-relaxed text-muted">
         Anonymous brand-response outcomes (whether a brand replied or a deal happened, never your messages or
-        who you are) help improve matching for other athletes.
+        who you are) help improve matching for other people.
       </p>
     </div>
   )

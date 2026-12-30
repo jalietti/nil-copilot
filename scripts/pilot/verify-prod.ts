@@ -41,8 +41,13 @@ async function checkApp(appUrl: string, supabaseUrl: string) {
 
   const signup = await (await fetch(`${appUrl}/signup`)).text()
   // Looks for the field's label, not marketing copy, so rewording the page
-  // can't break the check. The code itself is enforced in the auth.users trigger.
-  pass('Signup is invite-only', signup.includes('Invite code'), 'signup page lacks the invite code field')
+  // can't break the check.
+  pass('Signup is open (no invite code)', !signup.includes('Invite code'), 'signup page still asks for an invite code')
+  pass(
+    'Bot check is built into the app',
+    csp.includes('https://challenges.cloudflare.com'),
+    'NEXT_PUBLIC_TURNSTILE_SITE_KEY is not set in Vercel (or needs a redeploy)',
+  )
 
   const dashboard = await fetch(`${appUrl}/dashboard`, { redirect: 'manual' })
   pass(
@@ -104,20 +109,35 @@ async function checkDeploymentReachable() {
   )
 }
 
+// A login with no bot-check token must be refused before the password is even
+// looked at. The address is reserved and can't exist.
+async function checkCaptcha(url: string, publishableKey: string) {
+  const res = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+    method: 'POST',
+    headers: { apikey: publishableKey, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'bot-check@example.invalid', password: 'not-a-real-password' }),
+  })
+  const body = (await res.json().catch(() => ({}))) as { error_code?: string }
+  pass(
+    'Auth: bot check is enforced by Supabase',
+    body.error_code === 'captcha_failed',
+    `got ${body.error_code ?? `HTTP ${res.status}`} — Supabase → Authentication → Attack Protection → Enable Captcha`,
+  )
+}
+
 async function checkSupabase(ref: string) {
   const { url, publishableKey, secretKey } = supabaseProject(ref)
 
   const settings = (await (
     await fetch(`${url}/auth/v1/settings`, { headers: { apikey: publishableKey } })
   ).json()) as { mailer_autoconfirm?: boolean; disable_signup?: boolean; external?: Record<string, boolean> }
-  // The pilot runs with confirmation on through a custom SMTP sender
-  // (docs/operations/pilot-setup.md step 3); the app handles either setting.
-  record(
-    'PASS',
-    settings.mailer_autoconfirm === false
-      ? 'Auth: email confirmation ON (needs a custom SMTP sender for more than ~2 emails/hour)'
-      : 'Auth: email confirmation OFF (signup signs athletes in directly; invite codes still gate)',
+  // With open signup, confirmation is what ties an account to a real inbox.
+  pass(
+    'Auth: email confirmation is on',
+    settings.mailer_autoconfirm === false,
+    'Supabase → Authentication → Sign In / Providers → Email → Confirm email (needs a custom SMTP sender)',
   )
+  await checkCaptcha(url, publishableKey)
   pass('Auth: email signups enabled', settings.disable_signup === false && settings.external?.email === true, 'enable the Email provider')
   const others = Object.entries(settings.external ?? {})
     .filter(([name, on]) => on && !['email', 'phone'].includes(name))
@@ -136,13 +156,14 @@ async function checkSupabase(ref: string) {
     invite_codes: 'code',
     brand_outcomes: 'brand_id',
     api_usage: 'credits',
+    usage_claims: 'source',
   }
   const missing: string[] = []
   for (const [table, columns] of Object.entries(expected)) {
     const { error } = await admin.from(table as 'profiles').select(columns).limit(0)
     if (error) missing.push(`${table} (${error.message})`)
   }
-  pass('Database: all migrations applied (0001-0017)', missing.length === 0, `missing: ${missing.join('; ')} — run npm run pilot:db-push -- ${ref}`)
+  pass('Database: all migrations applied (0001-0018)', missing.length === 0, `missing: ${missing.join('; ')} — run npm run pilot:db-push -- ${ref}`)
 
   // 0017: logos load straight from this bucket's public URLs, so it must be public.
   const { data: logoBucket, error: logoBucketError } = await admin.storage.getBucket('brand-logos')
@@ -169,11 +190,6 @@ async function checkSupabase(ref: string) {
   const { error: anonError } = await anon.from('profiles').select('id').limit(1)
   pass('Database: signed-out visitors can read no athlete data', !!anonError && /permission denied/i.test(anonError.message), 'anon could query profiles')
 
-  const { count } = await admin
-    .from('invite_codes')
-    .select('code', { count: 'exact', head: true })
-    .is('revoked_at', null)
-  pass('Invite codes minted', (count ?? 0) > 0, `none yet — npm run pilot:invites -- ${ref}`, 'WARN')
 }
 
 async function main() {

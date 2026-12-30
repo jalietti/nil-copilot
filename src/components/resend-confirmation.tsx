@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { useCaptcha } from '@/components/captcha'
+import { CAPTCHA_FAILED } from '@/lib/auth-errors'
 import { FieldError, buttonClass } from '@/components/ui'
 import { CheckIcon } from '@/components/icons'
 
@@ -21,12 +23,12 @@ function resendErrorMessage(status: number | undefined, message: string): string
   return message
 }
 
-// Sends a fresh signup confirmation email (the account already exists, so no
-// invite code is needed). For athletes who lost the email or whose link
-// didn't work.
+// Sends a fresh signup confirmation email, for anyone who lost the first one
+// or whose link didn't work.
 export function ResendConfirmation({ email }: { email: string }) {
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [message, setMessage] = useState<string | null>(null)
+  const { captcha, captchaToken, waiting, reset } = useCaptcha()
 
   async function resend() {
     if (!email.trim()) {
@@ -39,11 +41,14 @@ export function ResendConfirmation({ email }: { email: string }) {
     const { error } = await createClient().auth.resend({
       type: 'signup',
       email: email.trim(),
-      options: { emailRedirectTo: `${location.origin}/auth/callback` },
+      options: { emailRedirectTo: `${location.origin}/auth/callback`, captchaToken },
     })
     if (error) {
       setState('error')
-      setMessage(resendErrorMessage(error.status, error.message))
+      setMessage(
+        error.code === 'captcha_failed' ? CAPTCHA_FAILED : resendErrorMessage(error.status, error.message),
+      )
+      reset()
       return
     }
     setState('sent')
@@ -59,11 +64,12 @@ export function ResendConfirmation({ email }: { email: string }) {
           </p>
         )}
       </div>
+      {state !== 'sent' && captcha}
       {state !== 'sent' && (
         <button
           type="button"
           onClick={resend}
-          disabled={state === 'sending'}
+          disabled={state === 'sending' || waiting}
           className={buttonClass({ variant: 'text', className: 'self-start' })}
         >
           {state === 'sending' ? 'Sending…' : 'Resend confirmation email'}

@@ -1,7 +1,9 @@
 import Link from 'next/link'
+import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { needsFollowUp } from '@/lib/deal-follow-up'
+import { visitorTimeZone } from '@/lib/visitor-time-zone'
 import { DEAL_GROUPS, dealStage, type DealGroupKey } from '@/lib/deal-stage'
 import { ButtonLink, BrandMark, cardClass } from '@/components/ui'
 import { ChevronRightIcon } from '@/components/icons'
@@ -56,6 +58,7 @@ export default async function DashboardPage() {
 
   const deals = (dealRows ?? []) as unknown as DealWithBrand[]
   const now = new Date()
+  const timeZone = visitorTimeZone(await headers())
   const followUps = deals.filter((deal) => needsFollowUp(deal, now))
 
   const firstName = profile.full_name?.split(' ')[0]
@@ -81,7 +84,7 @@ export default async function DashboardPage() {
     <div className="flex flex-col gap-10 md:gap-12">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div className="min-w-0">
-          <p className="text-[13px] tracking-[0.02em] text-subtle tabular-nums">{formatToday(now)}</p>
+          <p className="text-[13px] tracking-[0.02em] text-subtle tabular-nums">{formatToday(now, timeZone)}</p>
           <h1 className="display mt-2.5 text-[76px] break-words md:text-[104px]">
             {firstName ? `Hey ${firstName}.` : 'Your pipeline.'}
           </h1>
@@ -120,7 +123,7 @@ export default async function DashboardPage() {
               </div>
             </div>
             <p className="basis-full text-[15px] leading-relaxed text-band-muted md:basis-0 md:text-[16px] md:text-muted md:[flex-grow:1.2]">
-              {nextMoveSentence(nextDeal)}
+              {nextMoveSentence(nextDeal, timeZone)}
             </p>
             <ButtonLink href={`/deals/${nextDeal.id}`} size="lg" className="w-full md:w-auto md:shrink-0">
               {nextMoveAction(nextDeal)}
@@ -180,14 +183,18 @@ export default async function DashboardPage() {
         </div>
       ) : (
         <div className="flex flex-col gap-10">
-          {moveDeals.length > 0 && <DealGroup id="group-move" title="Your move" deals={moveDeals} />}
-          {inPlayDeals.length > 0 && <DealGroup id="group-in-play" title="In play" deals={inPlayDeals} />}
+          {moveDeals.length > 0 && (
+            <DealGroup id="group-move" title="Your move" deals={moveDeals} timeZone={timeZone} />
+          )}
+          {inPlayDeals.length > 0 && (
+            <DealGroup id="group-in-play" title="In play" deals={inPlayDeals} timeZone={timeZone} />
+          )}
           {/* Its own sibling, so past deals are never announced as part of "In play"
               and the disclosure keeps its state when the groups change. */}
           {pastDeals.length > 0 && (
             <div className="-mt-6">
               <PastDeals count={pastDeals.length}>
-                <DealRows deals={pastDeals} />
+                <DealRows deals={pastDeals} timeZone={timeZone} />
               </PastDeals>
             </div>
           )}
@@ -197,19 +204,29 @@ export default async function DashboardPage() {
   )
 }
 
-function DealGroup({ id, title, deals }: { id: string; title: string; deals: DealWithBrand[] }) {
+function DealGroup({
+  id,
+  title,
+  deals,
+  timeZone,
+}: {
+  id: string
+  title: string
+  deals: DealWithBrand[]
+  timeZone: string
+}) {
   return (
     <section aria-labelledby={id}>
       <h2 id={id} className="flex items-baseline gap-3">
         <span className="serif text-[26px] md:text-[30px]">{title}</span>
         <span className="text-sm text-subtle tabular-nums">{deals.length}</span>
       </h2>
-      <DealRows deals={deals} />
+      <DealRows deals={deals} timeZone={timeZone} />
     </section>
   )
 }
 
-function DealRows({ deals }: { deals: DealWithBrand[] }) {
+function DealRows({ deals, timeZone }: { deals: DealWithBrand[]; timeZone: string }) {
   return (
     <ul className="mt-1">
       {deals.map((deal) => {
@@ -233,7 +250,7 @@ function DealRows({ deals }: { deals: DealWithBrand[] }) {
                 {stage.label}
               </span>
               <span className="hidden text-right text-sm text-subtle tabular-nums md:block">
-                {formatShortDate(lastActivityDate(deal))}
+                {formatShortDate(lastActivityDate(deal), timeZone)}
               </span>
               <ChevronRightIcon
                 size={16}
@@ -255,11 +272,11 @@ function hasDraft(deal: DealWithBrand): boolean {
 }
 
 // One honest sentence from what we know: the status and the dates on record.
-function nextMoveSentence(deal: DealWithBrand): string {
+function nextMoveSentence(deal: DealWithBrand, timeZone: string): string {
   if (deal.status === 'reply_received') {
     const repliedAt = latestInboundDate(deal)
     return repliedAt
-      ? `They replied on ${formatShortDate(repliedAt)}. Read it and draft your counter.`
+      ? `They replied on ${formatShortDate(repliedAt, timeZone)}. Read it and draft your counter.`
       : 'They replied. Read it and draft your counter.'
   }
   return hasDraft(deal)
@@ -288,22 +305,17 @@ function lastActivityDate(deal: DealWithBrand): string {
   return latestMessage ?? deal.updated_at
 }
 
-// Dates render on the server (UTC on Vercel), which would show tomorrow's date
-// to a US athlete every evening. The pilot is Santa Clara athletes, so pin
-// Pacific time; revisit when athletes span time zones (store a profile tz).
-const PILOT_TIME_ZONE = 'America/Los_Angeles'
-
-function formatShortDate(iso: string): string {
+function formatShortDate(iso: string, timeZone: string): string {
   return new Date(iso).toLocaleDateString('en-US', {
-    timeZone: PILOT_TIME_ZONE,
+    timeZone,
     month: 'short',
     day: 'numeric',
   })
 }
 
-function formatToday(now: Date): string {
+function formatToday(now: Date, timeZone: string): string {
   return now.toLocaleDateString('en-US', {
-    timeZone: PILOT_TIME_ZONE,
+    timeZone,
     weekday: 'long',
     month: 'long',
     day: 'numeric',

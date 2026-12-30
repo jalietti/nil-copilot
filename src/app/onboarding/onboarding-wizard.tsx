@@ -26,7 +26,7 @@ const STEP_NAMES: Record<Step, string> = {
 
 const STEP_SUBTITLES: Record<Step, string> = {
   1: 'The basics brands will ask about. Keep it quick.',
-  2: 'We ask this early on purpose. On some visas, NIL income can affect your status, and you should know that before you pitch anyone.',
+  2: 'We ask this early on purpose. On some visas, income from brand deals can affect your status, and you should know that before you pitch anyone.',
   3: 'Be specific. "Trail running" finds better brands than "sports."',
   4: 'This drives what your copilot asks for in every draft.',
 }
@@ -79,7 +79,7 @@ export function OnboardingWizard({
         <span className="text-sm text-muted">Takes a few minutes</span>
       </header>
 
-      <main className="flex flex-1 justify-center px-5 sm:px-8">
+      <main id="main" className="flex flex-1 justify-center px-5 sm:px-8">
         <div className="flex w-full max-w-[560px] flex-1 flex-col pt-8 sm:pt-12">
           <div className="flex flex-col gap-3">
             <div

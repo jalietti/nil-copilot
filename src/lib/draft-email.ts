@@ -43,6 +43,10 @@ function whatMattersLines(interview: Interview): string[] {
   ]
 }
 
+// Someone with no school on their profile isn't a school athlete, so nothing
+// drafted for them may mention a school, a team or being a student.
+const isSchoolAthlete = (profile: Pick<Profile, 'school'>) => profile.school !== null
+
 function athleteContext(profile: Profile, interview: Interview): string {
   const followers = totalFollowers({
     instagram: profile.instagram_followers,
@@ -52,8 +56,15 @@ function athleteContext(profile: Profile, interview: Interview): string {
   const prefs = interview.deal_preferences as unknown as DealPreferences
   return [
     `Name: ${profile.full_name}`,
-    `School: ${profile.school ?? 'not stated'} (${profile.division ?? 'division not stated'})`,
-    `Sport: ${profile.sport ?? 'not stated'}`,
+    ...(isSchoolAthlete(profile)
+      ? [
+          `School: ${profile.school} (${profile.division ?? 'division not stated'})`,
+          `Sport: ${profile.sport ?? 'not stated'}`,
+        ]
+      : [
+          'Not a school athlete: never say or imply they are a student-athlete or play for a school.',
+          ...(profile.sport ? [`Sport or activity: ${profile.sport}`] : []),
+        ]),
     `Total followers across platforms: ${followers} (${followerTier(followers)} tier)`,
     `Genuine interests: ${JSON.stringify(interview.interests)}`,
     `Brands they actually use: ${JSON.stringify(interview.brands_used)}`,
@@ -83,14 +94,16 @@ async function draft(prompt: string): Promise<EmailDraft> {
 // Shared voice guide. These emails are the athlete selling themselves to a
 // brand they genuinely like — they should read like a real, likeable person
 // wrote them, not like a template.
-const VOICE = [
+const voice = (profile: Profile) => [
   'Voice — this is the whole point, get it right:',
-  '- Sound like a real 20-year-old who is genuinely excited, not a press release.',
+  `- Sound like a real ${isSchoolAthlete(profile) ? '20-year-old' : 'person'} who is genuinely excited, not a press release.`,
   "  Warm, a little informal, human. Use contractions. Let some personality through.",
   '- Vary sentence length and rhythm. Short punchy lines are good. Avoid the',
   '  four-even-paragraphs-of-equal-length template shape.',
   '- Open with something real and specific — a concrete moment, product, or memory —',
-  "  not \"I'm a student-athlete and I'm reaching out about a partnership.\"",
+  isSchoolAthlete(profile)
+    ? "  not \"I'm a student-athlete and I'm reaching out about a partnership.\""
+    : '  not "I am reaching out about a partnership."',
   '- Show real enthusiasm for THIS brand. Specifics prove it; generic praise',
   '  ("I love your products") reads as filler — cut it or replace it with a detail.',
   '- No corporate filler: drop "I hope this email finds you well", "I wanted to',
@@ -138,11 +151,13 @@ export interface OutreachDraftArgs {
 
 export function buildOutreachPrompt(args: OutreachDraftArgs): string {
   return [
-    'Draft a first-touch NIL partnership outreach email from a student-athlete to a brand.',
+    isSchoolAthlete(args.profile)
+      ? 'Draft a first-touch NIL partnership outreach email from a student-athlete to a brand.'
+      : 'Draft a first-touch partnership outreach email from an individual to a brand.',
     'The athlete will review, edit, and send it themselves from their own email account —',
     'write in their first-person voice, ready to send as-is.',
     '',
-    VOICE,
+    voice(args.profile),
     ...athleteVoiceSection(args.interview.voice_profile),
     '',
     'For this first email specifically:',
@@ -180,9 +195,10 @@ export interface CounterDraftArgs {
   previousDraft?: EmailDraft
 }
 
-// Never a binding yes: agreeing to terms can start the Division I NIL Go
-// reporting clock, and some schools require approval first.
-const NEGOTIATING_RULES = [
+// Never a binding yes. For a school athlete, agreeing to terms can start the
+// Division I NIL Go reporting clock, and some schools require approval first.
+// For everyone else, saying yes is still theirs to do, not a draft's.
+const negotiatingRules = (profile: Profile) => [
   'For this negotiation reply specifically:',
   "- Anchor the ask to the athlete's stated compensation preferences below and the",
   '  apparent value of the product involved. Modest following = modest, honest asks.',
@@ -192,36 +208,56 @@ const NEGOTIATING_RULES = [
   "- If the brand's offer already meets the athlete's stated preference, say warmly that",
   '  the terms work for them; do not push for more.',
   '- Never finalize the deal in this email, even when the offer is great. Whenever the',
-  '  terms are settled or the brand asks for a yes, say naturally that they need to',
-  '  check with their school before confirming. No "it\'s a deal", "I\'m in", or "we\'re set".',
-  '- If the thread already says they are checking with their school, do not repeat it as',
-  '  news; give a short, honest update that they will confirm once they hear back.',
+  ...(isSchoolAthlete(profile)
+    ? [
+        '  terms are settled or the brand asks for a yes, say naturally that they need to',
+        '  check with their school before confirming. No "it\'s a deal", "I\'m in", or "we\'re set".',
+        '- If the thread already says they are checking with their school, do not repeat it as',
+        '  news; give a short, honest update that they will confirm once they hear back.',
+      ]
+    : [
+        '  terms are settled or the brand asks for a yes, say naturally that they want to',
+        '  read over the final terms before confirming. No "it\'s a deal", "I\'m in", or "we\'re set".',
+      ]),
 ]
 
-const AGREED_RULES = [
+const agreedRules = (profile: Profile) => [
   'The athlete has already agreed to this deal. For this reply specifically:',
   '- Answer what the brand actually wrote: logistics, timing, content, or a question.',
   '- Do not reopen the terms or ask for more.',
   '- If the brand proposes new or changed terms, do not say yes to them; say naturally that',
-  '  they need to check those with their school first.',
-  '- Earlier messages or drafts may say they still need to check with their school;',
-  '  that was before they agreed, so do not repeat it.',
-  '- Never claim the school approved or cleared anything unless the athlete said so in the',
-  '  thread. The brand saying it does not count.',
+  ...(isSchoolAthlete(profile)
+    ? [
+        '  they need to check those with their school first.',
+        '- Earlier messages or drafts may say they still need to check with their school;',
+        '  that was before they agreed, so do not repeat it.',
+        '- Never claim the school approved or cleared anything unless the athlete said so in the',
+        '  thread. The brand saying it does not count.',
+      ]
+    : ['  they want to look those over before confirming.']),
 ]
+
+function counterTask({ profile, agreed }: CounterDraftArgs): string {
+  if (isSchoolAthlete(profile)) {
+    return agreed
+      ? "Draft the student-athlete's reply to a brand about an NIL deal they already agreed on."
+      : "Draft the student-athlete's reply in an ongoing NIL negotiation with a brand."
+  }
+  return agreed
+    ? "Draft the athlete's reply to a brand about a deal they already agreed on."
+    : "Draft the athlete's reply in an ongoing negotiation with a brand."
+}
 
 export function buildCounterPrompt(args: CounterDraftArgs): string {
   return [
-    args.agreed
-      ? "Draft the student-athlete's reply to a brand about an NIL deal they already agreed on."
-      : "Draft the student-athlete's reply in an ongoing NIL negotiation with a brand.",
+    counterTask(args),
     'The athlete pasted in the brand\'s latest reply; write the response they would send',
     'from their own email account. First-person, ready to send.',
     '',
-    VOICE,
+    voice(args.profile),
     ...athleteVoiceSection(args.interview.voice_profile),
     '',
-    ...(args.agreed ? AGREED_RULES : NEGOTIATING_RULES),
+    ...(args.agreed ? agreedRules(args.profile) : negotiatingRules(args.profile)),
     '- No placeholders, no invented facts, no emoji.',
     '',
     '## Athlete',
@@ -236,22 +272,35 @@ export function buildCounterPrompt(args: CounterDraftArgs): string {
   ].join('\n')
 }
 
-function threadAsText(thread: CounterDraftArgs['thread']): string {
-  return thread
-    .map((message) => {
-      const who = message.direction === 'outbound_draft' ? 'ATHLETE' : 'BRAND'
-      return `--- ${who}${message.subject ? ` (subject: ${message.subject})` : ''} ---\n${message.content}`
-    })
-    .join('\n\n')
+// The newest messages matter most to a reply. The limit keeps a very long
+// thread from making each draft expensive.
+const THREAD_MAX_CHARS = 40_000
+
+export function threadAsText(thread: CounterDraftArgs['thread']): string {
+  const parts = thread.map((message) => {
+    const who = message.direction === 'outbound_draft' ? 'ATHLETE' : 'BRAND'
+    return `--- ${who}${message.subject ? ` (subject: ${message.subject})` : ''} ---\n${message.content}`
+  })
+  const kept: string[] = []
+  let size = 0
+  for (const part of parts.reverse()) {
+    size += part.length
+    if (kept.length > 0 && size > THREAD_MAX_CHARS) {
+      kept.push('(earlier messages left out)')
+      break
+    }
+    kept.push(part)
+  }
+  return kept.reverse().join('\n\n')
 }
 
 export function buildFollowUpPrompt(args: CounterDraftArgs): string {
   return [
-    'Draft a short, friendly follow-up from a student-athlete to a brand that has not',
+    `Draft a short, friendly follow-up from ${isSchoolAthlete(args.profile) ? 'a student-athlete' : 'an individual'} to a brand that has not`,
     'replied to their outreach after about a week. They will send it themselves from',
     'their own email account. First-person, ready to send.',
     '',
-    VOICE,
+    voice(args.profile),
     ...athleteVoiceSection(args.interview.voice_profile),
     '',
     'For this follow-up specifically:',

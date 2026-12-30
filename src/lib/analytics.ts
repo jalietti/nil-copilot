@@ -4,11 +4,12 @@ import type { HandoffMethod } from './validators/action-inputs'
 import { scrubAnalyticsProperties } from './observability/scrub'
 import { reportError } from './observability/sentry'
 
-// Pilot funnel events. Server-side only (no PostHog browser SDK, so no
+// Product funnel events. Server-side only (no PostHog browser SDK, so no
 // autocapture or session replay that could pick up form contents). The
 // distinct id is the athlete's uuid. Properties are ids, counts, enums, and
 // booleans — enforced by these types and again by scrubAnalyticsProperties.
 export interface AnalyticsEvents {
+  signed_up: Record<string, never>
   interview_completed: { first_time: boolean; voice_profile_generated: boolean }
   discovery_run_started: { run_id: string; kind: 'regular' | 'focused' }
   discovery_run_completed: {

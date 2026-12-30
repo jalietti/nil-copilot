@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Logo } from '@/components/ui'
 import { LEGAL_CONTACT_EMAIL, LEGAL_UPDATED_LABEL } from '@/lib/legal'
 
-// Shared chrome for the public Privacy Policy and Terms pages: readable
+// Shared chrome for the public policy pages: readable
 // single-column text, reachable signed in or out.
 export function LegalPage({ title, dek, children }: { title: string; dek?: string; children: ReactNode }) {
   return (
@@ -11,7 +11,7 @@ export function LegalPage({ title, dek, children }: { title: string; dek?: strin
       <header className="mx-auto max-w-[1080px] px-5 py-3 sm:px-8 sm:py-5">
         <Logo />
       </header>
-      <main className="mx-auto max-w-[1080px] px-5 pt-8 pb-20 sm:px-8 sm:pt-14">
+      <main id="main" className="mx-auto max-w-[1080px] px-5 pt-8 pb-20 sm:px-8 sm:pt-14">
         <div className="max-w-[65ch] border-t-2 border-ink pt-6">
           <h1 className="display text-[clamp(52px,10vw,96px)] text-balance">{title}</h1>
           {dek && (
@@ -59,6 +59,9 @@ export function LegalLinks() {
       </Link>
       <Link href="/terms" className="inline-flex min-h-11 items-center hover:text-ink">
         Terms
+      </Link>
+      <Link href="/accessibility" className="inline-flex min-h-11 items-center hover:text-ink">
+        Accessibility
       </Link>
     </nav>
   )

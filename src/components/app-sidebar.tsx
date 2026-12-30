@@ -161,11 +161,14 @@ function AccountMenu({
         ref={triggerRef}
         type="button"
         aria-expanded={open}
-        aria-label={`Account menu${name ? ` for ${name}` : ''}`}
         onClick={() => setOpen((o) => !o)}
         className="flex min-h-11 items-center gap-2.5 text-[14px] text-ink"
       >
-        <span className="grid size-8 shrink-0 place-items-center rounded-[9px] bg-ink text-xs font-semibold text-bg">
+        <span className="sr-only">Account menu{below && name ? ` for ${name}` : ''}</span>
+        <span
+          aria-hidden="true"
+          className="grid size-8 shrink-0 place-items-center rounded-[9px] bg-ink text-xs font-semibold text-bg"
+        >
           {initials}
         </span>
         {!below && (

@@ -1,5 +1,7 @@
 # NIL Copilot — Project Rules
 
+@AGENTS.md
+
 Planning docs: `docs/problem-framing-canvas.md`, `docs/storyboard.md`, `docs/tech-stack.md`.
 Read them before proposing architecture changes. The constraints below are settled
 decisions — do not re-derive, relitigate, or "improve" them.
@@ -35,10 +37,33 @@ decisions — do not re-derive, relitigate, or "improve" them.
   "not legal advice — talk to your DSO/international office" disclaimer). Never
   remove or bury this step.
 
+Read `docs/THREAT_MODEL.md` before changing auth, database policies, logging, or what
+is sent to another service.
+
 ## Quality bar
 
-**Solid:** tests for logic, plan multi-file changes, code review before each
-commit. The repo is public and has real pilot users.
+**Solid:** tests for logic, plan multi-file changes, one code review per branch,
+before it's pushed for a pull request. The app has real pilot users.
+
+## Visibility
+
+**Public:** anyone can read every file, commit message, issue and pull request.
+
+## Dev guide
+
+**No:** the README, `docs/tech-stack.md` and `docs/adr/` cover it.
+
+## Commands and layout
+
+- `npm test` (unit + database tests), `npm run lint`, `npm run build`. The suites that
+  need Docker, and what each one proves: `docs/testing.md`.
+- To run the app and check a change in it, use the `run-nil-copilot` skill.
+- `npm run test:e2e` and `npm run db:reset` wipe the local database back to the seed.
+- `src/app` routes and server actions · `src/components` shared UI · `src/lib` logic
+  and clients · `src/inngest` background jobs · `supabase/migrations` schema ·
+  `tests` every suite.
+- Work on a branch. Never push to `main`, and merge a pull request only when the
+  owner asks for that one.
 
 ## Stack (v1)
 

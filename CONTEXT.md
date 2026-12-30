@@ -5,16 +5,18 @@ decisions are in [`docs/adr/`](docs/adr/).
 
 ## People
 
-- **Athlete:** a student-athlete using the app. One `profiles` row per Supabase
+- **Athlete:** anyone using the app, whether or not they play a sport. One `profiles` row per Supabase
   Auth user. Always the sender and final approver of anything outbound ([ADR 1](docs/adr/0001-athlete-sends-outreach-via-mailto.md)).
-- **Owner:** the person running the pilot. Mints invite codes and reads
-  owner-only aggregate reports (`npm run pilot:report`, `npm run usage:report`).
+- **School athlete:** an athlete with a school on their profile. Only they get the
+  school, team and reporting steps, and drafts that mention their school.
+- **Owner:** the person running the app. Reads owner-only aggregate reports (`npm run pilot:report`, `npm run usage:report`).
 
 ## Onboarding
 
-- **Invite code:** sign-up is invite-only during the pilot. Codes live in
-  `invite_codes`, can be single-use, multi-use or unlimited, and can be revoked.
-  Minted with SQL or `npm run pilot:invites`; never readable by `anon`/`authenticated`.
+- **Invite code:** how the 2026 pilot limited sign-up. No longer checked; `invite_codes`
+  and `profiles.invite_code` remain as a record of it.
+- **Terms version:** which Terms and Privacy Policy someone agreed to, on their auth
+  user. Anyone on an older version is sent to `/agree` first (`src/lib/legal.ts`).
 - **Citizenship status:** asked early in onboarding (`us_citizen`,
   `permanent_resident`, `f1_visa`, `other_visa`, `prefer_not_to_say`).
   International athletes see real guidance on NIL income and visas, with a
@@ -62,12 +64,14 @@ decisions are in [`docs/adr/`](docs/adr/).
 - **"I sent it":** the athlete's confirmation that they sent a draft. Stamps
   `messages.sent_at`; a sent draft leaves the editor for good.
 - **Counter draft:** a drafted negotiation reply, generated from a pasted brand
-  reply and the athlete's deal preferences. It never accepts a deal outright: it says
-  the athlete needs to check with their school first. On an agreed deal it
+  reply and the athlete's deal preferences. It never accepts a deal outright: a
+  school athlete's says they need to check with their school first, anyone else's that
+  they want to read the final terms. On an agreed deal it
   answers the brand without reopening the terms.
 - **Compliance check:** the steps shown on a live deal ("Before you say yes", then
   "Before you start" once agreed): tell your school, check team conflicts, report
-  on NIL Go if Division I, label posts. Informational, never blocking, and always
+  on NIL Go if Division I, label posts. Without a school: get the terms in writing,
+  label posts. Informational, never blocking, and always
   below the visa reminder (`src/lib/deal-compliance.ts`).
 
 ## Server-only data
@@ -76,5 +80,6 @@ decisions are in [`docs/adr/`](docs/adr/).
   agreement, which contact email worked). Service-role only; may only *reorder*
   matches, never add off-interest ones ([ADR 4](docs/adr/0004-brand-outcomes-may-only-reorder-matches.md)).
 - **API usage:** every Anthropic and Tavily call, recorded per athlete and source
-  (`api_usage`). Daily caps on drafts and interviews are counted from it on the
-  server, never from client state; discovery caps are counted from `discovery_runs`.
+  (`api_usage`), for reports.
+- **Usage claim:** one unit of a daily limit, taken before a paid action (`usage_claims`).
+  Limits apply per athlete and site-wide (`src/lib/usage-guard.ts`).

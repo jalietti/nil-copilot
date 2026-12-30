@@ -4,6 +4,8 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { AuthShell, authInputClass } from '@/components/auth-shell'
+import { useCaptcha } from '@/components/captcha'
+import { CAPTCHA_FAILED } from '@/lib/auth-errors'
 import { Button, Field, Notice } from '@/components/ui'
 import { ArrowLeftIcon, ArrowRightIcon } from '@/components/icons'
 
@@ -12,6 +14,7 @@ export default function ForgotPasswordPage() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [sent, setSent] = useState(false)
+  const { captcha, captchaToken, waiting, reset } = useCaptcha()
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -20,12 +23,20 @@ export default function ForgotPasswordPage() {
     const supabase = createClient()
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${location.origin}/auth/callback?next=/reset-password`,
+      captchaToken,
     })
     setLoading(false)
     // Same message whether or not the account exists, so this can't be used
-    // to find out who has signed up. Only rate limits surface as errors.
+    // to find out who has signed up. Only rate limits and the bot check, which
+    // come before any lookup, surface as errors.
+    if (error?.code === 'captcha_failed') {
+      setError(CAPTCHA_FAILED)
+      reset()
+      return
+    }
     if (error && error.status === 429) {
       setError('Too many requests — wait a few minutes and try again.')
+      reset()
       return
     }
     setSent(true)
@@ -65,8 +76,9 @@ export default function ForgotPasswordPage() {
             className={authInputClass}
           />
         </Field>
+        {captcha}
         {error && <Notice tone="error">{error}</Notice>}
-        <Button type="submit" size="lg" disabled={loading} className="w-full">
+        <Button type="submit" size="lg" disabled={loading || waiting} className="w-full">
           {loading ? 'Sending…' : 'Send reset link'}
           {!loading && <ArrowRightIcon size={18} />}
         </Button>

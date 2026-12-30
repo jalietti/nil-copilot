@@ -13,7 +13,7 @@ bill, another set of keys, and another system to keep in sync with user identity
 
 Use Supabase for all of it:
 
-- **Auth:** Supabase Auth (email + password, email confirmation, invite-gated sign-up).
+- **Auth:** Supabase Auth (email + password, email confirmation, Turnstile bot check).
 - **Data and authorization:** Postgres with row-level security on every table
   that holds athlete data, and least-privilege grants (migration `0004`).
   The browser talks to the database directly through PostgREST, so RLS is the

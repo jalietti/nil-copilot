@@ -17,7 +17,7 @@ const PROMISES = [
   },
   {
     title: 'Visa guidance first',
-    body: 'International athletes get guidance up front, and a nudge to check with their DSO.',
+    body: 'If you’re in the US on a visa, you get guidance up front, before you pitch anyone.',
   },
 ]
 
@@ -40,7 +40,7 @@ export function AuthShell({
           <span className="display text-[22px] whitespace-nowrap lg:text-[26px]">NIL Copilot</span>
         </Link>
         <aside className="hidden lg:block">
-          <p className="serif text-[22px] text-band-muted">For student-athletes, by a student-athlete.</p>
+          <p className="serif text-[22px] text-band-muted">Made by athletes, for athletes. Open to anyone.</p>
           <p className="display mt-5 text-[clamp(72px,8vw,120px)] text-balance">
             We draft. <span className="text-band-accent">You send.</span>
           </p>
@@ -55,10 +55,10 @@ export function AuthShell({
             ))}
           </ul>
         </aside>
-        <p className="hidden text-sm text-band-muted lg:block">Invite-only pilot</p>
+        <p className="hidden text-sm text-band-muted lg:block">Free to use. No agent, no marketplace.</p>
       </header>
 
-      <main className="flex flex-col px-5 sm:px-8 lg:px-14">
+      <main id="main" className="flex flex-col px-5 sm:px-8 lg:px-14">
         <div className="mx-auto flex w-full max-w-[460px] flex-1 flex-col justify-center gap-8 py-10 sm:py-14">
           <div className="flex flex-col gap-4">
             <h1 className="display text-[clamp(44px,11vw,64px)] text-balance">{title}</h1>

@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
 // The core athlete flow in a real browser against the production build,
@@ -16,6 +17,16 @@ function watchCsp(page: Page): string[] {
     }
   })
   return violations
+}
+
+// Automated WCAG A/AA checks. They catch contrast, labels and structure, not
+// everything: keyboard and screen-reader use still needs a person.
+async function expectAccessible(page: Page) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze()
+  const summary = violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)
+  expect(summary, page.url()).toEqual([])
 }
 
 async function logIn(page: Page, email: string, password = SEED_PASSWORD) {
@@ -41,25 +52,21 @@ async function confirmationLink(email: string, atLeast = 1): Promise<string> {
   throw new Error(`No confirmation email for ${email}`)
 }
 
-test('new athlete: invite-gated signup, confirmation, visa step, interview with consent', async ({ page }) => {
+test('new athlete: signup, confirmation, visa step, interview with consent', async ({ page }) => {
   const csp = watchCsp(page)
   const email = `e2e-${Date.now()}@example.test`
 
   await page.goto('/signup')
-  await page.getByLabel('Invite code').fill('NOT-A-CODE')
+  await expectAccessible(page)
   await page.getByLabel('Email').fill(email)
   await page.getByLabel('Password').fill('e2e-password-123')
   await page.getByRole('checkbox', { name: /agree to the Terms/ }).check()
-  await page.getByRole('button', { name: 'Sign up' }).click()
-  await expect(page.getByText("That invite code isn't valid")).toBeVisible()
-
-  await page.getByLabel('Invite code').fill('localdev1')
   await page.getByRole('button', { name: 'Sign up' }).click()
   await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible()
   await confirmationLink(email)
 
   // Before confirming: logging in says to confirm, and a fresh email can be
-  // requested (no invite code needed — the account exists).
+  // requested.
   await page.goto('/login')
   await page.getByLabel('Email').fill(email)
   await page.getByLabel('Password').fill('e2e-password-123')
@@ -78,7 +85,10 @@ test('new athlete: invite-gated signup, confirmation, visa step, interview with 
   await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page.getByText('Name is required')).toBeVisible()
   await page.getByLabel('Full name').fill('Riley Test')
-  await page.getByLabel('School').fill('Test State University')
+  await expect(page.getByText('Pick one to continue')).toBeVisible()
+  await page.getByRole('radio', { name: 'Yes' }).check()
+  await expectAccessible(page)
+  await page.getByLabel('School', { exact: true }).fill('Test State University')
   await page.getByLabel('Sport', { exact: true }).fill('Swimming')
   await page.getByLabel('Instagram').fill('1.2k')
   await page.getByRole('button', { name: 'Continue' }).click()
@@ -89,6 +99,7 @@ test('new athlete: invite-gated signup, confirmation, visa step, interview with 
   await expect(page.getByText('NIL income on an F-1 visa needs real care')).toBeVisible()
   await expect(page.getByText('not legal or immigration advice')).toBeVisible()
   await expect(page.getByText('Anonymous brand-response outcomes')).toBeVisible()
+  await expectAccessible(page)
   await page.getByRole('button', { name: 'Continue' }).click()
 
   await page.getByLabel('What are you genuinely into?').fill('open water swimming, reef-safe sunscreen')
@@ -118,6 +129,8 @@ test('seeded athlete: follow-up prompt, draft, regenerate, edit, reply, counter,
   const csp = watchCsp(page)
   await logIn(page, 'maya@example.test')
 
+  await expectAccessible(page)
+
   // A deal sent a week ago with no reply logged gets the prompt.
   const prompt = page.getByRole('listitem').filter({ hasText: 'since you emailed Tidewater Sun' })
   await expect(prompt).toBeVisible()
@@ -135,6 +148,7 @@ test('seeded athlete: follow-up prompt, draft, regenerate, edit, reply, counter,
   const body = page.getByLabel('Body')
   await expect(body).toHaveValue(/E2E OUTREACH DRAFT/)
   await expect(page.getByText('Optional: if they write back')).toBeVisible()
+  await expectAccessible(page)
   await expect(page.getByText('Visa check')).toBeHidden()
   await expect(page.getByRole('heading', { name: /Before you/ })).toHaveCount(0)
   const gmail = page.getByRole('link', { name: 'Open in Gmail' })
@@ -240,5 +254,66 @@ test('seeded athlete: follow-up prompt, draft, regenerate, edit, reply, counter,
     page.getByRole('listitem').filter({ hasText: 'Tidewater Sun' }).getByText('Dead'),
   ).toBeVisible()
 
+  expect(csp).toEqual([])
+})
+
+test('someone who isn’t a school athlete: agrees to the terms, onboards without a school', async ({ page }) => {
+  const csp = watchCsp(page)
+  await page.goto('/login')
+  await page.getByLabel('Email').fill('new@example.test')
+  await page.getByLabel('Password').fill(SEED_PASSWORD)
+  await page.getByRole('button', { name: 'Log in' }).click()
+
+  // No version of the terms on record: nothing opens until they agree.
+  await page.waitForURL('**/agree')
+  await expectAccessible(page)
+  await page.goto('/brands')
+  await page.waitForURL('**/agree')
+  await page.getByRole('checkbox', { name: /agree to the Terms/ }).check()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await page.waitForURL('**/onboarding')
+
+  await page.getByLabel('Full name').fill('Sam Example')
+  await page.getByRole('radio', { name: 'No' }).check()
+  await expect(page.getByLabel('School', { exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Continue' }).click()
+  // The citizenship step is for everyone.
+  await expect(page.getByRole('heading', { name: 'Citizenship and visa' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled()
+  await page.getByRole('radio', { name: 'US citizen' }).check()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('heading', { name: "What you're into" })).toBeVisible()
+
+  expect(csp).toEqual([])
+})
+
+test('public pages: reachable signed out, accessible in light and dark, with a skip link', async ({ page, request }) => {
+  const csp = watchCsp(page)
+  for (const path of ['/', '/login', '/signup', '/forgot-password', '/privacy', '/terms', '/accessibility']) {
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme })
+      await page.goto(path)
+      expect(new URL(page.url()).pathname).toBe(path)
+      await expectAccessible(page)
+    }
+  }
+
+  await page.goto('/')
+  await page.keyboard.press('Tab')
+  const skip = page.getByRole('link', { name: 'Skip to main content' })
+  await expect(skip).toBeFocused()
+  await expect(skip).toHaveAttribute('href', '#main')
+  await expect(page.locator('main#main')).toHaveCount(1)
+
+  expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /deals/')
+  expect(await (await request.get('/sitemap.xml')).text()).toContain('/accessibility')
+  expect(await (await request.get('/.well-known/security.txt')).text()).toContain('Contact: mailto:')
+  const image = await page.locator('meta[property="og:image"]').getAttribute('content')
+  const preview = await request.get(new URL(image!).pathname)
+  expect(preview.headers()['content-type']).toBe('image/png')
+
+  const home = await request.get('/')
+  expect(home.headers()['x-powered-by']).toBeUndefined()
+  expect(home.headers()['cross-origin-opener-policy']).toBe('same-origin')
   expect(csp).toEqual([])
 })

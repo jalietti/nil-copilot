@@ -34,4 +34,13 @@ describe('onboardingSchema', () => {
     expect(onboardingSchema.safeParse({ ...valid, instagram_followers: 1.5 }).success).toBe(false)
     expect(onboardingSchema.safeParse({ ...valid, instagram_followers: null }).success).toBe(true)
   })
+
+  it('accepts someone who doesn’t play for a school', () => {
+    const noSchool = { ...valid, school: null, sport: null, division: null }
+    expect(onboardingSchema.safeParse(noSchool).success).toBe(true)
+  })
+
+  it('still needs a sport from a school athlete', () => {
+    expect(onboardingSchema.safeParse({ ...valid, sport: null }).success).toBe(false)
+  })
 })

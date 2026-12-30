@@ -293,8 +293,8 @@ export const discoverBrands = inngest.createFunction(
                 contact_checked_at: new Date().toISOString(),
                 source_urls: [candidate.url],
                 // Brands are visible to every athlete: never record the
-                // athlete's own search text here.
-                discovered_via: focus ? 'tavily:focused-search' : `tavily:${tag}`,
+                // athlete's own search text or interest tag here.
+                discovered_via: focus ? 'tavily:focused-search' : 'tavily:regular',
                 verified_at: new Date().toISOString(),
               },
               { onConflict: 'domain' },
