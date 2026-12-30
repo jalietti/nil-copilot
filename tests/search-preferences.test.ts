@@ -35,6 +35,14 @@ describe('values in discovery prompts (soft preference)', () => {
   })
 })
 
+describe('fit reason', () => {
+  it('asks for what matches, not a list of what is missing (athletes read it)', () => {
+    const prompt = buildEvaluationPrompt('https://x.test', 'page', { interests: ['rowing'], values: [] }, 'rowing')
+    expect(prompt).toContain('say what matches and stop there')
+    expect(prompt).toContain('never mention')
+  })
+})
+
 describe('values in drafts', () => {
   it('gives the drafter what matters to the athlete and their values', () => {
     const prompt = buildOutreachPrompt({

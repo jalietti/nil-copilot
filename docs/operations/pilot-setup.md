@@ -170,8 +170,8 @@ Vercel → project → **Settings → Environment Variables**. Scope each one to
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Step 8 |
 
 Leave unset: `RESEND_API_KEY` (not used by anything yet) and `COPILOT_MODEL`
-(only an override; the default model lives in `src/lib/anthropic.ts`, and
-setting it blank would break drafting).
+(only an override for writing, not brand search; both default models live in
+`src/lib/anthropic.ts`, and setting it blank would break drafting).
 
 Then **Deployments → Redeploy** (or push to `main`). The build must succeed.
 The `NEXT_PUBLIC_*` values are baked in at build time, so any change to them

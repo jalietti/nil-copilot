@@ -1,4 +1,4 @@
-import { createAnthropicClient, COPILOT_MAX_TOKENS, COPILOT_MODEL, responseText } from './anthropic'
+import { createAnthropicClient, COPILOT_MAX_TOKENS, DISCOVERY_MODEL, responseText } from './anthropic'
 import { tavilyExtractWithWww } from './tavily'
 import { contactPageLinks, extractEmails } from './contact-email'
 import { parseBrandEval, parseBrandMentions, type BrandEval, type BrandMention } from './discovery'
@@ -89,7 +89,7 @@ export async function extractBrandMentions(
 ): Promise<BrandMention[]> {
   const client = createAnthropicClient()
   const response = await client.messages.create({
-    model: COPILOT_MODEL,
+    model: DISCOVERY_MODEL,
     max_tokens: COPILOT_MAX_TOKENS,
     output_config: {
       format: {
@@ -147,6 +147,10 @@ export function buildEvaluationPrompt(
     ),
     `Category being researched: ${tag}`,
     '',
+    'The athlete reads fit_reason. For a good fit, say what matches and stop there: never mention',
+    'what is missing (interests or values the brand doesn\'t show, contact details) or the page itself.',
+    'For a poor fit, say why.',
+    '',
     'Only report a contact email that literally appears in the content below.',
     `Website: ${url}`,
     '--- page content ---',
@@ -166,7 +170,7 @@ export async function evaluateCandidate(
 
   const client = createAnthropicClient()
   const response = await client.messages.create({
-    model: COPILOT_MODEL,
+    model: DISCOVERY_MODEL,
     max_tokens: COPILOT_MAX_TOKENS,
     output_config: {
       format: {
@@ -191,7 +195,7 @@ export async function evaluateCandidate(
             },
             fit_reason: {
               type: 'string',
-              description: 'One or two sentences on why this brand fits (or not) the athlete',
+              description: 'One or two sentences. Good fit: only what matches, nothing missing. Poor fit: why not.',
             },
             good_fit: { type: 'boolean' },
           },
