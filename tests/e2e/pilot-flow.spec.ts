@@ -108,7 +108,10 @@ test('new athlete: signup, confirmation, visa step, interview with consent', asy
   await expect(page.getByText('How your answers are used')).toBeVisible()
   await page.getByRole('button', { name: 'Finish and find brands' }).click()
   await page.waitForURL('**/brands')
-  await expect(page.getByRole('button', { name: 'Find more brands' })).toBeVisible()
+  // Finishing starts the first search. The job runner isn't running in this
+  // suite, so the attempt shows up as a search that failed to start.
+  await expect(page.getByText('That search hit a problem')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Find brands' })).toBeVisible()
 
   // Values pre-filled from the interview; editable in the Tune search drawer.
   await page.getByRole('button', { name: 'Tune search' }).click()
@@ -148,7 +151,11 @@ test('seeded athlete: follow-up prompt, draft, regenerate, edit, reply, counter,
   await page.getByRole('button', { name: 'Draft outreach email' }).click()
   const body = page.getByLabel('Body')
   await expect(body).toHaveValue(/E2E OUTREACH DRAFT/)
-  await expect(page.getByText('Optional: if they write back')).toBeVisible()
+  // Before anything is sent, nothing on the page says or assumes it was.
+  await expect(page.getByText('Send outreach', { exact: true }).first()).toBeVisible()
+  await expect(page.getByText('Outreach sent')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Paste a new reply' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Email sent' })).toHaveCount(0)
   await expectAccessible(page)
   await expect(page.getByText('Visa check')).toBeHidden()
   await expect(page.getByRole('heading', { name: /Before you/ })).toHaveCount(0)
@@ -173,8 +180,18 @@ test('seeded athlete: follow-up prompt, draft, regenerate, edit, reply, counter,
   await expect(mailto).toHaveAttribute('href', /My%20own%20words/)
 
   // Sent -> reply pasted -> counter drafted.
-  // Only the athlete's own "I sent it" marks it sent; then the peak moment.
-  await page.getByRole('button', { name: 'I sent it' }).click()
+  // Opening the email puts "Email sent" front and center, and it's still there
+  // after a reload (phones often drop the page while the mail app is open).
+  const [gmailTab] = await Promise.all([page.waitForEvent('popup'), gmail.click()])
+  await gmailTab.close()
+  const emailSent = page.getByRole('button', { name: 'Email sent' })
+  await expect(emailSent).toBeInViewport()
+  await page.reload()
+  await expect(emailSent).toBeVisible()
+  await expect(body).toHaveValue('My own words for Glass Reef.')
+  await expectAccessible(page)
+  // Only the athlete's own tap marks it sent; then the peak moment.
+  await emailSent.click()
   await expect(page.getByRole('heading', { name: 'Sent. Nice work.' })).toBeVisible()
   await expect(page.getByText('Waiting', { exact: true })).toBeVisible()
   // After a reload the sent draft is history, not an editable draft.
@@ -195,13 +212,14 @@ test('seeded athlete: follow-up prompt, draft, regenerate, edit, reply, counter,
   await expect(page.getByLabel('Body')).toHaveValue(/E2E COUNTER DRAFT/)
   await expect(page.getByText('Negotiating', { exact: true })).toBeVisible()
   // A counter sent mid-negotiation (status stays negotiating) also leaves
-  // the editor for good — the original bug.
-  await page.getByRole('button', { name: 'I sent it' }).click()
+  // the editor for good — the original bug. Someone who sent it another way
+  // doesn't have to open it from here first.
+  await page.getByRole('button', { name: 'I already sent it' }).click()
   await expect(page.getByRole('heading', { name: 'Sent. Nice work.' })).toBeVisible()
   await page.reload()
   await expect(page.getByRole('heading', { name: /^Sent\. Waiting on / })).toBeVisible()
   await expect(page.getByLabel('Body')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'I sent it' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /sent/i })).toHaveCount(0)
   // Maya is on an F-1 visa: once a deal is live, the DSO reminder shows.
   await expect(page.getByText('Visa check')).toBeVisible()
   await expect(page.getByText(/check it with your Designated School Official/)).toBeVisible()

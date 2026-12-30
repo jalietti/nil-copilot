@@ -93,10 +93,15 @@ describe('pasteMode', () => {
     expect(pasteMode([], 'draft', false)).toBe('hidden')
   })
 
-  it('is folded for an unsent first draft, so a reply can still be pasted', () => {
+  it('is hidden until the first email is marked sent', () => {
+    expect(pasteMode([msg('a', 'outbound_draft')], 'draft', false)).toBe('hidden')
+  })
+
+  // These deals have no "Email sent" step left in their way, so a reply to an
+  // email the athlete never marked must still have somewhere to go.
+  it.each(['agreed', 'dead'] as const)('stays reachable on a %s deal never marked sent', (status) => {
     const thread = [msg('a', 'outbound_draft')]
-    expect(pasteMode(thread, 'draft', false)).toBe('folded')
-    expect(pasteMode(thread, 'draft', true)).toBe('open')
+    expect(pasteMode(thread, status, false)).toBe('folded')
     expect(isUnsentFirstDraft(thread)).toBe(true)
   })
 
