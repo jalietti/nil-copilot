@@ -182,13 +182,19 @@ test('seeded athlete: follow-up prompt, draft, regenerate, edit, reply, counter,
   // Sent -> reply pasted -> counter drafted.
   // Opening the email puts "Email sent" front and center, and it's still there
   // after a reload (phones often drop the page while the mail app is open).
-  const [gmailTab] = await Promise.all([page.waitForEvent('popup'), gmail.click()])
-  await gmailTab.close()
+  // A double tap must not land on it and mark an unsent email as sent.
+  const desktop = page.viewportSize()!
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.getByRole('link', { name: 'Open in my email' }).dblclick()
   const emailSent = page.getByRole('button', { name: 'Email sent' })
-  await expect(emailSent).toBeInViewport()
+  await expect(emailSent).toBeInViewport({ ratio: 1 })
+  await expect(page.getByText('Draft ready', { exact: true })).toBeVisible()
+  await page.setViewportSize(desktop)
   await page.reload()
-  await expect(emailSent).toBeVisible()
+  await expect(emailSent).toBeInViewport({ ratio: 1 })
   await expect(body).toHaveValue('My own words for Glass Reef.')
+  // Colors are checked at rest, not midway through the buttons' 150ms fade.
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)))
   await expectAccessible(page)
   // Only the athlete's own tap marks it sent; then the peak moment.
   await emailSent.click()

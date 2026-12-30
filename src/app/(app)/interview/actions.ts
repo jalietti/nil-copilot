@@ -11,6 +11,7 @@ import { claimDailyAllowance } from '@/lib/usage-guard'
 import { track } from '@/lib/analytics'
 import { reportError } from '@/lib/observability/sentry'
 import { saveFailed } from '@/lib/action-errors'
+import { startDiscovery } from '../brands/actions'
 
 export interface InterviewActionResult {
   error?: string
@@ -84,5 +85,8 @@ export async function submitInterview(raw: unknown): Promise<InterviewActionResu
       first_time: !existing,
       voice_profile_generated: voiceProfile !== null,
     }))
+  // Only the first time: every search costs money and uses one of the day's runs.
+  // If it can't start, Brands shows what happened and a button to try again.
+  if (!existing) await startDiscovery()
   redirect('/brands')
 }

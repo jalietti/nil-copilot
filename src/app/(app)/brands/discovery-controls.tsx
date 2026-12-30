@@ -16,9 +16,10 @@ interface Props {
   className?: string
   // Computed server-side: queued/running and not stale.
   inFlight: boolean
+  hasMatches: boolean
 }
 
-export function DiscoveryControls({ inFlight, className }: Props) {
+export function DiscoveryControls({ inFlight, hasMatches, className }: Props) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
@@ -48,7 +49,7 @@ export function DiscoveryControls({ inFlight, className }: Props) {
     <>
       <Button className={className} onClick={handleClick} disabled={pending || inFlight}>
         {!inFlight && <PlusIcon size={18} />}
-        {inFlight ? 'Researching…' : pending ? 'Starting…' : 'Find more brands'}
+        {inFlight ? 'Researching…' : pending ? 'Starting…' : hasMatches ? 'Find more brands' : 'Find brands'}
       </Button>
       {error &&
         errorSlot &&

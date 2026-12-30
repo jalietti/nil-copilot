@@ -47,6 +47,13 @@ export interface DealStep {
 
 const PROGRESS_LABELS = ['Outreach sent', 'They replied', 'Negotiate', 'Agreed'] as const
 
+// "Outreach sent" on an unsent draft reads as if it already went out, so the
+// current step says what's left to do instead.
+const CURRENT_LABELS: Partial<Record<DealStatus, string>> = {
+  draft: 'Send outreach',
+  sent: 'Waiting for a reply',
+}
+
 const PROGRESS_INDEX: Record<'draft' | 'sent' | 'reply_received' | 'negotiating', number> = {
   draft: 0,
   sent: 1,
@@ -63,7 +70,7 @@ export function dealProgress(status: DealStatus): DealStep[] {
   }
   const current = PROGRESS_INDEX[status]
   return PROGRESS_LABELS.map((label, i) => ({
-    label,
+    label: i === current ? (CURRENT_LABELS[status] ?? label) : label,
     state: i < current ? 'done' : i === current ? 'current' : 'next',
   }))
 }

@@ -121,7 +121,11 @@ export default async function BrandsPage({
                 whatMatters={whatMatters}
                 focusDisabled={inFlight}
               />
-              <DiscoveryControls inFlight={inFlight} className="flex-1 md:flex-none" />
+              <DiscoveryControls
+                inFlight={inFlight}
+                hasMatches={matchList.length > 0}
+                className="flex-1 md:flex-none"
+              />
             </div>
           </div>
           <p className="mt-7 border-t border-ink pt-3.5 text-[13px] text-muted md:text-sm">
@@ -138,9 +142,13 @@ export default async function BrandsPage({
             ) : (
               'Scouting from your interview'
             )}
-            {' · '}
-            <span className="tabular-nums">{matchList.length}</span> match
-            {matchList.length === 1 ? '' : 'es'}, newest first
+            {matchList.length > 0 && (
+              <>
+                {' · '}
+                <span className="tabular-nums">{matchList.length}</span> match
+                {matchList.length === 1 ? '' : 'es'}, newest first
+              </>
+            )}
           </p>
         </header>
 
@@ -158,7 +166,7 @@ export default async function BrandsPage({
       {matchList.length === 0 && !inFlight ? (
         <div className={`flex flex-col gap-2 p-6 ${cardClass}`}>
           <p className="text-[15px] text-muted">
-            Your copilot is ready. Hit Find more brands and it researches the live web for brands
+            Your copilot is ready. Hit Find brands and it researches the live web for brands
             that fit you. It takes a few minutes, and you can leave while it works.
           </p>
         </div>

@@ -2,7 +2,7 @@ import { isPastAgreement } from './deal-stage'
 import type { DealStatus, Message } from './supabase/types'
 
 // The dashboard's "did you hear back?" prompt. Driven only by what the athlete
-// has logged in the app (their "I sent it" clicks and pasted replies) — there
+// has logged in the app (their "Email sent" clicks and pasted replies) — there
 // is no inbox access, ever.
 
 export const FOLLOW_UP_AFTER_MS = 5 * 24 * 60 * 60 * 1000

@@ -61,7 +61,7 @@ decisions are in [`docs/adr/`](docs/adr/).
 - **Handoff:** getting a draft into the athlete's own email: a prefilled Gmail
   compose link (primary on desktop), a `mailto:` link (primary on phones), or
   copy-to-clipboard. The app never sends outreach itself.
-- **"I sent it":** the athlete's confirmation that they sent a draft. Stamps
+- **"Email sent":** the athlete's confirmation that they sent a draft. Stamps
   `messages.sent_at`; a sent draft leaves the editor for good.
 - **Counter draft:** a drafted negotiation reply, generated from a pasted brand
   reply and the athlete's deal preferences. It never accepts a deal outright: a

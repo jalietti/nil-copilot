@@ -2,7 +2,7 @@ import type { DealStatus, Message } from './supabase/types'
 
 // Which message on a deal is the athlete's live draft. A draft stops being
 // editable once the athlete confirms they sent it from their own email
-// client ("I sent it" stamps sent_at) — the app never sends anything itself.
+// client ("Email sent" stamps sent_at) — the app never sends anything itself.
 
 type ThreadMessage = Pick<Message, 'id' | 'direction' | 'sent_at'>
 
@@ -16,21 +16,20 @@ export function activeDraft<T extends ThreadMessage>(messages: T[]): T | null {
   return last && last.direction === 'outbound_draft' && last.sent_at === null ? last : null
 }
 
-// "I sent it" only applies to the live draft — not an earlier draft, an
+// "Email sent" only applies to the live draft — not an earlier draft, an
 // already-sent one (double click / stale tab), or a pasted brand reply.
 export function canMarkSent(messages: ThreadMessage[], messageId: string): boolean {
   return activeDraft(messages)?.id === messageId
 }
 
 // How the "paste their reply" control shows on a deal.
-// - hidden: nothing exists to reply to yet (no messages at all).
+// - hidden: nothing exists to reply to yet: no messages, or a first email not
+//   marked sent. Marking it sent is the next move, and that opens the box.
 // - open: the athlete's last email is sent and the deal is still live, so
 //   waiting on the brand's reply is the whole page; or they asked to paste.
 // - folded: something else is the next move (editing a draft, drafting a
 //   response, or a deal that's agreed or over), so paste sits behind a text
-//   button. This includes a first email still marked unsent: the athlete may
-//   have sent it from their own client without tapping "I sent it", and must
-//   not be locked out.
+//   button.
 export type PasteMode = 'hidden' | 'folded' | 'open'
 
 const FINISHED: readonly DealStatus[] = ['agreed', 'closed', 'dead']
@@ -45,7 +44,7 @@ export function pasteMode(
   status: DealStatus,
   pasteRequested: boolean,
 ): PasteMode {
-  if (messages.length === 0) return 'hidden'
+  if (messages.length === 0 || (status === 'draft' && isUnsentFirstDraft(messages))) return 'hidden'
   if (pasteRequested || isWaitingOnBrand(messages, status)) return 'open'
   return 'folded'
 }
