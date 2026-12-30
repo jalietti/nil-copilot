@@ -1,4 +1,8 @@
-# NIL Copilot — Project Rules
+# Rookie Pitch — Project Rules
+
+Called NIL Copilot until 2026-12-30. The GitHub repo, the Vercel, Supabase and Inngest
+projects, the local seed password and the skill names keep the old name on purpose:
+renaming them would break links or disconnect services.
 
 @AGENTS.md
 

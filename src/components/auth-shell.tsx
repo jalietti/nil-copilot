@@ -37,7 +37,7 @@ export function AuthShell({
     <div className="grid min-h-screen bg-bg lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <header className="bg-band px-5 py-2 text-band-ink sm:px-8 lg:flex lg:flex-col lg:justify-between lg:px-14 lg:py-10">
         <Link href="/" className="flex min-h-11 items-center text-band-ink no-underline">
-          <span className="display text-[22px] whitespace-nowrap lg:text-[26px]">NIL Copilot</span>
+          <span className="display text-[22px] whitespace-nowrap lg:text-[26px]">Rookie Pitch</span>
         </Link>
         <aside className="hidden lg:block">
           <p className="serif text-[22px] text-band-muted">Made by athletes, for athletes. Open to anyone.</p>

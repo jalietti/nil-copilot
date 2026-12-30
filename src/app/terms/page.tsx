@@ -3,12 +3,12 @@ import Link from 'next/link'
 import { ContactEmail, LegalLead, LegalPage, LegalSection } from '@/components/legal-page'
 import { LEGAL_NAME, MINIMUM_AGE } from '@/lib/legal'
 
-export const metadata: Metadata = { title: 'Terms of Service · NIL Copilot' }
+export const metadata: Metadata = { title: 'Terms of Service · Rookie Pitch' }
 
 // Bump LEGAL_VERSION in src/lib/legal.ts when these change materially.
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of Service" dek="The ground rules for using NIL Copilot.">
+    <LegalPage title="Terms of Service" dek="The ground rules for using Rookie Pitch.">
       <LegalLead>
         These terms are an agreement between you and {LEGAL_NAME} (“we”, “us”). By creating an account or
         using {LEGAL_NAME}, you agree to them and to our{' '}
@@ -20,16 +20,17 @@ export default function TermsPage() {
 
       <LegalSection title="Who can use it">
         <p>
-          You must be at least {MINIMUM_AGE} and able to agree to these terms. You don’t have to be an athlete.
+          You must be at least {MINIMUM_AGE} and able to agree to these terms. You don’t have to be an athlete.{' '}
           {LEGAL_NAME} is built for people in the United States. One account per person; keep your login to
           yourself, and you’re responsible for activity on your account.
         </p>
       </LegalSection>
 
-      <LegalSection title="What NIL Copilot is, and isn’t">
+      <LegalSection title="What Rookie Pitch is, and isn’t">
         <p>
-          {LEGAL_NAME} is a copilot. It suggests brands and drafts emails; <strong>you</strong> decide what to
-          send and send it yourself from your own email. We never contact brands for you.
+          {LEGAL_NAME} (called NIL Copilot until December 2026) is a copilot. It suggests brands and drafts
+          emails; <strong>you</strong> decide what to send and send it yourself from your own email. We never
+          contact brands for you.
         </p>
         <ul>
           <li>

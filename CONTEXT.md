@@ -1,4 +1,4 @@
-# NIL Copilot: domain glossary
+# Rookie Pitch: domain glossary
 
 The words this codebase uses, what they mean, and where they live. Settled
 decisions are in [`docs/adr/`](docs/adr/).

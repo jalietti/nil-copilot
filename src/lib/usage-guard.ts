@@ -51,7 +51,7 @@ export const GLOBAL_CAP_MESSAGES: Record<CappedSource, string> = {
   discovery: 'We’ve hit today’s search limit for everyone. Your answers are saved. Come back tomorrow and run it then.',
 }
 
-export const CHECK_FAILED = 
+export const CHECK_FAILED =
   'Something went wrong on our side before this could start. Stay on this page, give it a minute and try again.'
 
 // Either real demand or abuse; the owner should hear about both. Once an hour
