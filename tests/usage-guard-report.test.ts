@@ -6,11 +6,11 @@ vi.mock('@/lib/supabase/admin', () => ({
   createAdminClient: () => ({ rpc: async () => ({ data: 'global_cap', error: null }) }),
 }))
 
-const { GLOBAL_CAP_MESSAGE, claimDailyAllowance } = await import('@/lib/usage-guard')
+const { GLOBAL_CAP_MESSAGES, claimDailyAllowance } = await import('@/lib/usage-guard')
 
 it('reports a reached site-wide limit once an hour, not once per refusal', async () => {
   vi.useFakeTimers()
-  for (let i = 0; i < 5; i++) expect(await claimDailyAllowance('draft', 'a')).toBe(GLOBAL_CAP_MESSAGE)
+  for (let i = 0; i < 5; i++) expect(await claimDailyAllowance('draft', 'a')).toBe(GLOBAL_CAP_MESSAGES.draft)
   expect(report).toHaveBeenCalledTimes(1)
   vi.advanceTimersByTime(61 * 60 * 1000)
   await claimDailyAllowance('draft', 'a')

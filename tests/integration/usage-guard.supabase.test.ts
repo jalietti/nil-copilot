@@ -20,7 +20,7 @@ process.env.SUPABASE_SERVICE_ROLE_KEY = serviceKey
 process.env.GLOBAL_DAILY_DRAFTS = '999999'
 process.env.GLOBAL_DAILY_INTERVIEWS = '999999'
 
-const { ATHLETE_DAILY_CAPS, GLOBAL_CAP_MESSAGE, USAGE_CAP_MESSAGES, claimDailyAllowance } = await import(
+const { ATHLETE_DAILY_CAPS, GLOBAL_CAP_MESSAGES, USAGE_CAP_MESSAGES, claimDailyAllowance } = await import(
   '@/lib/usage-guard'
 )
 
@@ -59,6 +59,6 @@ describe('claimDailyAllowance against the real database', () => {
 
   it('stops everyone once the site-wide limit is reached', async () => {
     process.env.GLOBAL_DAILY_DRAFTS = '0'
-    expect(await claimDailyAllowance('draft', await createAthlete())).toBe(GLOBAL_CAP_MESSAGE)
+    expect(await claimDailyAllowance('draft', await createAthlete())).toBe(GLOBAL_CAP_MESSAGES.draft)
   })
 })
