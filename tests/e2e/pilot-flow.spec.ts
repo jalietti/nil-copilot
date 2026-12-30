@@ -290,9 +290,22 @@ test('two-step login: turn it on, need a code to get back in, turn it off', asyn
   await phone.getByRole('button', { name: 'Continue' }).click()
   await phone.waitForURL('**/account')
 
+  // Another device waits at the code page while two-step login is turned off
+  // (support does the same for a lost phone): any code now lets it carry on.
+  const laptop = await (await browser.newContext()).newPage()
+  await laptop.goto('/login')
+  await laptop.getByLabel('Email').fill('maya@example.test')
+  await laptop.getByLabel('Password').fill(SEED_PASSWORD)
+  await laptop.getByRole('button', { name: 'Log in' }).click()
+  await laptop.waitForURL('**/verify?**')
+
   await phone.getByRole('button', { name: 'Turn off two-step login' }).click()
   await phone.getByRole('button', { name: 'Yes, turn it off' }).click()
   await expect(phone.getByRole('button', { name: 'Turn on two-step login' })).toBeVisible()
+  await laptop.getByLabel('Six-digit code').fill('123456')
+  await laptop.getByRole('button', { name: 'Continue' }).click()
+  await laptop.waitForURL('**/dashboard')
+  await laptop.context().close()
   await phone.context().close()
   expect(csp).toEqual([])
 })

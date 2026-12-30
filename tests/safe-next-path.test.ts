@@ -8,7 +8,7 @@ describe('safeNextPath', () => {
   })
 
   it('falls back to onboarding for missing or off-site targets', () => {
-    for (const bad of [null, '', 'https://evil.test', '//evil.test', '/\\evil.test', 'reset-password']) {
+    for (const bad of [null, '', 'https://evil.test', '//evil.test', '/\\evil.test', '/\t/evil.test', '/\n/evil.test', 'reset-password']) {
       expect(safeNextPath(bad)).toBe('/onboarding')
     }
   })

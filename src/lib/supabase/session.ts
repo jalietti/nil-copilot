@@ -54,7 +54,11 @@ export async function updateSession(
   if (user && pathname !== VERIFY_PATH && !isPublicPath(pathname)) {
     const { data } = await supabase.auth.getSession()
     if (needsSecondStep(user, data.session?.access_token)) {
-      return NextResponse.redirect(new URL(verifyPath(pathname, search), request.url))
+      const redirect = NextResponse.redirect(new URL(verifyPath(pathname, search), request.url))
+      // getUser() may have just refreshed the session. Dropping the new cookies
+      // would sign them out.
+      response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie))
+      return redirect
     }
   }
 
