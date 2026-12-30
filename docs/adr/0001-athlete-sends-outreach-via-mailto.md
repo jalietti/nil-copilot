@@ -35,7 +35,7 @@ the athlete pastes the brand's reply into the deal thread.
   the strongest available claim that the athlete is the one communicating.
 - Zero setup and zero trust ask: no OAuth consent screen, no Google security review.
 - The app can't know an email was actually sent, so the athlete marks it sent
-  ("I sent it"), which stamps the draft (`messages.sent_at`) and locks it.
+  ("Email sent"), which stamps the draft (`messages.sent_at`) and locks it.
 - `buildMailtoUrl` (`src/lib/mailto.ts`) has to follow RFC 6068 exactly (CRLF
   line breaks, `%20` not `+`), because every mail client parses the link differently.
 - Revisit only if legal review clears send-on-behalf **and** there is a concrete

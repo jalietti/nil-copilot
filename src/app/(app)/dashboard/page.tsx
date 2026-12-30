@@ -96,7 +96,7 @@ export default async function DashboardPage() {
           href="/brands"
           className="inline-flex min-h-11 items-center text-[15px] font-medium text-ink underline decoration-line underline-offset-[5px] hover:text-accent-text hover:decoration-accent-text"
         >
-          Find more brands
+          {deals.length > 0 ? 'Find more brands' : 'Find brands'}
         </Link>
       </header>
 

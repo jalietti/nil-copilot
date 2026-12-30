@@ -1,11 +1,12 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState, useSyncExternalStore, useTransition } from 'react'
 import Link from 'next/link'
 import { draftKind } from '@/lib/draft-kind'
 import { dealComplianceCheck } from '@/lib/deal-compliance'
 import { isPastAgreement } from '@/lib/deal-stage'
-import { activeDraft as liveDraft, isWaitingOnBrand } from '@/lib/deal-thread'
+import { isHandedOff, subscribeHandoff } from '@/lib/draft-handoff'
+import { activeDraft as liveDraft, draftVersionKey, isWaitingOnBrand } from '@/lib/deal-thread'
 import type { DealStatus, Message } from '@/lib/supabase/types'
 import type { DealVisaReminder } from '@/lib/visa-guidance'
 import { BrandMark, Notice, StageChip, sheetClass } from '@/components/ui'
@@ -65,6 +66,12 @@ export function DealThread({
   const activeDraft = dealStatus === 'dead' ? null : liveDraft(messages)
   const priorMessages = activeDraft ? messages.slice(0, -1) : messages
   const editing = activeDraft !== null && !justSent
+  // The server can't know, so the first paint assumes it hasn't been opened.
+  const handedOff = useSyncExternalStore(
+    subscribeHandoff,
+    () => activeDraft !== null && isHandedOff(draftVersionKey(activeDraft)),
+    () => false,
+  )
   const compliance = dealComplianceCheck(dealStatus, schoolAthlete)
 
   function run(action: () => Promise<ActionResult>) {
@@ -78,7 +85,7 @@ export function DealThread({
   return (
     // Phones get extra bottom room while editing so the pinned action bar
     // never covers the end of the draft.
-    <div className={`flex max-w-[1120px] flex-col ${editing ? 'max-md:pb-40' : ''}`}>
+    <div className={`flex max-w-[1120px] flex-col ${editing ? (handedOff ? 'max-md:pb-64' : 'max-md:pb-40') : ''}`}>
       <Link
         href="/dashboard"
         className="-mt-1 inline-flex h-11 items-center gap-1.5 self-start text-sm font-semibold text-ink hover:text-accent-text md:font-medium md:text-muted"
@@ -144,12 +151,13 @@ export function DealThread({
             <SentMoment brandName={brandName} followUpClock={dealStatus === 'sent'} celebrate />
           ) : activeDraft ? (
             <DraftEditor
-              key={`${activeDraft.id}:${activeDraft.previous_versions.length}`}
+              key={draftVersionKey(activeDraft)}
               dealId={dealId}
               draft={activeDraft}
               contactEmail={contactEmail}
               kind={draftKind(messages.slice(0, -1))}
               agreed={isPastAgreement(dealStatus)}
+              handedOff={handedOff}
               pending={pending}
               run={run}
               onSent={() => setSentDraftId(activeDraft.id)}
@@ -170,7 +178,7 @@ export function DealThread({
             <StillTalkingState brandName={brandName} />
           )}
           <div className="mt-6 border-t border-line pt-5 empty:hidden">
-            {/* A new message, or "I sent it" stamping the draft, resets the
+            {/* A new message, or "Email sent" stamping the draft, resets the
                 box, so a paste opened under one state never lingers (or keeps
                 a dead Cancel) in the next. */}
             <ReplyPaste

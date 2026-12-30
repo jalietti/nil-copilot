@@ -56,7 +56,7 @@ export default async function AccountPage() {
           </p>
         </div>
         <InterviewForm
-          submitLabel="Save and find brands"
+          submitLabel="Save and see brands"
           initial={
             interview
               ? {

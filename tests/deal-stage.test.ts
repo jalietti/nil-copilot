@@ -69,12 +69,19 @@ describe('dealProgress', () => {
   })
 
   it('keeps the canonical step labels in order', () => {
-    expect(dealProgress('draft').map((s) => s.label)).toEqual([
+    expect(dealProgress('agreed').map((s) => s.label)).toEqual([
       'Outreach sent',
       'They replied',
       'Negotiate',
       'Agreed',
     ])
+  })
+
+  it('names the current step by what is left to do, never as already done', () => {
+    const current = (status: 'draft' | 'sent') =>
+      dealProgress(status).find((s) => s.state === 'current')?.label
+    expect(current('draft')).toBe('Send outreach')
+    expect(current('sent')).toBe('Waiting for a reply')
   })
 })
 

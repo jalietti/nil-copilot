@@ -202,7 +202,7 @@ function SavedLine() {
 // Single-page edit mode used on the Account page.
 export function InterviewForm({
   initial,
-  submitLabel = 'Save and find brands',
+  submitLabel = 'Save and see brands',
 }: {
   initial?: InterviewInitial
   submitLabel?: string

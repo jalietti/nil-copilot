@@ -12,7 +12,7 @@ const FOLLOW_UP_DAYS = Math.round(FOLLOW_UP_AFTER_MS / (24 * 60 * 60 * 1000))
 // The "did you hear back?" clock only starts when markSent moves the deal to
 // `sent` (first outreach or a follow-up); a counter sent mid-negotiation
 // doesn't start it, so don't promise a check-in then.
-// `celebrate` is the moment right after "I sent it"; on a later visit the
+// `celebrate` is the moment right after "Email sent"; on a later visit the
 // same panel is the resting state, without the animation.
 export function SentMoment({
   brandName,

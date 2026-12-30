@@ -77,7 +77,7 @@ export function DiscoveryStatus({
   }
 
   if (latestRun?.status === 'failed') {
-    return <Notice tone="error">That search hit a problem. Try Find more brands again.</Notice>
+    return <Notice tone="error">That search hit a problem. Try searching again.</Notice>
   }
 
   if (latestRun?.status === 'completed' && latestRun.finished_at) {

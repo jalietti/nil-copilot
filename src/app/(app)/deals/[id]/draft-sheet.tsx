@@ -1,13 +1,15 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { buildGmailComposeUrl, buildMailtoUrl } from '@/lib/mailto'
+import { draftVersionKey } from '@/lib/deal-thread'
+import { clearHandedOff, isHandedOff, markHandedOff } from '@/lib/draft-handoff'
 import type { DraftKind } from '@/lib/draft-kind'
 import type { Message } from '@/lib/supabase/types'
 import type { HandoffMethod } from '@/lib/validators/action-inputs'
 import { Button, Notice, buttonClass } from '@/components/ui'
-import { MailIcon, RefreshIcon } from '@/components/icons'
+import { CheckIcon, MailIcon, RefreshIcon } from '@/components/icons'
 import { markSent, recordDraftHandoff, regenerateDraft, saveDraftEdits } from './actions'
 import { CopyButton } from './copy-button'
 import type { RunAction } from './deal-types'
@@ -27,12 +29,14 @@ interface DraftEditorProps {
   contactEmail: string | null
   kind: DraftKind
   agreed: boolean
+  // They've opened (or copied) this draft, so "did you send it?" is the question.
+  handedOff: boolean
   pending: boolean
   run: RunAction
   onSent: () => void
 }
 
-// The one raised sheet. On phones the handoff buttons and "I sent it" live in
+// The one raised sheet. On phones the handoff buttons and "Email sent" live in
 // a frosted bar pinned above the tab bar; from md up the same elements flow
 // into the sheet footer (`md:contents` lets them join its flex row).
 //
@@ -41,30 +45,64 @@ interface DraftEditorProps {
 // link is unreliable there. Desktops lead with Gmail compose, because there
 // mailto opens a desktop mail app most athletes never set up. Copy covers
 // every other provider on both.
+//
+// One primary action at a time: opening the email, then, once they have,
+// "Email sent". It gets a row of its own and the button they just tapped must
+// not move, or a double tap would mark an unsent email as sent.
 export function DraftEditor({
   dealId,
   draft,
   contactEmail,
   kind,
   agreed,
+  handedOff,
   pending,
   run,
   onSent,
 }: DraftEditorProps) {
   const [subject, setSubject] = useState(draft.subject ?? '')
   const [body, setBody] = useState(draft.content)
+  const sentPromptRef = useRef<HTMLDivElement>(null)
+  const versionKey = draftVersionKey(draft)
+  // On desktop the prompt sits at the end of a tall sheet, so bring it into
+  // view when they come back. Never on the click itself: that would slide
+  // "Email sent" under the second half of a double click.
+  useEffect(() => {
+    const reveal = () => {
+      if (isHandedOff(versionKey)) sentPromptRef.current?.scrollIntoView({ block: 'nearest' })
+    }
+    // After a reload the prompt renders just after this effect runs.
+    const frame = requestAnimationFrame(reveal)
+    window.addEventListener('focus', reveal)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('focus', reveal)
+    }
+  }, [versionKey])
   const dirty = subject !== (draft.subject ?? '') || body !== draft.content
 
   const primaryClass = buttonClass({
-    variant: 'primary',
+    variant: handedOff ? 'secondary' : 'primary',
     size: 'lg',
-    className: 'w-full md:order-2 md:w-auto',
+    className: 'w-full max-md:px-4 md:order-2 md:w-auto',
   })
 
   function recordHandoff(method: HandoffMethod) {
     // Keep what they actually sent, even if they never hit Save.
     if (dirty) void saveDraftEdits(draft.id, dealId, subject, body)
     void recordDraftHandoff(dealId, kind, method)
+    markHandedOff(versionKey)
+  }
+
+  function confirmSent() {
+    run(async () => {
+      const result = await markSent(dealId, draft.id)
+      if (!result?.error) {
+        clearHandedOff(versionKey)
+        onSent()
+      }
+      return result
+    })
   }
 
   return (
@@ -125,15 +163,31 @@ export function DraftEditor({
           <RefreshIcon size={16} />
           {pending ? 'Working…' : 'Try another version'}
         </Button>
-        <Button
-          variant="text"
-          disabled={pending || !dirty}
-          onClick={() => run(() => saveDraftEdits(draft.id, dealId, subject, body))}
-        >
-          Save edits
-        </Button>
+        {dirty && (
+          <Button
+            variant="text"
+            disabled={pending}
+            onClick={() => run(() => saveDraftEdits(draft.id, dealId, subject, body))}
+          >
+            Save edits
+          </Button>
+        )}
 
         <div className="max-md:fixed max-md:inset-x-0 max-md:bottom-[var(--tabbar-h)] max-md:z-20 max-md:grid max-md:grid-cols-[1fr_auto] max-md:items-center max-md:gap-x-4 max-md:border-t max-md:border-line-soft/70 max-md:bg-bg/85 max-md:px-5 max-md:pt-3.5 max-md:pb-3 max-md:backdrop-blur-xl max-md:backdrop-saturate-150 md:contents">
+          {handedOff && (
+            <div
+              ref={sentPromptRef}
+              className="flex scroll-mb-8 flex-col gap-2 max-md:col-span-2 max-md:pb-2.5 md:order-4 md:mt-3 md:basis-full md:flex-row md:items-center md:justify-between md:gap-6 md:border-t md:border-line-soft md:pt-5"
+            >
+              <p role="status" className="text-[14px] text-ink md:text-[15px]">
+                Did you press send? Mark it here to keep this deal up to date.
+              </p>
+              <Button size="lg" disabled={pending} onClick={confirmSent} className="shrink-0">
+                <CheckIcon size={18} />
+                Email sent
+              </Button>
+            </div>
+          )}
           {/* `contents` on phones so both join the bar's grid; one right-aligned
               group from md up, so they wrap together. */}
           <div className="contents md:order-2 md:ml-auto md:flex md:flex-wrap md:justify-end md:gap-3">
@@ -173,21 +227,17 @@ export function DraftEditor({
               onCopied={() => recordHandoff('copy')}
             />
           </div>
-          <Button
-            variant="text"
-            disabled={pending}
-            className="max-md:col-start-2 max-md:row-start-2 md:order-1"
-            onClick={() =>
-              run(async () => {
-                const result = await markSent(dealId, draft.id)
-                if (!result?.error) onSent()
-                return result
-              })
-            }
-          >
-            I sent it
-          </Button>
-          <p className="text-xs text-subtle max-md:col-start-1 max-md:row-start-2 md:order-3 md:basis-full md:text-right md:text-[13px]">
+          {!handedOff && (
+            <Button
+              variant="text"
+              disabled={pending}
+              className="max-md:col-start-2 max-md:row-start-2 md:order-1"
+              onClick={confirmSent}
+            >
+              I already sent it
+            </Button>
+          )}
+          <p className="text-xs text-subtle max-md:col-start-1 max-md:min-h-11 md:order-3 md:basis-full md:text-right md:text-[13px]">
             Nothing sends until you press send.
             {contactEmail && (
               // The split is by width, not device: a narrow or zoomed desktop
@@ -235,13 +285,6 @@ export function DraftEditor({
             before you send.
           </p>
         </Notice>
-      )}
-
-      {kind === 'outreach' && (
-        <p className="mt-4 rounded-[10px] bg-surface-2 p-3 text-[13px] text-muted">
-          Optional: if they write back, you can come back here and paste their reply. The copilot
-          will help you negotiate. Totally fine to handle the reply yourself, too.
-        </p>
       )}
     </>
   )

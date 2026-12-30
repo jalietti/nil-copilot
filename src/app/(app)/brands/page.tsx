@@ -7,7 +7,7 @@ import { MatchList } from './match-list'
 import { ScoutingReport } from './scouting-report'
 import { TuneDrawer } from './tune-drawer'
 import { isRunInFlight } from '@/lib/discovery-guard'
-import { cardClass } from '@/components/ui'
+import { Notice, cardClass } from '@/components/ui'
 import { interestFit, normalizeTag } from '@/lib/interest-fit'
 import { nextMatchId, resolveMatchId } from '@/lib/match-selection'
 import { ReportNavigation } from './report-navigation'
@@ -19,9 +19,9 @@ const NEW_PILL_MS = 3 * 24 * 60 * 60 * 1000
 export default async function BrandsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ match?: string | string[] }>
+  searchParams: Promise<{ match?: string | string[]; search?: string | string[] }>
 }) {
-  const { match: matchParam } = await searchParams
+  const { match: matchParam, search: searchParam } = await searchParams
   const supabase = await createClient()
   const {
     data: { user },
@@ -121,7 +121,11 @@ export default async function BrandsPage({
                 whatMatters={whatMatters}
                 focusDisabled={inFlight}
               />
-              <DiscoveryControls inFlight={inFlight} className="flex-1 md:flex-none" />
+              <DiscoveryControls
+                inFlight={inFlight}
+                hasMatches={matchList.length > 0}
+                className="flex-1 md:flex-none"
+              />
             </div>
           </div>
           <p className="mt-7 border-t border-ink pt-3.5 text-[13px] text-muted md:text-sm">
@@ -138,14 +142,27 @@ export default async function BrandsPage({
             ) : (
               'Scouting from your interview'
             )}
-            {' · '}
-            <span className="tabular-nums">{matchList.length}</span> match
-            {matchList.length === 1 ? '' : 'es'}, newest first
+            {matchList.length > 0 && (
+              <>
+                {' · '}
+                <span className="tabular-nums">{matchList.length}</span> match
+                {matchList.length === 1 ? '' : 'es'}, newest first
+              </>
+            )}
           </p>
         </header>
 
         {/* DiscoveryControls portals its start-run error here, below the header. */}
         <div id="discovery-error-slot" />
+
+        {/* Set when onboarding couldn't start the first search. A search that
+            did get a row reports on itself in DiscoveryStatus. */}
+        {searchParam === 'not-started' && !latestRun && (
+          <Notice tone="error">
+            We couldn&apos;t start your first search just now. Your answers are saved, so tap Find
+            brands to try again.
+          </Notice>
+        )}
 
         <DiscoveryStatus
           latestRun={latestRun}
@@ -158,7 +175,7 @@ export default async function BrandsPage({
       {matchList.length === 0 && !inFlight ? (
         <div className={`flex flex-col gap-2 p-6 ${cardClass}`}>
           <p className="text-[15px] text-muted">
-            Your copilot is ready. Hit Find more brands and it researches the live web for brands
+            Your copilot is ready. Hit Find brands and it researches the live web for brands
             that fit you. It takes a few minutes, and you can leave while it works.
           </p>
         </div>
