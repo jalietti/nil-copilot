@@ -44,7 +44,7 @@ export const USAGE_CAP_MESSAGES: Record<CappedSource, string> = {
 }
 
 export const GLOBAL_CAP_MESSAGE =
-  'NIL Copilot has hit its limit for today, so this one has to wait. Nothing you wrote is lost — try again tomorrow.'
+  'Rookie Pitch has hit its limit for today, so this one has to wait. Nothing you wrote is lost — try again tomorrow.'
 
 export const CHECK_FAILED = 'Couldn’t check your usage just now — try again in a minute.'
 

@@ -89,7 +89,7 @@ at Vercel, Supabase, Inngest, Sentry, PostHog, Anthropic, and Tavily.
    - **Authentication → Emails → SMTP Settings**: enable custom SMTP. Host
      `smtp.gmail.com`, port `587`, username = the Gmail address, password =
      the App Password, sender email = the Gmail address, sender name
-     `NIL Copilot`.
+     `Rookie Pitch`.
    - **Authentication → Rate Limits**: emails per hour → `30`.
    This sender is platform email only (confirmations, password resets) —
    never brand outreach. Gmail allows about 500 emails a day; with your own
@@ -264,9 +264,9 @@ Only after all eleven pass, share the link.
 
 ## 10. Post-pilot survey (Google Form)
 
-1. forms.google.com → blank form "NIL Copilot pilot — quick feedback".
+1. forms.google.com → blank form "Rookie Pitch pilot — quick feedback".
    Suggested questions:
-   - If NIL Copilot disappeared tomorrow, how would you feel? (Very
+   - If Rookie Pitch disappeared tomorrow, how would you feel? (Very
      disappointed / Somewhat / Not really)
    - Would you open it on your own, without us nudging you? (Yes / Maybe / No)
    - Did it find at least one brand you'd genuinely want to work with? (Yes / No)

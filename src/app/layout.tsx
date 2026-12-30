@@ -46,10 +46,10 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: "NIL Copilot: brand deals that fit who you are",
+  title: "Rookie Pitch: brand deals that fit who you are",
   description:
     "Find brands that fit you and draft the email that starts the deal. Made by athletes, for athletes, and open to anyone. You send every email yourself.",
-  openGraph: { siteName: "NIL Copilot", type: "website" },
+  openGraph: { siteName: "Rookie Pitch", type: "website" },
   twitter: { card: "summary_large_image" },
 };
 

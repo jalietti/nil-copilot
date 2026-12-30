@@ -1,4 +1,4 @@
-# NIL Copilot
+# Rookie Pitch
 
 [![CI](https://github.com/jalietti/nil-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/jalietti/nil-copilot/actions/workflows/ci.yml)
 
@@ -7,12 +7,12 @@ them, without an agent. Made by athletes, for athletes, and open to anyone.**
 
 NIL marketplaces show every athlete the same handful of generic brands, and
 traditional agents aren't interested in small deals for non-revenue-sport or
-low-follower athletes. NIL Copilot researches real brands that match what an
+low-follower athletes. Rookie Pitch researches real brands that match what an
 athlete actually cares about, drafts the outreach in their voice, and helps
 them negotiate. The athlete stays the sender of every email.
 
 Built solo, end to end, and live at
-[nil-copilot.vercel.app](https://nil-copilot.vercel.app).
+[www.rookiepitch.com](https://www.rookiepitch.com).
 
 | Home: who has the next move | Brand matches, researched live |
 | --- | --- |

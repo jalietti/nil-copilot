@@ -1,4 +1,4 @@
-# Tech Stack: NIL Copilot (name TBD)
+# Tech Stack: Rookie Pitch (planned as NIL Copilot)
 
 Reference doc for Claude Code. V1 = build now. Later = deliberate upgrades once
 there's real usage to justify them, not default-on.

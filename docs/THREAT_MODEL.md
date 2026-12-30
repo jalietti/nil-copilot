@@ -1,6 +1,6 @@
 # Threat model
 
-What NIL Copilot protects, from whom, and which risks we accept. Read it before
+What Rookie Pitch protects, from whom, and which risks we accept. Read it before
 changing auth, database policies, logging, or what gets sent to another service.
 
 ## What's worth protecting, in order
