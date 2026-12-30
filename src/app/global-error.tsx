@@ -9,7 +9,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
   return (
     <html lang="en">
       <body style={{ fontFamily: 'system-ui, sans-serif', padding: 32, colorScheme: 'light dark' }}>
-        <title>Something broke · NIL Copilot</title>
+        <title>Something broke · Rookie Pitch</title>
         <main>
           <h1>Something broke.</h1>
           <p>That’s on us. Anything you’d already saved is still there.</p>

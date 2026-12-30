@@ -214,7 +214,7 @@ export default function Home() {
           className={`${SHELL} flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-7 pb-10 text-[13px] text-subtle`}
         >
           <span className="serif text-base">Made by a Bronco.</span>
-          <span>NIL Copilot gives general information, not legal or tax advice.</span>
+          <span>Rookie Pitch gives general information, not legal or tax advice.</span>
           <LegalLinks />
         </div>
       </footer>

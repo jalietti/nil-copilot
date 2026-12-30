@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og'
 
-export const alt = 'NIL Copilot: brand deals that fit who you are'
+export const alt = 'Rookie Pitch: brand deals that fit who you are'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -20,7 +20,7 @@ export default function OpengraphImage() {
           color: '#e7ecef',
         }}
       >
-        <div style={{ fontSize: 36 }}>NIL Copilot</div>
+        <div style={{ fontSize: 36 }}>Rookie Pitch</div>
         <div style={{ display: 'flex', fontSize: 104, lineHeight: 1.05, letterSpacing: -3 }}>
           Brand deals that fit who you are.
         </div>

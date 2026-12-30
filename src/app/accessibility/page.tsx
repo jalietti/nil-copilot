@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { ContactEmail, LegalLead, LegalPage, LegalSection } from '@/components/legal-page'
 import { LEGAL_NAME } from '@/lib/legal'
 
-export const metadata: Metadata = { title: 'Accessibility · NIL Copilot' }
+export const metadata: Metadata = { title: 'Accessibility · Rookie Pitch' }
 
 export default function AccessibilityPage() {
   return (

@@ -298,11 +298,11 @@ export function PageHeader({
   )
 }
 
-// The wordmark alone, like a masthead. (The red NC square stays as the favicon.)
+// The wordmark alone, like a masthead. (The red RP square stays as the favicon.)
 export function Logo({ href = '/' }: { href?: string }) {
   return (
     <Link href={href} className="flex min-h-11 items-center text-ink no-underline">
-      <span className="display text-[22px] whitespace-nowrap md:text-[24px]">NIL Copilot</span>
+      <span className="display text-[22px] whitespace-nowrap md:text-[24px]">Rookie Pitch</span>
     </Link>
   )
 }

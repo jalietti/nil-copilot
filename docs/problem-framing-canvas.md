@@ -1,4 +1,4 @@
-# Problem Framing Canvas: NIL Copilot (name TBD)
+# Problem Framing Canvas: Rookie Pitch (planned as NIL Copilot)
 
 **Date:** 2026-08-04
 

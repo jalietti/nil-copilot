@@ -7,7 +7,7 @@ import { hasAgreedToTerms } from '@/lib/legal'
 import { createClient } from '@/lib/supabase/server'
 import { AgreeForm } from './agree-form'
 
-export const metadata: Metadata = { title: 'Updated terms · NIL Copilot' }
+export const metadata: Metadata = { title: 'Updated terms · Rookie Pitch' }
 
 // Where signed-in pages send anyone who hasn't agreed to the current Terms and
 // Privacy Policy. Both documents promise this step.
@@ -22,7 +22,7 @@ export default async function AgreePage() {
   return (
     <AuthShell
       title="Our terms changed"
-      subtitle="NIL Copilot is now open to everyone, so we updated the Terms and Privacy Policy."
+      subtitle="NIL Copilot is now Rookie Pitch, and it’s open to everyone, so we updated the Terms and Privacy Policy."
     >
       <AgreeForm />
       <SignOutButton className="inline-flex min-h-11 items-center self-start text-[15px] text-muted underline underline-offset-4" />

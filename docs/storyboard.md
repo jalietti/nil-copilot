@@ -1,4 +1,4 @@
-# Storyboard: NIL Copilot (name TBD)
+# Storyboard: Rookie Pitch (planned as NIL Copilot)
 
 **Date:** 2026-08-04
 **Main character:** Alex Rivera, 20, junior, Division II track & field, partial scholarship (tuition only). Genuinely into sustainable/outdoor brands. A few hundred Instagram followers — not enough to make brands come looking.

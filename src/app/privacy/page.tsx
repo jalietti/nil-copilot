@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { ContactEmail, LegalLead, LegalPage, LegalSection } from '@/components/legal-page'
 import { LEGAL_NAME, MINIMUM_AGE } from '@/lib/legal'
 
-export const metadata: Metadata = { title: 'Privacy Policy · NIL Copilot' }
+export const metadata: Metadata = { title: 'Privacy Policy · Rookie Pitch' }
 
 // Keep this in step with what the app actually does. If a feature starts
 // collecting or sharing something new, update this page and bump
