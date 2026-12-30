@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { saveFailed } from '@/lib/action-errors'
 import { createClient } from '@/lib/supabase/client'
 import { onboardingSchema } from '@/lib/validators/onboarding'
 import { getVisaGuidance } from '@/lib/visa-guidance'
@@ -78,10 +79,10 @@ export function useProfileForm({
 
   function validateStep1(): boolean {
     const errors: ProfileFieldErrors = {}
-    if (fullName.trim() === '') errors.full_name = 'Name is required'
+    if (fullName.trim() === '') errors.full_name = 'Add your name'
     if (playsForSchool === null) errors.playsForSchool = 'Pick one to continue'
-    if (playsForSchool && school.trim() === '') errors.school = 'School is required'
-    if (playsForSchool && sport.trim() === '') errors.sport = 'Sport is required'
+    if (playsForSchool && school.trim() === '') errors.school = 'Add your school'
+    if (playsForSchool && sport.trim() === '') errors.sport = 'Add your sport'
     const ig = parseFollowers(instagram)
     if ('error' in ig) errors.instagram = ig.error
     const tk = parseFollowers(tiktok)
@@ -158,7 +159,7 @@ export function useProfileForm({
 
     setSaving(false)
     if (updateError) {
-      setFormError(updateError.message)
+      setFormError(saveFailed(updateError, 'saveProfile'))
       return false
     }
     setSaved(true)

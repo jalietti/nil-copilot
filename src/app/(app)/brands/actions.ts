@@ -17,8 +17,9 @@ import { saveFailed } from '@/lib/action-errors'
 import { z } from 'zod'
 import type { DiscoveryRunKind } from '@/lib/supabase/types'
 import {
-  DISCOVERY_BLOCK_MESSAGES,
+  SEARCH_NOT_STARTED,
   dailyWindowStart,
+  discoveryBlockMessage,
   evaluateDiscoveryGuard,
   type DiscoveryBlockReason,
 } from '@/lib/discovery-guard'
@@ -67,11 +68,19 @@ async function startRun(kind: DiscoveryRunKind, focus: string | null): Promise<S
     .select('id, status, created_at, kind')
     .eq('athlete_id', user.id)
     .or(`status.in.(queued,running),created_at.gte.${dailyWindowStart(now)}`)
-  if (runsError) return { ok: false, reason: 'error', message: saveFailed(runsError, 'startDiscovery') }
+  if (runsError) return { ok: false, reason: 'error', message: saveFailed(runsError, 'startDiscovery', SEARCH_NOT_STARTED) }
 
   const guard = evaluateDiscoveryGuard(runs ?? [], now, kind)
   if (!guard.allowed) {
-    return { ok: false, reason: guard.reason, message: DISCOVERY_BLOCK_MESSAGES[guard.reason] }
+    // If this lookup fails, the wording for someone with no matches fits anyone.
+    const { data: matches } = await supabase
+      .from('brand_matches')
+      .select('id')
+      .eq('athlete_id', user.id)
+      .neq('status', 'dismissed')
+      .limit(1)
+    const message = discoveryBlockMessage(guard.reason, (matches ?? []).length > 0)
+    return { ok: false, reason: guard.reason, message }
   }
 
   // Athletes can't update runs (only the job can), so the service role retires
@@ -92,9 +101,9 @@ async function startRun(kind: DiscoveryRunKind, focus: string | null): Promise<S
   if (error) {
     // Unique violation on the one-in-flight index: a concurrent request won.
     if (error.code === '23505') {
-      return { ok: false, reason: 'in_progress', message: DISCOVERY_BLOCK_MESSAGES.in_progress }
+      return { ok: false, reason: 'in_progress', message: discoveryBlockMessage('in_progress', false) }
     }
-    return { ok: false, reason: 'error', message: saveFailed(error, 'startDiscovery') }
+    return { ok: false, reason: 'error', message: saveFailed(error, 'startDiscovery', SEARCH_NOT_STARTED) }
   }
 
   // Claimed only once this request holds the one in-flight slot, so parallel
@@ -118,7 +127,7 @@ async function startRun(kind: DiscoveryRunKind, focus: string | null): Promise<S
       .from('discovery_runs')
       .update({ status: 'failed', error: 'Could not enqueue', finished_at: now.toISOString() })
       .eq('id', run.id)
-    return { ok: false, reason: 'error', message: 'Could not start discovery — try again' }
+    return { ok: false, reason: 'error', message: SEARCH_NOT_STARTED }
   }
 
   after(() => track('discovery_run_started', user.id, { run_id: run.id, kind }))
@@ -126,7 +135,7 @@ async function startRun(kind: DiscoveryRunKind, focus: string | null): Promise<S
   return { ok: true }
 }
 
-const MATCH_NOT_FOUND = 'Match not found'
+const MATCH_NOT_FOUND = 'We can’t find that match. Refresh Brands and pick it again.'
 
 export async function dismissMatch(matchId: string): Promise<void> {
   if (!isRecordId(matchId)) return
@@ -205,9 +214,9 @@ export async function addContactEmail(
 
   const parsed = contactEmailInputSchema.safeParse(rawEmail)
   const email = parsed.success ? parsed.data : ''
-  if (!isUsableAthleteEmail(email)) return { error: 'That doesn’t look like a usable email address' }
+  if (!isUsableAthleteEmail(email)) return { error: 'That doesn’t look like a full email address. Check it for typos.' }
   if (!(await hasValidMx(email, resolveMx))) {
-    return { error: `${email.split('@')[1]} can’t receive email — double-check the address` }
+    return { error: `${email.split('@')[1]} can’t receive email. Check the spelling after the @.` }
   }
 
   const { data: match, error } = await supabase
@@ -248,7 +257,7 @@ export async function saveSearchPreferences(raw: unknown): Promise<{ error?: str
     .select('id')
     .maybeSingle()
   if (error) return { error: saveFailed(error, 'saveSearchPreferences') }
-  if (!data) return { error: 'Do the interview first' }
+  if (!data) return { error: 'Finish your interview first, then set what you’re looking for.' }
 
   after(() =>
     track('search_preferences_updated', user.id, {

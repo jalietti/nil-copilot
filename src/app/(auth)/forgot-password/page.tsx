@@ -35,7 +35,7 @@ export default function ForgotPasswordPage() {
       return
     }
     if (error && error.status === 429) {
-      setError('Too many requests — wait a few minutes and try again.')
+      setError('That’s a lot of requests in a row. Check your inbox and spam folder, then ask again in a few minutes.')
       reset()
       return
     }

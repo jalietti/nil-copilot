@@ -37,7 +37,7 @@ order. Don't cheer over a problem, blame the person, or use our internal words (
 | Instead of | Write |
 | --- | --- |
 | You've used your 3 runs for today — try again tomorrow. | That's your 3 searches for today. Pick your best match and send that email. |
-| Could not start discovery — try again | That search didn't start. Your answers are saved. Tap Find brands to run it again. |
+| Could not start discovery — try again | That search didn't start. Your answers are saved. Give it a minute, then run it again. |
 
 Only point to a next move the person can make: don't suggest picking a match to someone who
 has none.

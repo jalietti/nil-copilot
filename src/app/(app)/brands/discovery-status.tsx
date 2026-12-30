@@ -77,7 +77,7 @@ export function DiscoveryStatus({
   }
 
   if (latestRun?.status === 'failed') {
-    return <Notice tone="error">That search hit a problem. Try searching again.</Notice>
+    return <Notice tone="error">That search didn’t finish. That’s on us, so it won’t count against your daily searches. Run it again.</Notice>
   }
 
   if (latestRun?.status === 'completed' && latestRun.finished_at) {

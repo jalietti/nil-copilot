@@ -46,7 +46,7 @@ function LoginForm() {
     if (error) {
       const unconfirmed = error.code === 'email_not_confirmed' || /not confirmed/i.test(error.message)
       setNeedsConfirmation(unconfirmed)
-      setError(unconfirmed ? 'Confirm your email first — use the link we sent you.' : authErrorMessage(error))
+      setError(unconfirmed ? 'Confirm your email first. Use the link we sent you.' : authErrorMessage(error))
       setLoading(false)
       reset()
       return

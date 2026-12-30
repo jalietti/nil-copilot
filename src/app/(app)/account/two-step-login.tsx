@@ -13,7 +13,7 @@ interface Setup {
   key: string
 }
 
-const TRY_AGAIN = 'Couldn’t do that just now — try again in a minute.'
+const TRY_AGAIN = 'That didn’t go through. Give it a minute and try again.'
 
 export function TwoStepLogin({ enabled }: { enabled: boolean }) {
   const router = useRouter()

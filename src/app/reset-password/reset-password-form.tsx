@@ -16,7 +16,7 @@ export function ResetPasswordForm() {
     e.preventDefault()
     setError(null)
     if (password !== confirm) {
-      setError('Those passwords don’t match')
+      setError('Those passwords don’t match. Type them both again.')
       return
     }
     startSaving(async () => {

@@ -159,8 +159,8 @@ export default async function BrandsPage({
             did get a row reports on itself in DiscoveryStatus. */}
         {searchParam === 'not-started' && !latestRun && (
           <Notice tone="error">
-            We couldn&apos;t start your first search just now. Your answers are saved, so tap Find
-            brands to try again.
+            Your first search didn&apos;t start. Your answers are saved. Tap Find brands to run it
+            again.
           </Notice>
         )}
 
