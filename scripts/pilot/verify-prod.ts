@@ -163,7 +163,7 @@ async function checkSupabase(ref: string) {
     const { error } = await admin.from(table as 'profiles').select(columns).limit(0)
     if (error) missing.push(`${table} (${error.message})`)
   }
-  pass('Database: all migrations applied (0001-0018)', missing.length === 0, `missing: ${missing.join('; ')} — run npm run pilot:db-push -- ${ref}`)
+  pass('Database: all migrations applied (0001-0019)', missing.length === 0, `missing: ${missing.join('; ')} — run npm run pilot:db-push -- ${ref}`)
 
   // 0017: logos load straight from this bucket's public URLs, so it must be public.
   const { data: logoBucket, error: logoBucketError } = await admin.storage.getBucket('brand-logos')
@@ -187,6 +187,19 @@ async function checkSupabase(ref: string) {
     body: '{}',
   })
   pass('Database: keep-alive ping succeeds (stops free-plan pausing)', keepalive.ok, `keepalive() returned HTTP ${keepalive.status} — run npm run pilot:db-push -- ${ref}`)
+  // 0019 adds only a function and policies, so the column check above can't see
+  // it. Signed-out callers are refused; a missing function is "not found".
+  const secondStep = await fetch(`${url}/rest/v1/rpc/second_step_done`, {
+    method: 'POST',
+    headers: { apikey: publishableKey, 'Content-Type': 'application/json' },
+    body: '{}',
+  })
+  const secondStepCode = ((await secondStep.json().catch(() => ({}))) as { code?: string } | null)?.code
+  pass(
+    'Database: two-step login is enforced (0019)',
+    secondStepCode === '42501',
+    `got ${secondStepCode ?? `HTTP ${secondStep.status}`} — run npm run pilot:db-push -- ${ref}`,
+  )
   const { error: anonError } = await anon.from('profiles').select('id').limit(1)
   pass('Database: signed-out visitors can read no athlete data', !!anonError && /permission denied/i.test(anonError.message), 'anon could query profiles')
 

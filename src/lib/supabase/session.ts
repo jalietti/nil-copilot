@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { isPublicPath } from '../public-paths'
+import { VERIFY_PATH, needsSecondStep, verifyPath } from '../second-step'
 import type { Database } from './types'
 
 // Refreshes the auth session on every request. Called from src/proxy.ts
@@ -47,6 +48,14 @@ export async function updateSession(
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     return NextResponse.redirect(url)
+  }
+
+  const { pathname, search } = request.nextUrl
+  if (user && pathname !== VERIFY_PATH && !isPublicPath(pathname)) {
+    const { data } = await supabase.auth.getSession()
+    if (needsSecondStep(user, data.session?.access_token)) {
+      return NextResponse.redirect(new URL(verifyPath(pathname, search), request.url))
+    }
   }
 
   return response

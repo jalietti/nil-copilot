@@ -17,6 +17,11 @@ alter table public.[table_name] enable row level security;
 create policy "[table_name]_all_own" on public.[table_name]
   for all using (auth.uid () = athlete_id) with check (auth.uid () = athlete_id);
 
+-- Two-step login (0019): nothing is visible until the code has been entered.
+create policy "[table_name]_second_step" on public.[table_name]
+  as restrictive for all to authenticated
+  using ((select public.second_step_done ())) with check ((select public.second_step_done ()));
+
 -- Grant only what the app does (0004: new tables get nothing by default).
 grant select, insert on public.[table_name] to authenticated;
 grant update ([athlete_editable_column]) on public.[table_name] to authenticated;

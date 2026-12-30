@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { track } from '@/lib/analytics'
+import { needsSecondStep, VERIFY_PATH } from '@/lib/second-step'
 import { reportError } from '@/lib/observability/sentry'
 
 // Permanently deletes the signed-in athlete. Removing the auth user cascades
@@ -18,6 +19,9 @@ export async function deleteAccount(confirmation: string): Promise<{ error?: str
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) redirect('/login')
+  // The service role below skips the database's own check (0019).
+  const { data } = await supabase.auth.getSession()
+  if (needsSecondStep(user, data.session?.access_token)) redirect(VERIFY_PATH)
 
   await track('account_deleted', user.id, {})
   const { error } = await createAdminClient().auth.admin.deleteUser(user.id)

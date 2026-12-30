@@ -62,7 +62,7 @@ description: Use whenever a change needs anything new or different in supabase/m
 ## Decisions
 
 - **Who can see it:**
-  - Holds one athlete's data → **own-rows**: `athlete_id` column, `auth.uid () = athlete_id` policy. No athlete ever sees another athlete's data.
+  - Holds one athlete's data → **own-rows**: `athlete_id` column, `auth.uid () = athlete_id` policy, plus the restrictive `second_step_done()` policy (`0019`; `tests/db/second-step.test.ts` fails without it). No athlete ever sees another athlete's data.
   - Built from more than one athlete's data (like `brand_outcomes`) → **service-only**: RLS on, no policies, no grants. Athletes only ever see the *result* (their own matches), never the inputs.
   - Facts from the public web (like `brands`) → **shared read-only**: `select` to `authenticated`, writes by the service role only.
 - **New column on an existing table** → read-only to athletes by default. Grant `update (column)` only if the athlete edits it in the app; say so in the options.

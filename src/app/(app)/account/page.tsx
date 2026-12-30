@@ -4,6 +4,7 @@ import { ProfileForm } from '@/components/profile-form'
 import { InterviewForm } from '../interview/interview-form'
 import { PageHeader } from '@/components/ui'
 import { DeleteAccount } from './delete-account'
+import { TwoStepLogin } from './two-step-login'
 import type { ProductValueTier, CompensationAsk } from '@/lib/deal-preferences'
 
 export default async function AccountPage() {
@@ -69,6 +70,8 @@ export default async function AccountPage() {
           }
         />
       </section>
+
+      <TwoStepLogin enabled={user.factors?.some((factor) => factor.status === 'verified') ?? false} />
 
       <section className="flex max-w-[560px] flex-col gap-4 border-t border-ink pt-6 text-sm text-ink">
         <h2 className="display text-[32px]">What NIL Copilot stores about you</h2>

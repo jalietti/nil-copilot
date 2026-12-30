@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { totpCode } from '../totp'
 
 // The core athlete flow in a real browser against the production build,
 // local Supabase (reset to supabase/seed.sql), and a mock Anthropic API.
@@ -254,6 +255,45 @@ test('seeded athlete: follow-up prompt, draft, regenerate, edit, reply, counter,
     page.getByRole('listitem').filter({ hasText: 'Tidewater Sun' }).getByText('Dead'),
   ).toBeVisible()
 
+  expect(csp).toEqual([])
+})
+
+test('two-step login: turn it on, need a code to get back in, turn it off', async ({ page, browser }) => {
+  const csp = watchCsp(page)
+  await logIn(page, 'maya@example.test')
+  await page.goto('/account')
+  await page.getByRole('button', { name: 'Turn on two-step login' }).click()
+  const key = await page.locator('code').innerText()
+  await expect(page.getByRole('img', { name: /QR code/ })).toBeVisible()
+  await expectAccessible(page)
+  await page.getByLabel(/six-digit code/).fill('000000')
+  await page.getByRole('button', { name: 'Turn it on' }).click()
+  await expect(page.getByText(/code didn’t match/)).toBeVisible()
+  await page.getByLabel(/six-digit code/).fill(totpCode(key))
+  await page.getByRole('button', { name: 'Turn it on' }).click()
+  await expect(page.getByRole('button', { name: 'Turn off two-step login' })).toBeVisible()
+
+  // A new device with the right password gets no further than the code.
+  const phone = await (await browser.newContext()).newPage()
+  await phone.goto('/login')
+  await phone.getByLabel('Email').fill('maya@example.test')
+  await phone.getByLabel('Password').fill(SEED_PASSWORD)
+  await phone.getByRole('button', { name: 'Log in' }).click()
+  await phone.waitForURL('**/verify?**')
+  await expectAccessible(phone)
+  await phone.goto('/account')
+  await phone.waitForURL('**/verify?next=%2Faccount')
+  await phone.getByLabel('Six-digit code').fill('000000')
+  await phone.getByRole('button', { name: 'Continue' }).click()
+  await expect(phone.getByText(/code didn’t match/)).toBeVisible()
+  await phone.getByLabel('Six-digit code').fill(totpCode(key))
+  await phone.getByRole('button', { name: 'Continue' }).click()
+  await phone.waitForURL('**/account')
+
+  await phone.getByRole('button', { name: 'Turn off two-step login' }).click()
+  await phone.getByRole('button', { name: 'Yes, turn it off' }).click()
+  await expect(phone.getByRole('button', { name: 'Turn on two-step login' })).toBeVisible()
+  await phone.context().close()
   expect(csp).toEqual([])
 })
 

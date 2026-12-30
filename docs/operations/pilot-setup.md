@@ -40,7 +40,7 @@ at Vercel, Supabase, Inngest, Sentry, PostHog, Anthropic, and Tavily.
 1. supabase.com → **New project**. Pick a region near your users (e.g.
    `us-west-1` / `us-east-1`) and generate a strong database password. Save the
    password in your password manager, not in the repo.
-2. Apply every migration in `supabase/migrations/` (0001 → 0018 as of this writing, in order) from
+2. Apply every migration in `supabase/migrations/` (0001 → 0019 as of this writing, in order) from
    your laptop:
 
    ```bash
@@ -49,13 +49,14 @@ at Vercel, Supabase, Inngest, Sentry, PostHog, Anthropic, and Tavily.
    npx supabase db push                            # prompts for the database password
    ```
 
-   `db push` must list every file in `supabase/migrations/` (0001 through 0018) and finish without errors.
+   `db push` must list every file in `supabase/migrations/` (0001 through 0019) and finish without errors.
 3. Check it worked (**SQL Editor**):
 
    ```sql
    select count(*) from public.usage_claims;          -- 0, and no error (0018 applied)
    select column_name from information_schema.columns
     where table_name = 'messages' and column_name = 'sent_at';  -- 1 row (0015 applied)
+   select count(*) from pg_policies where policyname like '%_second_step';  -- 6 (0019 applied)
    select public.keepalive();                         -- a timestamp (0016 applied)
    select public from storage.buckets where id = 'brand-logos';  -- true (0017 applied)
    ```
@@ -194,6 +195,19 @@ Supabase's check before the site has the widget locks everyone out.
    (Production) and redeploy. The check appears on `/login`.
 3. Only then: Supabase → **Authentication → Attack Protection** → enable
    CAPTCHA, choose Turnstile, and paste the **secret key**.
+
+**Two-step login.** Supabase → **Authentication → Multi-Factor**: authenticator app
+(TOTP) is **Enabled** (the default). It's free, and each person turns it on for
+themselves from their Account page.
+
+If someone is locked out, first ask whether they saved their setup key: it brings the
+codes back on any authenticator app. If they didn't:
+1. The request must come from the account's own email address. Reply to that address
+   and wait for an answer, so a forged sender gets nowhere.
+2. Ask for something only they would know from inside the app, like a brand they have
+   a deal with. A stolen inbox must not be enough on its own.
+3. Supabase → **Authentication → Users** → the person → remove their MFA factors. Their
+   password then works alone, and they can set it up again.
 
 **Email (Resend).** Add the domain at resend.com and create the DNS records it
 lists. In Supabase → **Authentication → Emails → SMTP Settings** use host
