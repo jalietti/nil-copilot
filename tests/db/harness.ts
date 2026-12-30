@@ -28,10 +28,20 @@ const SUPABASE_SHIM = `
   create function auth.uid () returns uuid language sql stable as $$
     select nullif(current_setting('request.jwt.claims', true)::json ->> 'sub', '')::uuid
   $$;
+  create function auth.jwt () returns jsonb language sql stable as $$
+    select nullif(current_setting('request.jwt.claims', true), '')::jsonb
+  $$;
+  -- Closed to the API roles, as on Supabase; only the columns 0019 reads.
+  create type auth.factor_status as enum ('unverified', 'verified');
+  create table auth.mfa_factors (
+    id uuid primary key default gen_random_uuid(),
+    user_id uuid not null references auth.users (id) on delete cascade,
+    status auth.factor_status not null
+  );
   grant usage on schema auth to anon, authenticated, service_role;
   grant usage on schema auth to supabase_auth_admin;
   grant insert, select on auth.users to supabase_auth_admin;
-  grant execute on function auth.uid () to anon, authenticated, service_role;
+  grant execute on function auth.uid (), auth.jwt () to anon, authenticated, service_role;
 
   -- Storage: just the bucket registry migrations write to (0017). Uploads
   -- and their policies are covered by tests/integration against real Storage.
@@ -82,10 +92,12 @@ export async function as<T>(
   role: Role,
   uid: string | null,
   fn: (tx: Pick<PGlite, 'query' | 'exec'>) => Promise<T>,
+  // aal2 once a session has passed the second login step.
+  aal: 'aal1' | 'aal2' = 'aal1',
 ): Promise<T> {
   return db.transaction(async (tx) => {
     await tx.query(`select set_config('request.jwt.claims', $1, true)`, [
-      JSON.stringify(uid ? { sub: uid, role } : { role }),
+      JSON.stringify(uid ? { sub: uid, role, aal } : { role }),
     ])
     await tx.exec(`set local role ${role}`)
     const result = await fn(tx)
