@@ -23,7 +23,7 @@ select
   '{"provider":"email","providers":["email"]}', u.metadata::jsonb,
   now() - interval '14 days', now(), '', '', '', ''
 from (values
-  ('11111111-1111-4111-8111-111111111111'::uuid, 'maya@example.test', '{"terms_version":"2026-12-29"}'),
+  ('11111111-1111-4111-8111-111111111111'::uuid, 'maya@example.test', '{"terms_version":"2026-12-30"}'),
   ('22222222-2222-4222-8222-222222222222'::uuid, 'new@example.test', '{}')
 ) as u (id, email, metadata);
 

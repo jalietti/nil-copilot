@@ -34,6 +34,7 @@ changing auth, database policies, logging, or what gets sent to another service.
 | Keys leak | Keys stay in environment variables; `.env*` files are gitignored |
 | Bots sign up or guess passwords | Turnstile bot check that Supabase Auth verifies itself, email confirmation, and Supabase's rate limits |
 | Someone runs up the AI or search bill | Daily limits per account and across the site, claimed in the database before each call; if the check fails, no call is made |
+| A password is stolen or guessed | Passwords found in known leaks are refused. Two-step login is optional; once on, the database shows nothing until the code is entered (`0019`) |
 | Oversized data | Size and row limits in the database, not only in the forms |
 | Page counts identify someone | Ids and query strings are removed from page addresses before they're counted |
 
@@ -43,11 +44,14 @@ changing auth, database policies, logging, or what gets sent to another service.
   profile details and deal thread each draft needs. The privacy policy says so.
 - **We can't protect an athlete's own email or devices.** Outreach and replies live in
   their inbox, outside the app.
+- **Two-step login is a choice, not a rule.** Someone who skips it relies on their password
+  alone. Requiring it would lock out people who lose their phone.
 - **Brands can do what they like with what an athlete sends them.**
 
 ## Rules that follow
 
-- A new table with athlete data ships with its policies, grants and an isolation test.
+- A new table with athlete data ships with its policies (including the second-step one
+  from `0019`), grants and an isolation test.
 - Never send visa status to a new service, log or prompt.
 - Screenshots, fixtures and examples use the fictional seed data only.
 - This repo is public: report unfixed weaknesses to the owner, not in a file, issue,

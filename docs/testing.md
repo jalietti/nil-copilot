@@ -17,10 +17,10 @@ Run against [PGlite](https://pglite.dev) — the actual Postgres engine compiled
 to WASM, in-process — with every file in `supabase/migrations/` applied on top
 of a small shim of what the Supabase platform provides (`anon` /
 `authenticated` / `service_role` / `supabase_auth_admin` roles, `auth.users`,
-`auth.uid()`, and Supabase's default table grants). Queries run under
+`auth.uid()`, `auth.jwt()`, and Supabase's default table grants). Queries run under
 `set role` + JWT claims exactly as PostgREST issues them, so grants and RLS
 policies are enforced for real. Covers signup, spend limits, size limits, least-privilege
-grants, and cross-athlete isolation on every table holding athlete data.
+grants, two-step login, and cross-athlete isolation on every table holding athlete data.
 
 ## API-level RLS tests (`npm run test:rls`)
 
@@ -33,6 +33,9 @@ athlete B's rows.
 npx supabase start   # needs Docker; applies supabase/migrations
 npm run test:rls
 ```
+
+The second-step suite logs in with a password only and checks that it can't read data,
+change the password or touch the authenticator.
 
 `npx supabase stop` shuts the stack down. The tests create their own
 throwaway users, so they can run against a stack you're also using
@@ -47,7 +50,7 @@ returns canned drafts/profiles/tags so no API keys or credits are needed):
 signup -> email confirmation (via Mailpit) -> onboarding visa
 step -> interview consent; and, as the seeded athlete, the dashboard
 follow-up prompt -> draft outreach -> try another version -> edit -> sent ->
-paste reply -> counter draft -> "I'm done". Every page is checked for CSP
+paste reply -> counter draft -> "I'm done"; and two-step login from setup to turning it off. Every page is checked for CSP
 violations, and the main ones for WCAG 2.2 A/AA problems with axe, public pages in
 light and dark. The bot check is off here (no site key). Discovery isn't covered (it needs Tavily + Inngest; see the unit
 tests and `eval:discovery`). Each run resets the local database first.

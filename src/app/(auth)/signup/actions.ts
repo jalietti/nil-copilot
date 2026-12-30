@@ -6,12 +6,14 @@ import { after } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { track } from '@/lib/analytics'
 import { authErrorMessage } from '@/lib/auth-errors'
+import { LEAKED_PASSWORD, isLeakedPassword } from '@/lib/leaked-password'
 import { LEGAL_VERSION } from '@/lib/legal'
 import { signupSchema } from '@/lib/validators/signup'
 
 export async function signUp(raw: unknown): Promise<{ error?: string }> {
   const parsed = signupSchema.safeParse(raw)
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Check the form' }
+  if (await isLeakedPassword(parsed.data.password)) return { error: LEAKED_PASSWORD }
 
   const origin = (await headers()).get('origin') ?? ''
   const supabase = await createClient()

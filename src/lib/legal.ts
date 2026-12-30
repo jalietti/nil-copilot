@@ -5,8 +5,8 @@
 
 export const LEGAL_NAME = 'NIL Copilot'
 export const LEGAL_CONTACT_EMAIL = 'nilcopilot.team@gmail.com'
-export const LEGAL_VERSION = '2026-12-29'
-export const LEGAL_UPDATED_LABEL = 'December 29, 2026'
+export const LEGAL_VERSION = '2026-12-30'
+export const LEGAL_UPDATED_LABEL = 'December 30, 2026'
 export const MINIMUM_AGE = 18
 
 export function hasAgreedToTerms(user: { user_metadata?: Record<string, unknown> }): boolean {

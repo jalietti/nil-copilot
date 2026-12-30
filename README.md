@@ -93,7 +93,7 @@ flowchart LR
 | Web research | Tavily search and extract |
 | Background jobs | Inngest |
 | Hosting | Vercel |
-| Bot protection | Cloudflare Turnstile, verified by Supabase Auth |
+| Login protection | Cloudflare Turnstile and optional two-step login, both enforced by Supabase; leaked passwords refused (Have I Been Pwned) |
 | Observability | Sentry (errors), PostHog (product funnel), Vercel Web Analytics (page counts) |
 | Testing | Vitest, PGlite, Playwright |
 

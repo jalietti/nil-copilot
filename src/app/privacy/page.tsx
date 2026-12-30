@@ -29,7 +29,8 @@ export default function PrivacyPage() {
         <ul>
           <li>
             <strong>Account:</strong> your email address and password (stored hashed by our authentication
-            provider; we can’t see it), and which version of our terms you agreed to and when. Accounts from our
+            provider; we can’t see it), and which version of our terms you agreed to and when. If you
+            turn on two-step login, the key that links your authenticator app. Accounts from our
             invite-only pilot also have the invite code used.
           </li>
           <li>
@@ -93,6 +94,10 @@ export default function PrivacyPage() {
           <li>
             <strong>Cloudflare:</strong> runs the bot check on our sign-up and log-in pages. It receives your
             IP address and technical details about your browser.
+          </li>
+          <li>
+            <strong>Have I Been Pwned:</strong> checks new passwords against known leaks. It receives five
+            characters of a scrambled version of the password, never the password or who you are.
           </li>
           <li>
             <strong>Email delivery provider:</strong> receives your email address to deliver account emails,

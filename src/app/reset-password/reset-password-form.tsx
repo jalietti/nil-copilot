@@ -1,35 +1,28 @@
 'use client'
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
+import { useState, useTransition } from 'react'
 import { Button, Field, Notice } from '@/components/ui'
 import { authInputClass } from '@/components/auth-shell'
 import { ArrowRightIcon } from '@/components/icons'
+import { setNewPassword } from './actions'
 
 export function ResetPasswordForm() {
-  const router = useRouter()
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [saving, setSaving] = useState(false)
+  const [saving, startSaving] = useTransition()
 
-  async function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
     if (password !== confirm) {
       setError('Those passwords don’t match')
       return
     }
-    setSaving(true)
-    const { error } = await createClient().auth.updateUser({ password })
-    if (error) {
-      setError(error.message)
-      setSaving(false)
-      return
-    }
-    router.push('/dashboard')
-    router.refresh()
+    startSaving(async () => {
+      const result = await setNewPassword(password)
+      setError(result?.error ?? null)
+    })
   }
 
   return (
