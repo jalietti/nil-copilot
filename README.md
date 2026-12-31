@@ -13,7 +13,8 @@ brands that match what a person actually cares about, says why each one fits, an
 drafts the outreach in their voice.
 
 Built solo, end to end, and live at
-[www.rookiepitch.com](https://www.rookiepitch.com).
+[www.rookiepitch.com](https://www.rookiepitch.com). See what it makes without signing up:
+[a sample scouting report](https://www.rookiepitch.com/sample-report).
 
 | Home: who has the next move | Brand matches, researched live |
 | --- | --- |

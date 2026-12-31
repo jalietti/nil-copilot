@@ -2,6 +2,7 @@
 // so a new page is private until it's listed here.
 const EXACT = new Set([
   '/',
+  '/sample-report',
   '/privacy',
   '/terms',
   '/accessibility',
