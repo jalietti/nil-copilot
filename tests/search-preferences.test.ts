@@ -41,6 +41,11 @@ describe('fit reason', () => {
     expect(prompt).toContain('say what matches and stop there')
     expect(prompt).toContain('never mention')
   })
+
+  it('talks to the reader, who may not be an athlete', () => {
+    const prompt = buildEvaluationPrompt('https://x.test', 'page', { interests: ['rowing'], values: [], industries: [] }, 'rowing')
+    expect(prompt).toContain('call them "you", never "the athlete"')
+  })
 })
 
 describe('wants in the evaluation prompt', () => {
