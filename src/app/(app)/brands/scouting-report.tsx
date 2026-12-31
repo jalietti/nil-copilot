@@ -147,7 +147,7 @@ export function ScoutingReport({
                 {fits.map(({ interest, fits: fit }) => (
                   <li
                     key={interest}
-                    className="flex min-h-11 items-center justify-between gap-3 border-b border-line-soft py-2 text-[15px] last:border-b-0"
+                    className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 border-b border-line-soft py-2 text-[15px] last:border-b-0"
                   >
                     <span className={fit ? "text-ink" : "text-subtle"}>
                       {interest}
@@ -158,7 +158,7 @@ export function ScoutingReport({
                         Fits
                       </span>
                     ) : (
-                      <span className="shrink-0 text-subtle">
+                      <span className="ml-auto shrink-0 text-subtle">
                         Not mentioned
                       </span>
                     )}

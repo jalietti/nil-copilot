@@ -35,7 +35,7 @@ import {
   type ContactLookupDeps,
 } from '@/lib/contact-email'
 import { fetchSitePages, resolveMainSite } from '@/lib/brand-site'
-import { isRegionalSite } from '@/lib/domains'
+import { isRegionalSite, mainSiteDomain } from '@/lib/domains'
 import { sharedCategoriesReason } from '@/lib/fit-reason'
 import { track } from '@/lib/analytics'
 import { checkBrandLogo, supabaseLogoStore } from '@/lib/brand-logo-store'
@@ -259,7 +259,8 @@ export const discoverBrands = inngest.createFunction(
           const { data: known } = await supabase
             .from('brands')
             .select('id')
-            .eq('domain', found)
+            .in('domain', [found, mainSiteDomain(found)])
+            .limit(1)
             .maybeSingle()
           return known ? null : found
         })

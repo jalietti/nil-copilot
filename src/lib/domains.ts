@@ -31,6 +31,12 @@ export function isRegionalSite(domain: string): boolean {
   return COUNTRY_SUFFIXES.has(domain.slice(domain.lastIndexOf('.') + 1))
 }
 
+// Where a country site's main site would be: brand.com.au -> brand.com. Only a
+// guess: brand.com can belong to someone else (see resolveMainSite).
+export function mainSiteDomain(domain: string): string {
+  return isRegionalSite(domain) ? `${siteLabel(domain)}.com` : domain
+}
+
 // us.brand.com -> brand.com, whose mailboxes serve every storefront.
 export function withoutRegionSubdomain(domain: string): string {
   return domain.split('.').length > 2 && rootDomain(domain) !== domain

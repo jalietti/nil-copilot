@@ -1,6 +1,6 @@
 import { contactLinksFirst, htmlContactLinks } from './contact-email'
 import { defaultLogoFetchDeps, guardedFetch } from './brand-logo'
-import { isRegionalSite, rootDomain, siteLabel } from './domains'
+import { isRegionalSite, mainSiteDomain, rootDomain } from './domains'
 
 // Reading a brand's own pages directly. The search vendor returns pages as
 // text and drops many mailto links and footers, so brands that publish an
@@ -77,7 +77,7 @@ function mentionsHost(html: string, host: string): boolean {
 export async function resolveMainSite(domain: string, fetchHtml: FetchHtml = htmlFetcher()): Promise<string> {
   if (!isRegionalSite(domain)) return domain
   const regional = rootDomain(domain)
-  const main = `${siteLabel(domain)}.com`
+  const main = mainSiteDomain(domain)
   const [regionalPage, mainPage] = await Promise.all([
     fetchHtml(`https://${domain}/`),
     fetchHtml(`https://${main}/`),

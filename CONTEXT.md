@@ -19,7 +19,7 @@ decisions are in [`docs/adr/`](docs/adr/).
   user. Anyone on an older version is sent to `/agree` first (`src/lib/legal.ts`).
 - **Citizenship status:** asked early in onboarding (`us_citizen`,
   `permanent_resident`, `f1_visa`, `other_visa`, `prefer_not_to_say`).
-  International athletes see real guidance on NIL income and visas, with a
+  People on a visa see real guidance on brand deal income, with a
   "not legal advice, talk to your DSO" disclaimer (`src/lib/visa-guidance.ts`).
   This step is required and is never removed or buried.
 - **Interview:** a short questionnaire about interests, brands the athlete
@@ -70,8 +70,8 @@ decisions are in [`docs/adr/`](docs/adr/).
   answers the brand without reopening the terms.
 - **Compliance check:** the steps shown on a live deal ("Before you say yes", then
   "Before you start" once agreed): tell your school, check team conflicts, report
-  on NIL Go if Division I, label posts. Without a school: get the terms in writing,
-  label posts. Informational, never blocking, and always
+  on NIL Go if Division I, label posts, keep a record for taxes. Without a school: get
+  the terms in writing, label posts, keep a record for taxes. Informational, never blocking, and always
   below the visa reminder (`src/lib/deal-compliance.ts`).
 
 ## Server-only data
