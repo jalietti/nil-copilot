@@ -6,6 +6,7 @@ import {
   totalFollowers,
   type DealPreferences,
 } from './deal-preferences'
+import { displayFitReason } from './fit-reason'
 import type { Brand, Interview, Message, Profile } from './supabase/types'
 
 export const emailDraftSchema = z.object({
@@ -150,6 +151,7 @@ export interface OutreachDraftArgs {
 }
 
 export function buildOutreachPrompt(args: OutreachDraftArgs): string {
+  const fitReason = displayFitReason(args.fitReason, args.brand, args.interview.category_tags)
   return [
     isSchoolAthlete(args.profile)
       ? 'Draft a first-touch NIL partnership outreach email from a student-athlete to a brand.'
@@ -174,7 +176,7 @@ export function buildOutreachPrompt(args: OutreachDraftArgs): string {
     `Name: ${args.brand.name}`,
     `Website: ${args.brand.domain}`,
     `Description: ${args.brand.description ?? 'n/a'}`,
-    `Why this brand fits this athlete: ${args.fitReason}`,
+    ...(fitReason ? [`Why this brand fits this athlete: ${fitReason}`] : []),
     ...alternativeSection(args.previousDraft),
   ].join('\n')
 }

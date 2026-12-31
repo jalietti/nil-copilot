@@ -8,6 +8,7 @@ import { ScoutingReport } from './scouting-report'
 import { TuneDrawer } from './tune-drawer'
 import { dailyWindowStart, evaluateDiscoveryGuard, isRunInFlight } from '@/lib/discovery-guard'
 import { Notice, cardClass } from '@/components/ui'
+import { displayFitReason } from '@/lib/fit-reason'
 import { interestFit, normalizeTag } from '@/lib/interest-fit'
 import { nextMatchId, resolveMatchId } from '@/lib/match-selection'
 import { ReportNavigation } from './report-navigation'
@@ -31,7 +32,7 @@ export default async function BrandsPage({
   const [{ data: interview }, { data: matches }, { data: latestRun }] = await Promise.all([
     supabase
       .from('interviews')
-      .select('id, values, target_industries, values_customized, raw_answers')
+      .select('id, category_tags, values, target_industries, values_customized, raw_answers')
       .eq('athlete_id', user.id)
       .maybeSingle(),
     supabase
@@ -213,6 +214,11 @@ export default async function BrandsPage({
                 brand={selected.brands}
                 rank={matchList.indexOf(selected) + 1}
                 total={matchList.length}
+                fitReason={displayFitReason(
+                  selected.fit_reason,
+                  selected.brands,
+                  interview.category_tags,
+                )}
                 fits={fitsFor(selected)}
                 nextMatchId={nextMatchId(matchIds, selected.id)}
               />
