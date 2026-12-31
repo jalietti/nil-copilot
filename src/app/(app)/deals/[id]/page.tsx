@@ -55,7 +55,7 @@ export default async function DealPage({
       messages={(messages ?? []) as Message[]}
       visaReminder={visaReminder}
       schoolAthlete={!!profile?.school}
-      draftFailed={draft === 'failed' && !messages?.length}
+      draftProblem={!messages?.length && (draft === 'failed' || draft === 'limit') ? draft : null}
     />
   )
 }

@@ -38,8 +38,13 @@ interface Props {
   messages: Message[]
   visaReminder: DealVisaReminder | null
   schoolAthlete: boolean
-  // The first draft, started from the brand's report, didn't get written.
-  draftFailed: boolean
+  // Why the first draft, started from the brand's report, didn't get written.
+  draftProblem: keyof typeof DRAFT_PROBLEMS | null
+}
+
+const DRAFT_PROBLEMS = {
+  failed: 'That draft didn’t get written. The deal is saved. Try it again from here.',
+  limit: 'We’re at today’s drafting limit. The deal is saved. Come back tomorrow and draft it from here.',
 }
 
 export function DealThread({
@@ -52,12 +57,10 @@ export function DealThread({
   messages,
   visaReminder,
   schoolAthlete,
-  draftFailed,
+  draftProblem,
 }: Props) {
   const [pending, startTransition] = useTransition()
-  const [error, setError] = useState<string | null>(
-    draftFailed ? 'That draft didn’t get written. The deal is saved. Try it again from here.' : null,
-  )
+  const [error, setError] = useState<string | null>(draftProblem && DRAFT_PROBLEMS[draftProblem])
   // The id of the draft the athlete just confirmed sending. The "Sent" moment
   // shows only while that draft is still the latest message, so it clears
   // as soon as a reply is pasted or a new draft is generated.

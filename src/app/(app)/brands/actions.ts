@@ -186,7 +186,7 @@ export async function startDeal(matchId: string): Promise<{ error?: string }> {
     .maybeSingle()
 
   let dealId = existing?.id
-  let draftFailed = false
+  let draftProblem = ''
   if (!dealId) {
     const { data: deal, error } = await supabase
       .from('deals')
@@ -200,11 +200,12 @@ export async function startDeal(matchId: string): Promise<{ error?: string }> {
     after(() =>
       track('deal_status_changed', user.id, { deal_id: newDealId, from: 'none', to: 'draft' }),
     )
-    draftFailed = Boolean((await generateOutreachDraft(newDealId)).error)
+    const drafted = await generateOutreachDraft(newDealId)
+    if (drafted.error) draftProblem = drafted.limitReached ? '?draft=limit' : '?draft=failed'
   }
 
-  // The deal is saved either way; its page says so and offers the draft again.
-  redirect(`/deals/${dealId}${draftFailed ? '?draft=failed' : ''}`)
+  // The deal is saved either way; its page says what happened to the draft.
+  redirect(`/deals/${dealId}${draftProblem}`)
 }
 
 // The athlete knows (or found) a contact address discovery didn't. Stored on
