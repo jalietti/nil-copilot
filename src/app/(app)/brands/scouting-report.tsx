@@ -49,13 +49,15 @@ export function ScoutingReport({
   brand,
   rank,
   total,
+  fitReason,
   fits,
   nextMatchId,
 }: {
-  match: BrandMatch;
+  match: Omit<BrandMatch, "fit_reason">;
   brand: Brand;
   rank: number;
   total: number;
+  fitReason: string | null;
   fits: InterestFit[];
   nextMatchId: string | null;
 }) {
@@ -127,14 +129,16 @@ export function ScoutingReport({
           </div>
         </header>
 
-        <div className="px-5 pt-7 sm:px-8 xl:px-9 xl:pt-8">
-          <p className="text-xs text-subtle xl:text-[13px]">The read</p>
-          {/* body-serif, not the display italic: this is several sentences of
-              generated prose. */}
-          <p className="body-serif mt-2 max-w-[38ch] text-[22px] leading-[1.4] text-pretty text-ink xl:text-[25px]">
-            {match.fit_reason}
-          </p>
-        </div>
+        {fitReason && (
+          <div className="px-5 pt-7 sm:px-8 xl:px-9 xl:pt-8">
+            <p className="text-xs text-subtle xl:text-[13px]">The read</p>
+            {/* body-serif, not the display italic: this is several sentences of
+                generated prose. */}
+            <p className="body-serif mt-2 max-w-[38ch] text-[22px] leading-[1.4] text-pretty text-ink xl:text-[25px]">
+              {fitReason}
+            </p>
+          </div>
+        )}
 
         <div className="grid gap-x-10 gap-y-7 px-5 pt-8 sm:px-8 xl:grid-cols-2 xl:px-9">
           <Section title="Fit with your interests" rule="ink">

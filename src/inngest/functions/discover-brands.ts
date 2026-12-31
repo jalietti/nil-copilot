@@ -34,6 +34,7 @@ import {
   needsContactLookup,
   type ContactLookupDeps,
 } from '@/lib/contact-email'
+import { sharedCategoriesReason } from '@/lib/fit-reason'
 import { track } from '@/lib/analytics'
 import { checkBrandLogo, supabaseLogoStore } from '@/lib/brand-logo-store'
 import * as Sentry from '@sentry/nextjs'
@@ -145,7 +146,7 @@ export const discoverBrands = inngest.createFunction(
       if (focus) return []
       const { data: cached } = await supabase
         .from('brands')
-        .select('id, domain, contact_email, contact_checked_at, logo_checked_at')
+        .select('id, domain, name, categories, contact_email, contact_checked_at, logo_checked_at')
         .overlaps('categories', interview.category_tags)
         .not('verified_at', 'is', null)
         .limit(20)
@@ -154,7 +155,7 @@ export const discoverBrands = inngest.createFunction(
         cached.map((b) => ({
           athlete_id: athleteId,
           brand_id: b.id,
-          fit_reason: 'Matched from the brand cache by your interest categories.',
+          fit_reason: sharedCategoriesReason(b, interview.category_tags) ?? '',
         })),
         { onConflict: 'athlete_id,brand_id', ignoreDuplicates: true },
       )
