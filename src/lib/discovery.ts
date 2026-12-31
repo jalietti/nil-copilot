@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { rootDomain } from './domains'
+import { mainSiteDomain, rootDomain } from './domains'
 import type { TavilySearchResult } from './tavily'
 
 // Pure logic for the discovery pipeline — separated from the Inngest function
@@ -192,7 +192,8 @@ export function planBrandCandidates(
       (d): d is string => !!d && domainMatchesBrand(d, mention.name) && !isExcluded(d),
     )
     if (domain) {
-      if (known.has(domain) || seenDomains.has(domain)) continue
+      // A known brand's country site would use up a place and then be dropped.
+      if (known.has(domain) || known.has(mainSiteDomain(domain)) || seenDomains.has(domain)) continue
       seenDomains.add(domain)
       resolved.push({ name: mention.name, domain, url: `https://${domain}` })
     } else if (needsLookup.length < opts.maxLookups) {

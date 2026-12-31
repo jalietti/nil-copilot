@@ -123,6 +123,14 @@ describe('planBrandCandidates', () => {
     { name: 'Orange Mud', url_in_page: null },
   ]
 
+  it("doesn't spend a place on a known brand's country site", () => {
+    const plan = planBrandCandidates(
+      [{ name: 'Ridgeline', url_in_page: null }, { name: 'Saltline', url_in_page: null }],
+      { pageDomains: ['ridgeline.com.au', 'saltline.com'], knownDomains: ['ridgeline.com'], limit: 1, maxLookups: 1 },
+    )
+    expect(plan.resolved.map((c) => c.domain)).toEqual(['saltline.com'])
+  })
+
   it('resolves brands the page links to, and queues the rest for lookup, in order', () => {
     const plan = planBrandCandidates(mentions, {
       pageDomains: pageLinkDomains(listicle),
