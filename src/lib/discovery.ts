@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isRegionalSite, rootDomain, siteLabel } from './domains'
 import type { TavilySearchResult } from './tavily'
 
 // Pure logic for the discovery pipeline — separated from the Inngest function
@@ -48,19 +49,6 @@ export function domainFromUrl(url: string): string | null {
   } catch {
     return null
   }
-}
-
-// Second-level suffixes where the registrable domain has three labels
-// (vivolife.co.uk, not co.uk).
-const MULTI_PART_SUFFIXES = new Set([
-  'co.uk', 'org.uk', 'me.uk', 'ltd.uk', 'com.au', 'net.au', 'org.au', 'co.nz', 'org.nz',
-  'co.za', 'com.br', 'com.mx', 'co.jp', 'co.kr', 'com.sg', 'com.hk', 'co.in', 'co.il', 'com.tr',
-])
-
-function rootDomain(domain: string): string {
-  const labels = domain.split('.')
-  const lastTwo = labels.slice(-2).join('.')
-  return MULTI_PART_SUFFIXES.has(lastTwo) ? labels.slice(-3).join('.') : lastTwo
 }
 
 function isExcluded(domain: string): boolean {
@@ -170,6 +158,14 @@ export function parseBrandMentions(text: string): BrandMention[] {
   }
 }
 
+// The first (most relevant) domain, unless it's a country site and the same
+// brand's main site is also in the list: brand.com over brand.com.au.
+function preferMainSite(domains: string[]): string | null {
+  const [first] = domains
+  if (!first || !isRegionalSite(first)) return first ?? null
+  return domains.find((d) => !isRegionalSite(d) && siteLabel(d) === siteLabel(first)) ?? first
+}
+
 export interface BrandCandidate {
   name: string
   domain: string
@@ -200,8 +196,10 @@ export function planBrandCandidates(
     seenNames.add(key)
 
     const claimed = mention.url_in_page ? domainFromUrl(mention.url_in_page) : null
-    const domain = [claimed, ...opts.pageDomains].find(
-      (d): d is string => !!d && domainMatchesBrand(d, mention.name) && !isExcluded(d),
+    const domain = preferMainSite(
+      [claimed, ...opts.pageDomains].filter(
+        (d): d is string => !!d && domainMatchesBrand(d, mention.name) && !isExcluded(d),
+      ),
     )
     if (domain) {
       if (known.has(domain) || seenDomains.has(domain)) continue
@@ -217,11 +215,11 @@ export function planBrandCandidates(
 // The brand's own site from an "<name> official site" search, or null when no
 // result plausibly belongs to it — never a guess.
 export function pickBrandDomain(name: string, results: TavilySearchResult[]): string | null {
-  for (const result of results) {
-    const domain = domainFromUrl(result.url)
-    if (domain && !isExcluded(domain) && domainMatchesBrand(domain, name)) return domain
-  }
-  return null
+  return preferMainSite(
+    results
+      .map((result) => domainFromUrl(result.url))
+      .filter((d): d is string => !!d && !isExcluded(d) && domainMatchesBrand(d, name)),
+  )
 }
 
 // Everything a run can research: the athlete's chosen industries first (as
