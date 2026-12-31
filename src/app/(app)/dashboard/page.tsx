@@ -105,8 +105,8 @@ export default async function DashboardPage() {
           aria-labelledby="next-move"
           className="rounded-[22px] bg-band p-5 pt-[22px] text-band-ink shadow-sheet md:rounded-[4px] md:border-t-[3px] md:border-accent md:bg-surface md:p-9 md:text-ink"
         >
-          <div className="flex flex-wrap items-center gap-x-7 gap-y-4 md:flex-nowrap">
-            <div className="flex min-w-0 flex-1 basis-full flex-wrap items-center gap-x-6 gap-y-3 md:basis-auto md:flex-nowrap">
+          <div className="flex flex-wrap items-center gap-x-7 gap-y-4 xl:flex-nowrap">
+            <div className="flex min-w-0 flex-1 basis-full flex-wrap items-center gap-x-6 gap-y-3 md:flex-nowrap xl:basis-auto">
               <span className="md:hidden">
                 <BrandMark name={nextDeal.brands.name} size="lg" logoPath={nextDeal.brands.logo_path} />
               </span>
@@ -122,7 +122,7 @@ export default async function DashboardPage() {
                 </p>
               </div>
             </div>
-            <p className="basis-full text-[15px] leading-relaxed text-band-muted md:basis-[260px] md:text-[16px] md:text-muted">
+            <p className="basis-full text-[15px] leading-relaxed text-band-muted md:flex-1 md:basis-[260px] md:text-[16px] md:text-muted xl:flex-initial">
               {nextMoveSentence(nextDeal, timeZone)}
             </p>
             <ButtonLink href={`/deals/${nextDeal.id}`} size="lg" className="w-full md:w-auto md:shrink-0">

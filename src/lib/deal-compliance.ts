@@ -62,7 +62,7 @@ const SCHOOL_STEPS: ComplianceStep[] = [
   },
   {
     id: 'reporting',
-    title: 'If you’re Division I, check whether to report it',
+    title: 'If you’re Division I or plan to be, check what to report',
     body: 'Outside deals that total $600 or more go on NIL Go within five business days of agreeing. Wait until yours is cleared before you start. Ask compliance how free product counts. If you’re in high school and plan to play Division I, keep your deal records: you may have to report them when you get there.',
     link: { label: 'Open NIL Go', href: 'https://nilgo.com/' },
   },
