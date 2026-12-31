@@ -15,6 +15,7 @@ import { claimDailyAllowance } from '@/lib/usage-guard'
 import { contactEmailInputSchema, isRecordId } from '@/lib/validators/action-inputs'
 import { NOT_SAVED, saveFailed } from '@/lib/action-errors'
 import { z } from 'zod'
+import { generateOutreachDraft } from '../deals/[id]/actions'
 import type { DiscoveryRunKind } from '@/lib/supabase/types'
 import {
   SEARCH_NOT_STARTED,
@@ -160,6 +161,8 @@ export async function dismissMatch(matchId: string): Promise<void> {
   revalidatePath('/brands')
 }
 
+// "Draft outreach": opens the deal and writes the first email in one go. An
+// existing deal is only opened, so clicking again never pays for a second draft.
 export async function startDeal(matchId: string): Promise<{ error?: string }> {
   if (!isRecordId(matchId)) return { error: MATCH_NOT_FOUND }
   const supabase = await createClient()
@@ -183,6 +186,7 @@ export async function startDeal(matchId: string): Promise<{ error?: string }> {
     .maybeSingle()
 
   let dealId = existing?.id
+  let draftProblem = ''
   if (!dealId) {
     const { data: deal, error } = await supabase
       .from('deals')
@@ -196,9 +200,12 @@ export async function startDeal(matchId: string): Promise<{ error?: string }> {
     after(() =>
       track('deal_status_changed', user.id, { deal_id: newDealId, from: 'none', to: 'draft' }),
     )
+    const drafted = await generateOutreachDraft(newDealId)
+    if (drafted.error) draftProblem = drafted.limitReached ? '?draft=limit' : '?draft=failed'
   }
 
-  redirect(`/deals/${dealId}`)
+  // The deal is saved either way; its page says what happened to the draft.
+  redirect(`/deals/${dealId}${draftProblem}`)
 }
 
 // The athlete knows (or found) a contact address discovery didn't. Stored on

@@ -4,8 +4,14 @@ import type { Brand, Deal, Message } from '@/lib/supabase/types'
 import { dealVisaReminder } from '@/lib/visa-guidance'
 import { DealThread } from './deal-thread'
 
-export default async function DealPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params
+export default async function DealPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ draft?: string | string[] }>
+}) {
+  const [{ id }, { draft }] = await Promise.all([params, searchParams])
   const supabase = await createClient()
   const {
     data: { user },
@@ -49,6 +55,7 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
       messages={(messages ?? []) as Message[]}
       visaReminder={visaReminder}
       schoolAthlete={!!profile?.school}
+      draftProblem={!messages?.length && (draft === 'failed' || draft === 'limit') ? draft : null}
     />
   )
 }

@@ -13,7 +13,7 @@ import { needsFollowUp, nextDealStatus } from '@/lib/deal-follow-up'
 import { isPastAgreement } from '@/lib/deal-stage'
 import { reportError } from '@/lib/observability/sentry'
 import { withUsageContext } from '@/lib/usage'
-import { claimDailyAllowance } from '@/lib/usage-guard'
+import { CHECK_FAILED, claimDailyAllowance } from '@/lib/usage-guard'
 import { NOT_SAVED, saveFailed } from '@/lib/action-errors'
 import {
   brandReplySchema,
@@ -120,9 +120,17 @@ async function loadDealContext(dealId: string): Promise<DealContext | { error: s
   }
 }
 
-export async function generateOutreachDraft(dealId: string): Promise<{ error?: string }> {
+// The first email of a deal, so never a second one: it takes seconds to write,
+// and the deal can be reopened and the button pressed again meanwhile.
+export async function generateOutreachDraft(
+  dealId: string,
+): Promise<{ error?: string; limitReached?: boolean }> {
   const ctx = await loadDealContext(dealId)
   if ('error' in ctx) return { error: ctx.error }
+  if (ctx.messages.length > 0) {
+    revalidatePath(`/deals/${dealId}`)
+    return {}
+  }
 
   let draft
   try {
@@ -135,10 +143,23 @@ export async function generateOutreachDraft(dealId: string): Promise<{ error?: s
       }),
     )
   } catch (e) {
-    return { error: draftingError(e, 'generateOutreachDraft') }
+    return {
+      error: draftingError(e, 'generateOutreachDraft'),
+      limitReached: e instanceof DailyDraftLimitReached && e.message !== CHECK_FAILED,
+    }
   }
 
   const supabase = await createClient()
+  const { data: written, error: checkError } = await supabase
+    .from('messages')
+    .select('id')
+    .eq('deal_id', dealId)
+    .limit(1)
+  if (checkError) return { error: saveFailed(checkError, 'generateOutreachDraft', DRAFTING_FAILED) }
+  if (written.length > 0) {
+    revalidatePath(`/deals/${dealId}`)
+    return {}
+  }
   const { error } = await supabase.from('messages').insert({
     deal_id: dealId,
     direction: 'outbound_draft',
