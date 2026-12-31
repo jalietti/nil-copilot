@@ -15,7 +15,7 @@ export function createAnthropicClient() {
   return new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 }
 
-// Output cap for every structured (JSON) copilot call. The model may reason
+// Output cap for structured (JSON) copilot calls (the voice profile sets its own). The model may reason
 // before answering, and that counts against max_tokens: at 1024 it sometimes
 // used the whole budget thinking and returned no JSON at all. It's a ceiling,
 // not a target — only tokens actually generated are billed.
