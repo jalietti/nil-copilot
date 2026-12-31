@@ -136,7 +136,8 @@ const ONLY_TRUE_CLAIMS = [
   '  welcome. Use those for warmth instead of a made-up detail.',
   '- With few facts, write a shorter email. Short and true beats full and invented.',
   '- If the brand asks something the facts do not answer, say so plainly in a way the athlete can',
-  '  stand behind, or say they will follow up with it. Never guess an answer.',
+  '  stand behind, or say they will follow up with it. Never guess an answer, and never offer a',
+  '  date or say when they are free: only the athlete knows their calendar.',
   '- Before you answer, check each sentence against the facts and cut what fails.',
 ].join('\n')
 
