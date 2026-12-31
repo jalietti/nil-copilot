@@ -1,36 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fetchSitePages, resolveMainSite, type FetchHtml } from '@/lib/brand-site'
 import { extractPageEmails, findContactEmail, htmlContactLinks, rankContactEmails } from '@/lib/contact-email'
-import { pickBrandDomain, planBrandCandidates } from '@/lib/discovery'
 
 const site =
   (pages: Record<string, string>, finalUrl: (url: string) => string = (u) => u): FetchHtml =>
   async (url) =>
     url in pages ? { url: finalUrl(url), html: pages[url] } : null
-
-const hit = (url: string) => ({ title: 't', url, content: 'c', score: 0.5 })
-
-describe('choosing the main site over a regional one', () => {
-  it('prefers the main site when search lists the regional one first', () => {
-    const results = [hit('https://ridgeline.com.au/'), hit('https://www.ridgeline.com/')]
-    expect(pickBrandDomain('Ridgeline', results)).toBe('ridgeline.com')
-  })
-
-  it('keeps the regional site when nothing better was found', () => {
-    const results = [hit('https://ridgeline.com.au/'), hit('https://ridgelinefans.com/')]
-    expect(pickBrandDomain('Ridgeline', results)).toBe('ridgeline.com.au')
-  })
-
-  it('prefers the main site among the links on a source page', () => {
-    const plan = planBrandCandidates([{ name: 'Ridgeline', url_in_page: 'https://ridgeline.com.au/x' }], {
-      pageDomains: ['ridgeline.com.au', 'ridgeline.com'],
-      knownDomains: [],
-      limit: 3,
-      maxLookups: 3,
-    })
-    expect(plan.resolved.map((c) => c.domain)).toEqual(['ridgeline.com'])
-  })
-})
 
 describe('resolveMainSite', () => {
   const AU = 'https://ridgeline.com.au/'
@@ -78,6 +53,15 @@ describe('extractPageEmails', () => {
     expect(extractPageEmails(html, 'ridgeline.com')).toEqual(['hello@ridgeline.com', 'team@ridgeline.com'])
   })
 
+  it('decodes addresses written partly in character codes, instead of cutting them short', () => {
+    const html = '&#104;ello@ridgeline.com <a href="mailto:%70artners@ridgeline.com">x</a> &#x74;eam&#64;ridgeline.com'
+    expect(extractPageEmails(html, 'ridgeline.com')).toEqual([
+      'hello@ridgeline.com',
+      'partners@ridgeline.com',
+      'team@ridgeline.com',
+    ])
+  })
+
   it("ignores other people's addresses inside scripts, such as an app's placeholder", () => {
     const html = '<script>{"placeholder":"jane@gmail.com"}</script><p>ridgeline@gmail.com</p>'
     expect(extractPageEmails(html, 'ridgeline.com')).toEqual(['ridgeline@gmail.com'])
@@ -111,6 +95,16 @@ describe('rankContactEmails on real-world mailboxes', () => {
   it('skips desks that cannot help with a partnership', () => {
     const found = ['group.support@ridgeline.com', 'privacy-requests@ridgeline.com', 'rgpd@ridgeline.com', 'crew@ridgeline.com']
     expect(rankContactEmails(found, 'ridgeline.com')).toEqual(['crew@ridgeline.com'])
+  })
+
+  it('keeps a person called Ada', () => {
+    expect(rankContactEmails(['ada@ridgeline.com'], 'ridgeline.com')).toEqual(['ada@ridgeline.com'])
+  })
+
+  it('takes a free mailbox only when it is clearly named after the brand', () => {
+    expect(rankContactEmails(['hello@gmail.com', 'ellofr@gmail.com'], 'hellofresh.com')).toEqual([])
+    expect(rankContactEmails(['jason@gmail.com'], 'on.com')).toEqual([])
+    expect(rankContactEmails(['ridgelineco@gmail.com'], 'ridgeline.com')).toEqual(['ridgelineco@gmail.com'])
   })
 
   it("puts another country's desk last", () => {

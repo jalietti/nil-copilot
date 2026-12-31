@@ -33,7 +33,7 @@ const BLOCKED_LOCAL_PARTS = new Set([
 // an address; someone typing one in themselves is trusted.
 const WRONG_DESK_PARTS = new Set([
   'privacy', 'dataprotection', 'gdpr', 'rgpd', 'dpo', 'legal', 'group', 'groups', 'wholesale', 'b2b',
-  'orders', 'returns', 'warranty', 'repairs', 'accessibility', 'ada', 'careers', 'jobs', 'billing',
+  'orders', 'returns', 'warranty', 'repairs', 'accessibility', 'careers', 'jobs', 'billing',
 ])
 
 // Another country's desk still works, but only when there's nothing better.
@@ -89,12 +89,16 @@ function withoutScripts(html: string): string {
   return kept.join(' ')
 }
 
-// Escapes that sit right against an address in page source ("\\nhello@",
-// "\\u003ehello@", "mailto:%20hello@") and would be read as part of it.
+// Page source with its character codes decoded. Left alone, a code cuts an
+// address short ("&#104;ello@" reads as "ello@") or sticks to it
+// ("\\u003ehello@", "%20hello@"), and the wrong address still looks valid.
 function unescapeSource(html: string): string {
   return html
-    .replace(/\\u0040/gi, '@')
-    .replace(/\\u00[0-9a-f]{2}|\\[nrt]|%(?:20|0a|0d|3a)/gi, ' ')
+    .replace(/&#0{0,6}(\d{2,3});/g, (_, code) => String.fromCharCode(Number(code)))
+    .replace(/(?:&#x0{0,6}([0-9a-f]{2});|\\u00([0-9a-f]{2})|%([0-7][0-9a-f]))/gi, (_, a, b, c) =>
+      String.fromCharCode(parseInt(a ?? b ?? c, 16)),
+    )
+    .replace(/\\[nrt]/g, ' ')
 }
 
 // Addresses in a page's HTML. Anything on the brand's own domain counts,
@@ -121,7 +125,9 @@ function isBrandFreeMail(localPart: string, emailDomain: string, brandDomain: st
   if (!FREE_MAIL_DOMAINS.has(emailDomain)) return false
   const label = siteLabel(brandDomain).replace(/[^a-z0-9]/g, '')
   const name = localPart.replace(/[^a-z0-9]/g, '')
-  return name.includes(label) || (name.length >= 5 && label.includes(name))
+  // "on" is inside "jason": a very short brand name has to match exactly.
+  if (label.length < 4) return name === label
+  return name.includes(label) || (name.length >= 6 && label.startsWith(name) && !isRoleAddress(`${name}@`))
 }
 
 function belongsToBrand(emailDomain: string, brandDomain: string): boolean {

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { isRegionalSite, rootDomain, siteLabel } from './domains'
+import { rootDomain } from './domains'
 import type { TavilySearchResult } from './tavily'
 
 // Pure logic for the discovery pipeline — separated from the Inngest function
@@ -158,14 +158,6 @@ export function parseBrandMentions(text: string): BrandMention[] {
   }
 }
 
-// The first (most relevant) domain, unless it's a country site and the same
-// brand's main site is also in the list: brand.com over brand.com.au.
-function preferMainSite(domains: string[]): string | null {
-  const [first] = domains
-  if (!first || !isRegionalSite(first)) return first ?? null
-  return domains.find((d) => !isRegionalSite(d) && siteLabel(d) === siteLabel(first)) ?? first
-}
-
 export interface BrandCandidate {
   name: string
   domain: string
@@ -196,10 +188,8 @@ export function planBrandCandidates(
     seenNames.add(key)
 
     const claimed = mention.url_in_page ? domainFromUrl(mention.url_in_page) : null
-    const domain = preferMainSite(
-      [claimed, ...opts.pageDomains].filter(
-        (d): d is string => !!d && domainMatchesBrand(d, mention.name) && !isExcluded(d),
-      ),
+    const domain = [claimed, ...opts.pageDomains].find(
+      (d): d is string => !!d && domainMatchesBrand(d, mention.name) && !isExcluded(d),
     )
     if (domain) {
       if (known.has(domain) || seenDomains.has(domain)) continue
@@ -215,11 +205,11 @@ export function planBrandCandidates(
 // The brand's own site from an "<name> official site" search, or null when no
 // result plausibly belongs to it — never a guess.
 export function pickBrandDomain(name: string, results: TavilySearchResult[]): string | null {
-  return preferMainSite(
-    results
-      .map((result) => domainFromUrl(result.url))
-      .filter((d): d is string => !!d && !isExcluded(d) && domainMatchesBrand(d, name)),
-  )
+  for (const result of results) {
+    const domain = domainFromUrl(result.url)
+    if (domain && !isExcluded(domain) && domainMatchesBrand(domain, name)) return domain
+  }
+  return null
 }
 
 // Everything a run can research: the athlete's chosen industries first (as
