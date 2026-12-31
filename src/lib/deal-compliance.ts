@@ -1,7 +1,7 @@
 import type { DealStatus } from './supabase/types'
 
 // The "before you say yes" check on a deal: the school, team, reporting and
-// disclosure steps that can cost an athlete their eligibility if missed.
+// disclosure steps that can cost an athlete their eligibility if missed, plus taxes.
 // Informational only, like the visa reminder: it never blocks anything, and it
 // sits below the visa note, never replaces it. School athletes get every step;
 // anyone else gets the ones that apply to all paid or gifted posts.
@@ -11,10 +11,14 @@ import type { DealStatus } from './supabase/types'
 // - Reporting: NIL Go (College Sports Commission), Division I only. Division is
 //   optional free text on the profile, so the step is worded as a condition
 //   rather than hidden based on a guess.
+//   Its 2026 changes raised which deals get a price review, not the $600 to report.
+// - High school: NCAA name, image and likeness page. Athletes who go on to
+//   Division I report earlier deals when they start there.
+// - Taxes: IRS, self-employed tax center ($400 of net earnings means filing).
 // - Post labels: FTC, "Disclosures 101 for Social Media Influencers".
 
 export interface ComplianceStep {
-  id: 'school' | 'terms' | 'conflicts' | 'reporting' | 'disclosure'
+  id: 'school' | 'terms' | 'conflicts' | 'reporting' | 'disclosure' | 'taxes'
   title: string
   body: string
   link?: { label: string; href: string }
@@ -28,7 +32,7 @@ export interface ComplianceCheck {
 }
 
 const DISCLAIMER =
-  'General information, not legal advice. Your school’s compliance office has the final say.'
+  'General information, not legal or tax advice. Your school’s compliance office has the final say.'
 
 const DISCLOSURE_STEP: ComplianceStep = {
   id: 'disclosure',
@@ -37,6 +41,16 @@ const DISCLOSURE_STEP: ComplianceStep = {
   link: {
     label: 'Read the FTC’s guide',
     href: 'https://www.ftc.gov/business-guidance/resources/disclosures-101-social-media-influencers',
+  },
+}
+
+const TAX_STEP: ComplianceStep = {
+  id: 'taxes',
+  title: 'Keep a record for taxes',
+  body: 'Money you earn from posts is income, and product you get in exchange for posting usually counts too, even if nobody sends you a tax form. Write down what you got and what it’s worth.',
+  link: {
+    label: 'Read the IRS guide for self-employed people',
+    href: 'https://www.irs.gov/businesses/small-businesses-self-employed/self-employed-individuals-tax-center',
   },
 }
 
@@ -49,7 +63,7 @@ const SCHOOL_STEPS: ComplianceStep[] = [
   {
     id: 'reporting',
     title: 'If you’re Division I, check whether to report it',
-    body: 'Outside deals that total $600 or more go on NIL Go within five business days of agreeing. Wait until yours is cleared before you start. Ask compliance how free product counts.',
+    body: 'Outside deals that total $600 or more go on NIL Go within five business days of agreeing. Wait until yours is cleared before you start. Ask compliance how free product counts. If you’re in high school and plan to play Division I, keep your deal records: you may have to report them when you get there.',
     link: { label: 'Open NIL Go', href: 'https://nilgo.com/' },
   },
 ]
@@ -72,8 +86,8 @@ export function dealComplianceCheck(status: DealStatus, schoolAthlete: boolean):
     return {
       agreed,
       heading: agreed ? 'Before you start' : 'Before you say yes',
-      steps: [TERMS_STEP, DISCLOSURE_STEP],
-      disclaimer: 'General information, not legal advice.',
+      steps: [TERMS_STEP, DISCLOSURE_STEP, TAX_STEP],
+      disclaimer: 'General information, not legal or tax advice.',
     }
   }
   const schoolStep: ComplianceStep = {
@@ -84,7 +98,7 @@ export function dealComplianceCheck(status: DealStatus, schoolAthlete: boolean):
   return {
     agreed,
     heading: agreed ? 'Before you start' : 'Before you say yes',
-    steps: [schoolStep, ...SCHOOL_STEPS, DISCLOSURE_STEP],
+    steps: [schoolStep, ...SCHOOL_STEPS, DISCLOSURE_STEP, TAX_STEP],
     disclaimer: DISCLAIMER,
   }
 }

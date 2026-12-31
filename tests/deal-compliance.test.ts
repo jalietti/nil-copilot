@@ -7,8 +7,8 @@ describe('dealComplianceCheck', () => {
   it('shows every step and the disclaimer once a deal is live', () => {
     for (const status of LIVE_STATUSES) {
       const check = dealComplianceCheck(status, true)!
-      expect(check.steps.map((step) => step.id)).toEqual(['school', 'conflicts', 'reporting', 'disclosure'])
-      expect(check.disclaimer).toMatch(/not legal advice/)
+      expect(check.steps.map((step) => step.id)).toEqual(['school', 'conflicts', 'reporting', 'disclosure', 'taxes'])
+      expect(check.disclaimer).toMatch(/not legal or tax advice/)
       expect(check.disclaimer).toMatch(/compliance office/)
     }
   })
@@ -42,7 +42,7 @@ describe('dealComplianceCheck', () => {
     const links = LIVE_STATUSES.flatMap((s) => dealComplianceCheck(s, true)!.steps).flatMap((step) => step.link ?? [])
     expect(links.length).toBeGreaterThan(0)
     for (const link of links) {
-      expect(['nilgo.com', 'www.ftc.gov']).toContain(new URL(link.href).hostname)
+      expect(['nilgo.com', 'www.ftc.gov', 'www.irs.gov']).toContain(new URL(link.href).hostname)
       expect(link.href).toMatch(/^https:/)
     }
   })
@@ -50,8 +50,8 @@ describe('dealComplianceCheck', () => {
   it('leaves the school rules out for someone who doesn’t play for a school', () => {
     for (const status of LIVE_STATUSES) {
       const check = dealComplianceCheck(status, false)!
-      expect(check.steps.map((step) => step.id)).toEqual(['terms', 'disclosure'])
-      expect(check.disclaimer).toMatch(/not legal advice/)
+      expect(check.steps.map((step) => step.id)).toEqual(['terms', 'disclosure', 'taxes'])
+      expect(check.disclaimer).toMatch(/not legal or tax advice/)
     }
     expect(dealComplianceCheck('sent', false)).toBeNull()
   })

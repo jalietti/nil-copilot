@@ -97,7 +97,7 @@ test('new athlete: signup, confirmation, visa step, interview with consent', asy
   // The visa step can't be skipped and shows real guidance.
   await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled()
   await page.getByRole('radio', { name: 'International student (F-1 visa)' }).check()
-  await expect(page.getByText('NIL income on an F-1 visa needs real care')).toBeVisible()
+  await expect(page.getByText('Brand deal income on an F-1 visa needs real care')).toBeVisible()
   await expect(page.getByText('not legal or immigration advice')).toBeVisible()
   await expect(page.getByText('Anonymous brand-response outcomes')).toBeVisible()
   await expectAccessible(page)

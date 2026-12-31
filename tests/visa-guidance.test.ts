@@ -18,6 +18,12 @@ describe('getVisaGuidance', () => {
     expect(guidance.points.join(' ')).toMatch(/DSO|immigration attorney/)
   })
 
+  it('never says NIL, since most visa rules apply to people who don’t play for a school too', () => {
+    for (const status of ['f1_visa', 'other_visa', 'prefer_not_to_say'] as const) {
+      expect(JSON.stringify(getVisaGuidance(status))).not.toMatch(/\bNIL\b|athlete/)
+    }
+  })
+
   it('returns null for statuses with no immigration restriction', () => {
     expect(getVisaGuidance('us_citizen')).toBeNull()
     expect(getVisaGuidance('permanent_resident')).toBeNull()
