@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { CheckIcon } from '@/components/icons'
+import { AlertIcon, CheckIcon } from '@/components/icons'
 import type { InterestFit } from '@/lib/interest-fit'
 
 // Pieces of a scouting report shared by the real one and the public sample.
@@ -27,25 +27,42 @@ export function ReportSection({
   )
 }
 
+// Not found on the page isn't a no, and never looked for isn't "not found".
+const FIT_LABELS: Record<InterestFit['status'], string> = {
+  fits: 'Fits',
+  conflicts: 'Doesn’t fit',
+  not_mentioned: 'Not mentioned on their homepage',
+  unchecked: 'Not checked',
+}
+
+const FIT_COLORS: Record<InterestFit['status'], string> = {
+  fits: 'font-semibold text-agreed',
+  conflicts: 'font-semibold text-warn',
+  not_mentioned: 'text-subtle',
+  unchecked: 'text-subtle',
+}
+
 export function FitList({ fits }: { fits: InterestFit[] }) {
   return (
     <ul className="m-0 mt-1.5 list-none p-0">
-      {fits.map(({ interest, fits: fit }) => (
-        <li
-          key={interest}
-          className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 border-b border-line-soft py-2 text-[15px] last:border-b-0"
-        >
-          <span className={fit ? 'text-ink' : 'text-subtle'}>{interest}</span>
-          {fit ? (
-            <span className="ml-auto flex shrink-0 items-center gap-1.5 font-semibold text-agreed">
-              <CheckIcon size={16} strokeWidth={3} />
-              Fits
-            </span>
-          ) : (
-            <span className="ml-auto shrink-0 text-subtle">Not mentioned</span>
-          )}
-        </li>
-      ))}
+      {fits.map(({ interest, status, proof }) => {
+        const known = status === 'fits' || status === 'conflicts'
+        return (
+          <li key={interest} className="border-b border-line-soft py-2.5 text-[15px] last:border-b-0">
+            <div className="flex flex-wrap items-center justify-between gap-x-3">
+              <span className={known ? 'text-ink' : 'text-subtle'}>{interest}</span>
+              <span className={`ml-auto flex items-center gap-1.5 text-right ${FIT_COLORS[status]}`}>
+                {status === 'fits' && <CheckIcon size={16} strokeWidth={3} />}
+                {status === 'conflicts' && <AlertIcon size={16} />}
+                {FIT_LABELS[status]}
+              </span>
+            </div>
+            {proof && (
+              <p className="mt-0.5 text-[13px] leading-snug break-words text-muted">Their site: “{proof}”</p>
+            )}
+          </li>
+        )
+      })}
     </ul>
   )
 }

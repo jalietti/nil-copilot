@@ -42,6 +42,7 @@ import {
   extractBrandMentions,
 } from '@/lib/discovery-research'
 import { fetchSitePages } from '@/lib/brand-site'
+import type { FitVerdict } from '@/lib/interest-fit'
 import { contactPageLinks, extractEmails, findContactEmail } from '@/lib/contact-email'
 
 interface Profile {
@@ -57,6 +58,7 @@ interface BrandResult {
   real: boolean
   goodFit: boolean
   email: string | null
+  verdicts: FitVerdict[]
 }
 
 interface TagResult {
@@ -76,7 +78,11 @@ const contactDeps = {
 
 const calls = { tavilySearch: 0, tavilyExtract: 0, claude: 0 }
 
-const athleteOf = (profile: Profile) => ({ interests: profile.interests, values: profile.values ?? [] })
+const athleteOf = (profile: Profile) => ({
+  interests: profile.interests,
+  values: profile.values ?? [],
+  industries: profile.target_industries ?? [],
+})
 
 async function researchTag(profile: Profile, tag: string, seen: Set<string>): Promise<TagResult> {
   const L = DISCOVERY_LIMITS
@@ -127,7 +133,7 @@ async function researchTag(profile: Profile, tag: string, seen: Set<string>): Pr
     calls.claude++
     const evaluated = await evaluateCandidate(candidate.url, athleteOf(profile), tag)
     if (!evaluated?.evaluation.is_real_brand) {
-      result.brands.push({ domain: candidate.domain, real: false, goodFit: false, email: null })
+      result.brands.push({ domain: candidate.domain, real: false, goodFit: false, email: null, verdicts: [] })
       continue
     }
     const contact = await findContactEmail(
@@ -142,6 +148,7 @@ async function researchTag(profile: Profile, tag: string, seen: Set<string>): Pr
       real: true,
       goodFit: evaluated.evaluation.good_fit,
       email: contact.email,
+      verdicts: evaluated.verdicts,
     })
   }
   return result
@@ -225,6 +232,9 @@ async function main() {
         for (const b of row.brands) {
           const label = !b.real ? 'not a brand' : b.goodFit ? 'fit' : 'poor fit'
           console.log(`    ${b.domain.padEnd(32)} ${label.padEnd(12)} ${b.email ?? '—'}`)
+          for (const v of b.verdicts) {
+            console.log(`        ${v.want}: ${v.verdict}${v.proof ? ` ("${v.proof}")` : ''}`)
+          }
         }
       } catch (error) {
         console.log(`failed: ${error instanceof Error ? error.message : error}`)

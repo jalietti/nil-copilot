@@ -118,7 +118,7 @@ export function ScoutingReport({
 
         <div className="grid gap-x-10 gap-y-7 px-5 pt-8 sm:px-8 xl:grid-cols-2 xl:px-9">
           <ReportSection title="Fit with your interests" rule="ink">
-            {fits.some((f) => f.fits) ? (
+            {fits.some((f) => f.status !== "unchecked") ? (
               <FitList fits={fits} />
             ) : (
               <p className="mt-2.5 text-[15px] text-muted">

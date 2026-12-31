@@ -72,6 +72,18 @@ describe('authenticated athlete: the app paths still work', () => {
     })
   })
 
+  it('fit verdicts: reads them on own match, cannot change them', async () => {
+    const verdicts = [{ want: 'women-owned', verdict: 'fits', proof: 'founded by two sisters' }]
+    await db.query(`update brand_matches set fit_verdicts = $1 where athlete_id = $2`, [JSON.stringify(verdicts), A])
+    await asA(async (tx) => {
+      const { rows } = await tx.query<{ fit_verdicts: unknown }>('select fit_verdicts from brand_matches')
+      expect(rows).toEqual([{ fit_verdicts: verdicts }])
+    })
+    await expect(asA((tx) => tx.query(`update brand_matches set fit_verdicts = '[]'`))).rejects.toThrow(
+      /permission denied/,
+    )
+  })
+
   it('discovery: enqueues and reads own runs', async () => {
     await asA(async (tx) => {
       await tx.query('insert into discovery_runs (athlete_id) values ($1) returning id', [A])

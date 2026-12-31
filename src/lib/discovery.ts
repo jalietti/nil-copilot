@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { mainSiteDomain, rootDomain } from './domains'
+import { contains, fitVerdictSchema, normalizeTag, type FitVerdict } from './interest-fit'
 import type { TavilySearchResult } from './tavily'
 
 // Pure logic for the discovery pipeline — separated from the Inngest function
@@ -240,6 +241,11 @@ export const brandEvalSchema = z.object({
   contact_email: z.string().trim().email().nullable(),
   fit_reason: z.string().trim().max(1000),
   good_fit: z.boolean(),
+  // One answer per numbered want in the prompt. A bad answer here shouldn't
+  // cost the brand, so it counts as no answers.
+  wants: z
+    .array(fitVerdictSchema.omit({ want: true }).extend({ number: z.number().int() }))
+    .catch([]),
 })
 
 export type BrandEval = z.infer<typeof brandEvalSchema>
@@ -251,4 +257,19 @@ export function parseBrandEval(text: string): BrandEval | null {
   } catch {
     return null
   }
+}
+
+// Claude's answers as verdicts to store. People repeat these claims to the
+// brand, so "fits" and "conflicts" count only if their proof really is on the
+// page Claude read; without it the want stays unchecked.
+export function fitVerdicts(wants: string[], judged: BrandEval['wants'], pageText: string): FitVerdict[] {
+  // Without link addresses, since a quote can run across a link.
+  const page = normalizeTag(readablePageText(pageText, pageText.length))
+  return wants.flatMap((want, i): FitVerdict[] => {
+    const answer = judged.find((j) => j.number === i + 1)
+    if (!answer) return []
+    if (answer.verdict === 'not_mentioned') return [{ want, verdict: 'not_mentioned', proof: null }]
+    const proof = answer.proof?.trim() ?? ''
+    return contains(page, normalizeTag(proof)) ? [{ want, verdict: answer.verdict, proof }] : []
+  })
 }

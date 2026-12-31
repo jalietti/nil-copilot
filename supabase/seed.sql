@@ -79,6 +79,14 @@ insert into public.brand_matches (athlete_id, brand_id, fit_reason, status, cont
   ('11111111-1111-4111-8111-111111111111', 'b0000000-0000-4000-8000-000000000005', 'Tiny coastal roaster — her coffee interest plus the small-brand preference.', 'contacted', null, now() - interval '13 days'),
   ('11111111-1111-4111-8111-111111111111', 'b0000000-0000-4000-8000-000000000006', 'Endurance nutrition for long swims, though not ocean-focused.', 'dismissed', null, now() - interval '13 days');
 
+-- Judged by a search, one of each verdict. The other matches were never judged.
+update public.brand_matches set fit_verdicts = '[
+  {"want": "ocean conservation", "verdict": "fits", "proof": "part of every sale goes to reef cleanups"},
+  {"want": "small independent brands", "verdict": "conflicts", "proof": "part of the Bluewater Group family of brands"},
+  {"want": "specialty coffee", "verdict": "not_mentioned", "proof": null}
+]'
+where brand_id = 'b0000000-0000-4000-8000-000000000009';
+
 insert into public.discovery_runs (athlete_id, status, brands_found, matches_created, started_at, finished_at, created_at) values
   ('11111111-1111-4111-8111-111111111111', 'completed', 4, 5, now() - interval '26 hours', now() - interval '25 hours 55 minutes', now() - interval '26 hours');
 

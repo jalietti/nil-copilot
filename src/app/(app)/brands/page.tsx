@@ -9,7 +9,7 @@ import { TuneDrawer } from './tune-drawer'
 import { dailyWindowStart, evaluateDiscoveryGuard, isRunInFlight } from '@/lib/discovery-guard'
 import { Notice, cardClass } from '@/components/ui'
 import { displayFitReason } from '@/lib/fit-reason'
-import { interestFit, normalizeTag } from '@/lib/interest-fit'
+import { interestFit, storedVerdicts, wantList } from '@/lib/interest-fit'
 import { nextMatchId, resolveMatchId } from '@/lib/match-selection'
 import { ReportNavigation } from './report-navigation'
 import type { Brand, BrandMatch } from '@/lib/supabase/types'
@@ -71,17 +71,8 @@ export default async function BrandsPage({
   const whatMatters = (
     (interview.raw_answers as { what_matters?: string } | null)?.what_matters ?? ''
   ).trim()
-  const interests = [...(interview.values ?? []), ...(interview.target_industries ?? [])]
-  const seenTags = new Set<string>()
-  const scoutingFor = interests
-    .map((tag) => tag.trim())
-    .filter((tag) => {
-      const key = normalizeTag(tag)
-      if (!key || seenTags.has(key)) return false
-      seenTags.add(key)
-      return true
-    })
-    .slice(0, 3)
+  const interests = wantList(interview.values, interview.target_industries)
+  const scoutingFor = interests.slice(0, 3)
 
   // ?match= must name one of this athlete's loaded matches; anything else is
   // ignored. On phones no valid param means the list; from lg up the report
@@ -92,7 +83,7 @@ export default async function BrandsPage({
   const reportOnly = requestedId !== null
 
   const fitsFor = (m: BrandMatch & { brands: Brand }) =>
-    interestFit(interests, { categories: m.brands.categories })
+    interestFit(interests, { categories: m.brands.categories }, storedVerdicts(m.fit_verdicts))
 
   const rows: MatchRowData[] = matchList.map((m, index) => {
     const fits = fitsFor(m)
@@ -105,7 +96,7 @@ export default async function BrandsPage({
       isNew:
         m.status === 'suggested' && now.getTime() - new Date(m.created_at).getTime() < NEW_PILL_MS,
       selected: m.id === selected?.id,
-      fitCount: fits.filter((f) => f.fits).length,
+      fitCount: fits.filter((f) => f.status === 'fits').length,
       interestTotal: fits.length,
       hasEmail: Boolean(m.contact_email ?? m.brands.contact_email),
     }

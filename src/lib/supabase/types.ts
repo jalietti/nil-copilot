@@ -1,6 +1,8 @@
 // Hand-authored to match supabase/migrations/.
 // Replace with `supabase gen types typescript` output once a project is linked.
 
+import type { FitVerdict } from '../interest-fit'
+
 export type CitizenshipStatus =
   | 'us_citizen'
   | 'permanent_resident'
@@ -80,6 +82,9 @@ export type BrandMatch = {
   athlete_id: string
   brand_id: string
   fit_reason: string
+  // What a search concluded about each thing they're looking for. Null: never
+  // judged. Read it through storedVerdicts.
+  fit_verdicts: FitVerdict[] | null
   status: MatchStatus
   // Added by the athlete (validated); private to their match.
   contact_email: string | null

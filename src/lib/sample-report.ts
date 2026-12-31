@@ -11,7 +11,7 @@ const looksFor = ['Ocean conservation', 'Small independent brands', 'Specialty c
 const brand = {
   name: 'Glass Reef',
   domain: 'glassreef.test',
-  description: 'Reusable dive and snorkel gear. Part of every sale goes to reef cleanups.',
+  description: 'Reusable dive and snorkel gear from a two-person workshop. Part of every sale goes to reef cleanups.',
   categories: ['dive-gear', 'ocean-conservation', 'independent-brands'],
   contactEmail: 'press@glassreef.test',
   sources: ['glassreef.test', 'glassreef.test/contact'],
@@ -29,7 +29,11 @@ export const SAMPLE_REPORT = {
   },
   brand,
   read: 'Reusable ocean gear from a brand that puts part of every sale into reef cleanups. It’s the conservation work you care about, from the kind of small brand you asked for.',
-  fits: interestFit(looksFor, brand),
+  fits: interestFit(looksFor, brand, [
+    { want: looksFor[0], verdict: 'fits', proof: 'part of every sale goes to reef cleanups' },
+    { want: looksFor[1], verdict: 'fits', proof: 'made by the two of us in our workshop' },
+    { want: looksFor[2], verdict: 'not_mentioned', proof: null },
+  ]),
   draft: {
     subject: 'Open water swimmer who likes what you do for reefs',
     body: `Hi Glass Reef team,

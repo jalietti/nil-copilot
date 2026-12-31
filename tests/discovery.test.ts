@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import {
   domainFromUrl,
   domainMatchesBrand,
+  fitVerdicts,
   pageLinkDomains,
   parseBrandEval,
   parseBrandMentions,
@@ -34,6 +35,7 @@ describe('parseBrandEval', () => {
     contact_email: 'hello@ridgelinegear.com',
     fit_reason: 'Matches stated interest in sustainable outdoor gear',
     good_fit: true,
+    wants: [{ number: 1, verdict: 'fits' as const, proof: 'recycled nylon' }],
   }
 
   it('accepts a valid evaluation', () => {
@@ -48,6 +50,51 @@ describe('parseBrandEval', () => {
     expect(parseBrandEval('not json')).toBeNull()
     expect(parseBrandEval(JSON.stringify({ ...valid, contact_email: 'not-an-email' }))).toBeNull()
     expect(parseBrandEval(JSON.stringify({ name: 'x' }))).toBeNull()
+  })
+})
+
+describe('parseBrandEval wants', () => {
+  it('keeps the brand when the wants are missing or malformed', () => {
+    const base = {
+      is_real_brand: true, name: 'X', description: '', categories: [], contact_email: null, fit_reason: '', good_fit: true,
+    }
+    expect(parseBrandEval(JSON.stringify(base))?.wants).toEqual([])
+    expect(parseBrandEval(JSON.stringify({ ...base, wants: [{ number: 'one' }] }))?.wants).toEqual([])
+  })
+})
+
+describe('fitVerdicts', () => {
+  const page = 'Our bars are [USDA Organic](https://x.test/organic) and sweetened only with dates.\n\n**No** artificial ingredients.'
+  const judge = (verdict: 'fits' | 'not_mentioned' | 'conflicts', proof: string | null, number = 1) =>
+    fitVerdicts(['clean products', 'women-owned'], [{ number, verdict, proof }], page)
+
+  it('keeps a verdict whose proof is on the page, ignoring case, markup and links', () => {
+    expect(judge('fits', 'usda organic and sweetened only with dates')).toEqual([
+      { want: 'clean products', verdict: 'fits', proof: 'usda organic and sweetened only with dates' },
+    ])
+    expect(judge('conflicts', 'No artificial ingredients.')[0].verdict).toBe('conflicts')
+  })
+
+  it('drops a verdict whose proof is missing or not on the page, so it reads as unchecked', () => {
+    expect(judge('fits', 'certified nontoxic')).toEqual([])
+    expect(judge('fits', null)).toEqual([])
+    expect(judge('conflicts', ' … ')).toEqual([])
+  })
+
+  it('needs no proof for "not mentioned", and stores none', () => {
+    expect(judge('not_mentioned', 'dates', 2)).toEqual([
+      { want: 'women-owned', verdict: 'not_mentioned', proof: null },
+    ])
+  })
+
+  it('ignores a number that is not on the list, and takes the first answer for a repeat', () => {
+    expect(judge('not_mentioned', null, 3)).toEqual([])
+    expect(
+      fitVerdicts(['vegan'], [
+        { number: 1, verdict: 'not_mentioned', proof: null },
+        { number: 1, verdict: 'fits', proof: 'dates' },
+      ], page),
+    ).toEqual([{ want: 'vegan', verdict: 'not_mentioned', proof: null }])
   })
 })
 
