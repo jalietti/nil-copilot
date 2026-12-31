@@ -50,6 +50,10 @@ Visa, legal and privacy text is the exception: plain and careful, no coaching.
 - **Errors are terracotta with an icon**, never red, so they can't be mistaken for a button.
 - **Type:** Barlow Condensed for headlines, Inter for controls and labels, Newsreader for
   anything that runs to sentences, Instrument Serif italic for short headings only.
+- **Logo:** a tilted rookie card with the R cut out, beside the name in the headline font. It takes
+  the text color; it's red only as the tab icon. The shape is in
+  [`logo-mark.ts`](../src/lib/logo-mark.ts), and `scripts/brand-images.mjs` redraws the tab icon
+  and link preview from it.
 - **Raised cards are rare:** the next move, a brand's report and the draft being sent.
 - **Motion marks real moments** (an email sent, a deal agreed) or work in progress, never decoration.
 - **School:** the colors and one "Made by a Bronco" line. No university logos or marks.

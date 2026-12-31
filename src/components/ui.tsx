@@ -3,6 +3,7 @@ import { Children, cloneElement, isValidElement, useId, type ComponentProps, typ
 import { brandInitials, brandMarkColor } from '@/lib/brand-mark'
 import { brandLogoUrl } from '@/lib/brand-logo-url'
 import { dealStage, type StageTone } from '@/lib/deal-stage'
+import { LOGO_MARK } from '@/lib/logo-mark'
 import type { DealStatus } from '@/lib/supabase/types'
 import { BrandLogoImage } from './brand-logo-image'
 import { AlertIcon, InfoIcon } from './icons'
@@ -298,11 +299,22 @@ export function PageHeader({
   )
 }
 
-// The wordmark alone, like a masthead. (The red RP square stays as the favicon.)
+// The rookie card and the name. Takes the text color and size around it.
+export function LogoLockup({ className = '' }: { className?: string }) {
+  return (
+    <span className={`display flex items-center gap-[0.34em] whitespace-nowrap ${className}`}>
+      <svg viewBox={LOGO_MARK.viewBox} aria-hidden="true" className="h-[1.3em] w-auto shrink-0">
+        <path d={LOGO_MARK.path} transform={LOGO_MARK.transform} fill="currentColor" fillRule="evenodd" />
+      </svg>
+      Rookie Pitch
+    </span>
+  )
+}
+
 export function Logo({ href = '/' }: { href?: string }) {
   return (
     <Link href={href} className="flex min-h-11 items-center text-ink no-underline">
-      <span className="display text-[22px] whitespace-nowrap md:text-[24px]">Rookie Pitch</span>
+      <LogoLockup className="text-[18px] min-[375px]:text-[22px] md:text-[24px]" />
     </Link>
   )
 }
