@@ -53,6 +53,12 @@ describe('what a draft may claim', () => {
     }
   })
 
+  it('never takes back what the athlete already told the brand', () => {
+    for (const prompt of prompts(profile)) {
+      expect(prompt).toContain('never correct, take back or cast doubt on it')
+    }
+  })
+
   it('does not let another version inherit what an earlier draft made up', () => {
     const prompt = buildOutreachPrompt({
       profile,
