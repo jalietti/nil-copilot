@@ -6,7 +6,7 @@ import type { DealStatus } from './supabase/types'
 // sits below the visa note, never replaces it. School athletes get every step;
 // anyone else gets the ones that apply to all paid or gifted posts.
 //
-// Rules checked 2026-12-09:
+// Rules checked 2026-12-30:
 // - School disclosure and team conflicts: California Education Code 67456(e).
 // - Reporting: NIL Go (College Sports Commission), Division I only. Division is
 //   optional free text on the profile, so the step is worded as a condition

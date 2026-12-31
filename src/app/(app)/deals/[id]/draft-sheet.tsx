@@ -149,6 +149,9 @@ export function DraftEditor({
           className="w-full resize-y border-0 border-b border-transparent bg-transparent py-3 text-base leading-[1.65] text-ink focus:border-ink focus:outline-none"
         />
       </label>
+      <p className="pb-2 text-[13px] text-muted">
+        Written by AI. Make sure every line is true before you send it.
+      </p>
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-1 md:mt-2 md:border-t md:border-line-soft md:pt-5">
         <Button

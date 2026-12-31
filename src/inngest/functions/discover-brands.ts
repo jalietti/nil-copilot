@@ -113,9 +113,10 @@ export const discoverBrands = inngest.createFunction(
         .from('discovery_runs')
         .update({ status: 'running', started_at: new Date().toISOString() })
         .eq('id', runId)
+      // Inngest stores what a step returns, so load only what the search uses.
       const { data } = await supabase
         .from('interviews')
-        .select('interests, brands_used, category_tags, deal_preferences, values, target_industries')
+        .select('interests, category_tags, values, target_industries')
         .eq('athlete_id', athleteId)
         .maybeSingle()
       if (!data) throw new Error(`No interview found for athlete ${athleteId}`)
