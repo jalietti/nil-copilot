@@ -8,7 +8,7 @@ import { SAMPLE_REPORT } from '@/lib/sample-report'
 
 export const metadata: Metadata = {
   title: 'Sample scouting report · Rookie Pitch',
-  description: 'See what Rookie Pitch gives you for each brand: why it fits, who to email, and a pitch to edit and send. No account needed.',
+  description: 'An example of a Rookie Pitch report: why a brand fits you, who to email, and a pitch to edit and send. No account needed.',
 }
 
 const SHELL = 'mx-auto max-w-[1080px] px-5 sm:px-8'
@@ -32,8 +32,8 @@ export default function SampleReportPage() {
           A sample scouting report.
         </h1>
         <p className="body-serif mt-5 max-w-[46ch] text-[19px] leading-snug text-pretty text-muted sm:text-[22px]">
-          This is what you get for each brand. {firstName} and {brand.name} are made up. Your reports
-          come from live research on real brands.
+          An example we wrote to show you what a report looks like. {firstName} and {brand.name} are
+          made up. Yours come from live research on real brands.
         </p>
 
         <section aria-labelledby="answers" className="mt-12 border-t border-ink pt-5 lg:mt-16">
