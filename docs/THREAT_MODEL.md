@@ -35,6 +35,8 @@ changing auth, database policies, logging, or what gets sent to another service.
 | Bots sign up or guess passwords | Turnstile bot check that Supabase Auth verifies itself, email confirmation, and Supabase's rate limits |
 | Someone runs up the AI or search bill | Daily limits per account and across the site, claimed in the database before each call; if the check fails, no call is made |
 | A password is stolen or guessed | Passwords found in known leaks are refused. Two-step login is optional; once on, the database shows nothing until the code is entered (`0019`) |
+| A brand's website is used to reach private systems | Logos and contact pages are fetched through one guard (`guardedFetch` in `src/lib/brand-logo.ts`): https only, private addresses refused on every redirect, the connection pinned to the address that was checked, and limits on time and size |
+| A web page or pasted reply tries to steer the AI | The AI has no tools and sends nothing. Its answers are checked against a fixed shape and shown as plain text, and the person reads every draft before sending it |
 | Oversized data | Size and row limits in the database, not only in the forms |
 | Page counts identify someone | Ids and query strings are removed from page addresses before they're counted |
 

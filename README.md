@@ -2,14 +2,15 @@
 
 [![CI](https://github.com/jalietti/nil-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/jalietti/nil-copilot/actions/workflows/ci.yml)
 
-**An AI copilot that helps people find and negotiate brand deals that actually fit
-them, without an agent. Made by athletes, for athletes, and open to anyone.**
+**An AI copilot that finds brands that fit who you are and drafts the emails, from the
+first pitch to the counteroffer. You send every one yourself. Made by athletes, for
+athletes, and open to anyone.**
 
-NIL marketplaces show every athlete the same handful of generic brands, and
-traditional agents aren't interested in small deals for non-revenue-sport or
-low-follower athletes. Rookie Pitch researches real brands that match what an
-athlete actually cares about, drafts the outreach in their voice, and helps
-them negotiate. The athlete stays the sender of every email.
+It started with a problem college athletes have: marketplaces show everyone the same
+handful of generic brands, and agents aren't interested in small deals. Creators and
+anyone else with a small following hit the same wall. Rookie Pitch researches real
+brands that match what a person actually cares about, says why each one fits, and
+drafts the outreach in their voice.
 
 Built solo, end to end, and live at
 [www.rookiepitch.com](https://www.rookiepitch.com).
@@ -26,16 +27,19 @@ Built solo, end to end, and live at
 
 1. **Onboarding:** open sign-up with a bot check and email confirmation, then a
    citizenship/visa step. You don't need to play for a school; if you do, you also get
-   the school and reporting rules that apply to you. International athletes get real guidance on NIL income and visas, up front.
+   the school and reporting rules that apply to you. Anyone on a visa gets real guidance
+   on brand deal income, up front.
 2. **Interview:** a short questionnaire about interests, brands already used,
    values and deal preferences. Claude turns it into search tags and a voice profile.
 3. **Discovery:** a background job searches the web for brands that fit, reads
    their pages, has Claude judge the fit, and finds a working contact email. It
-   also copies each brand's own site icon into Supabase Storage once, as its logo.
+   reads the brand's own pages for that first, and copies the site's icon into
+   Supabase Storage once, as its logo.
 4. **Outreach:** Claude drafts the email; the athlete edits it and sends it from
    their own email: a prefilled Gmail compose window, a copy button, or a `mailto:` link.
 5. **Negotiation:** the athlete pastes the brand's reply, and the copilot drafts a
-   counter based on what the athlete said matters to them.
+   counter based on what the athlete said matters to them. Before they agree, a short
+   checklist covers written terms, ad labels and taxes, plus school rules for school athletes.
 
 ## Architecture
 
@@ -76,6 +80,13 @@ flowchart LR
   triggers as brand-level facts only (no athlete, no message text), readable
   only by the server, and may only reorder matches, never add off-interest ones
   ([ADR 4](docs/adr/0004-brand-outcomes-may-only-reorder-matches.md)).
+- **Fetching sites we don't control, safely.** Logos and contact pages come straight
+  from brands' own sites, so every request goes through one guard: https only, no
+  private addresses, the connection pinned to the address that was checked, and
+  limits on time, size and redirects (`src/lib/brand-logo.ts`).
+- **Drafts stick to what's known.** People sign these emails, so the prompts allow only
+  what the person, the brand's page or the thread says. AI can still slip, so the screen
+  says it wrote the draft and asks for a check of every line.
 - **Cost controls.** Every Anthropic and Tavily call is recorded per athlete,
   with daily caps per person and across the whole site. Each paid action claims its
   place in the database before the call, so parallel requests can't slip past.
@@ -101,7 +112,7 @@ Why these, what was cut and what's deferred: [`docs/tech-stack.md`](docs/tech-st
 
 ## Testing
 
-More than 480 unit and database tests, plus API-level RLS tests and Playwright end-to-end
+More than 600 unit and database tests, plus API-level RLS tests and Playwright end-to-end
 tests. CI runs all of them, along with lint and a production build, on every push
 and pull request.
 
@@ -144,6 +155,8 @@ covers every screen state, so you can explore without spending API credits.
 
 - [`CONTEXT.md`](CONTEXT.md): domain glossary
 - [`docs/adr/`](docs/adr/): architecture decision records
+- [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md): what's protected, from whom, and the risks accepted
+- [`docs/decisions.md`](docs/decisions.md): smaller decisions, one line each, with who made them
 - [`docs/problem-framing-canvas.md`](docs/problem-framing-canvas.md) and
   [`docs/storyboard.md`](docs/storyboard.md): the problem and the user journey,
   written before any code

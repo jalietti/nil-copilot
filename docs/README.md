@@ -4,6 +4,7 @@
 | --- | --- |
 | [`../CONTEXT.md`](../CONTEXT.md) | Domain glossary: athlete, brand, match, deal, draft, and the rest |
 | [`adr/`](adr/) | Architecture decision records: the settled decisions and why |
+| [`decisions.md`](decisions.md) | Smaller decisions, one line each: what, why and who decided |
 | [`problem-framing-canvas.md`](problem-framing-canvas.md) | The problem, who has it, and the decisions locked before any code |
 | [`storyboard.md`](storyboard.md) | The core user journey, frame by frame |
 | [`tech-stack.md`](tech-stack.md) | What's in the v1 stack, what was cut, and what's deferred |
