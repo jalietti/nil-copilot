@@ -1,7 +1,8 @@
 import { createAnthropicClient, COPILOT_MAX_TOKENS, DISCOVERY_MODEL, responseText } from './anthropic'
 import { tavilyExtractWithWww } from './tavily'
 import { contactPageLinks, extractEmails } from './contact-email'
-import { parseBrandEval, parseBrandMentions, type BrandEval, type BrandMention } from './discovery'
+import { fitVerdicts, parseBrandEval, parseBrandMentions, type BrandEval, type BrandMention } from './discovery'
+import { wantList, type FitVerdict } from './interest-fit'
 
 // The Claude-backed research steps of brand discovery. Shared by the Inngest
 // job (src/inngest/functions/discover-brands.ts) and the offline quality
@@ -32,11 +33,29 @@ export const FOCUSED_LIMITS = {
 export interface AthleteSearchProfile {
   interests: string[]
   values: string[]
+  industries: string[]
 }
 
 function valuesLines(values: string[], use: string): string[] {
   if (values.length === 0) return []
   return [`Values the athlete wants brands to share: ${JSON.stringify(values)} — ${use}`]
+}
+
+// Numbered, so an answer can't be lost to a reworded want.
+function wantsLines(wants: string[]): string[] {
+  if (wants.length === 0) return []
+  return [
+    '',
+    'What the athlete is looking for in a brand:',
+    ...wants.map((want, i) => `${i + 1}. ${JSON.stringify(want)}`),
+    'In wants, answer each number from the page content alone:',
+    '- "fits": the page says it, or states a fact that clearly shows it, even in other words',
+    '  ("no artificial ingredients" shows clean products).',
+    '- "conflicts": the page states something that clearly goes against it.',
+    '- "not_mentioned": the page doesn\'t settle it. Use this whenever you would be guessing.',
+    'For fits and conflicts, proof is the shortest phrase that shows it, copied word for word from',
+    'one place in the content. Otherwise proof is null. In fit_reason, claim only wants that fit.',
+  ]
 }
 
 export function brandSearchQuery(tag: string): string {
@@ -150,6 +169,7 @@ export function buildEvaluationPrompt(
     'The athlete reads fit_reason. For a good fit, say what matches and stop there: never mention',
     'what is missing (interests or values the brand doesn\'t show, contact details) or the page itself.',
     'For a poor fit, say why.',
+    ...wantsLines(wantList(athlete.values, athlete.industries)),
     '',
     'Only report a contact email that literally appears in the content below.',
     `Website: ${url}`,
@@ -162,7 +182,12 @@ export async function evaluateCandidate(
   url: string,
   athlete: AthleteSearchProfile,
   tag: string,
-): Promise<{ evaluation: BrandEval; pageEmails: string[]; contactLinks: string[] } | null> {
+): Promise<{
+  evaluation: BrandEval
+  verdicts: FitVerdict[]
+  pageEmails: string[]
+  contactLinks: string[]
+} | null> {
   const pages = await tavilyExtractWithWww([url])
   const fullContent = pages[0]?.raw_content
   const content = fullContent?.slice(0, 12_000)
@@ -198,6 +223,23 @@ export async function evaluateCandidate(
               description: 'One or two sentences. Good fit: only what matches, nothing missing. Poor fit: why not.',
             },
             good_fit: { type: 'boolean' },
+            wants: {
+              type: 'array',
+              description: 'One answer per numbered thing the athlete is looking for. Empty if there are none.',
+              items: {
+                type: 'object',
+                properties: {
+                  number: { type: 'integer' },
+                  verdict: { type: 'string', enum: ['fits', 'not_mentioned', 'conflicts'] },
+                  proof: {
+                    type: ['string', 'null'],
+                    description: 'Short phrase copied word for word from the page content, else null',
+                  },
+                },
+                required: ['number', 'verdict', 'proof'],
+                additionalProperties: false,
+              },
+            },
           },
           required: [
             'is_real_brand',
@@ -207,6 +249,7 @@ export async function evaluateCandidate(
             'contact_email',
             'fit_reason',
             'good_fit',
+            'wants',
           ],
           additionalProperties: false,
         },
@@ -226,6 +269,7 @@ export async function evaluateCandidate(
   if (!evaluation) return null
   return {
     evaluation,
+    verdicts: fitVerdicts(wantList(athlete.values, athlete.industries), evaluation.wants, content),
     pageEmails: extractEmails(fullContent),
     contactLinks: contactPageLinks(fullContent, new URL(url).hostname.replace(/^www\./, '')),
   }

@@ -209,7 +209,11 @@ export const discoverBrands = inngest.createFunction(
           lookups: FOCUSED_LIMITS.LOOKUPS,
         }
       : { candidates: NEW_CANDIDATES_PER_TAG, sourcePages: SOURCE_PAGES_PER_TAG, lookups: LOOKUPS_PER_TAG }
-    const athlete = { interests: interview.interests, values: interview.values }
+    const athlete = {
+      interests: interview.interests,
+      values: interview.values,
+      industries: interview.target_industries,
+    }
     let brandsFound = 0
     const matchedBrandIds = [...cachedMatchIds]
 
@@ -329,6 +333,7 @@ export const discoverBrands = inngest.createFunction(
                 athlete_id: athleteId,
                 brand_id: brand.id,
                 fit_reason: evaluation.fit_reason,
+                fit_verdicts: evaluated.verdicts,
                 search_focus: focus,
               },
               { onConflict: 'athlete_id,brand_id', ignoreDuplicates: true },

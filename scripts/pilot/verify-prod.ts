@@ -149,7 +149,7 @@ async function checkSupabase(ref: string) {
     profiles: 'invite_code',
     interviews: 'values, voice_profile',
     brands: 'contact_checked_at, logo_path, logo_checked_at',
-    brand_matches: 'contact_email, search_focus',
+    brand_matches: 'contact_email, search_focus, fit_verdicts',
     deals: 'sent_at',
     messages: 'previous_versions, original_content, sent_at',
     discovery_runs: 'kind, focus',
@@ -163,7 +163,7 @@ async function checkSupabase(ref: string) {
     const { error } = await admin.from(table as 'profiles').select(columns).limit(0)
     if (error) missing.push(`${table} (${error.message})`)
   }
-  pass('Database: all migrations applied (0001-0019)', missing.length === 0, `missing: ${missing.join('; ')} — run npm run pilot:db-push -- ${ref}`)
+  pass('Database: all migrations applied (0001-0020)', missing.length === 0, `missing: ${missing.join('; ')} — run npm run pilot:db-push -- ${ref}`)
 
   // 0017: logos load straight from this bucket's public URLs, so it must be public.
   const { data: logoBucket, error: logoBucketError } = await admin.storage.getBucket('brand-logos')

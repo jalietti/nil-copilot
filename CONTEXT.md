@@ -42,6 +42,9 @@ decisions are in [`docs/adr/`](docs/adr/).
     ("women-owned skincare"), with its own daily allowance.
 - **Match:** a brand suggested to a specific athlete (`brand_matches`):
   `suggested` → `drafting` → `contacted`, or `dismissed`.
+- **Fit verdict:** what a search concluded about one thing the person is looking
+  for in a brand: fits, conflicts, or not mentioned, with a quote from the
+  brand's homepage for the first two. Private to their match.
 - **Contact email:** the address outreach goes to, found on the brand's site and
   checked for a working mail server (MX lookup).
 
