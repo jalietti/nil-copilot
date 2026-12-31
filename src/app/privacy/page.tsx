@@ -20,7 +20,7 @@ export default function PrivacyPage() {
         <ul>
           <li>We never read your inbox and never send email for you. You send every email yourself.</li>
           <li>We don’t sell your data or use it for advertising.</li>
-          <li>Your citizenship or visa status is never shared with brands or sent to the AI.</li>
+          <li>The citizenship or visa status you pick in your profile is never shared with brands or sent to the AI.</li>
           <li>You can delete your account and data any time from your Account page.</li>
         </ul>
       </LegalSection>
@@ -109,8 +109,9 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Anthropic:</strong> the AI that writes drafts and reads your interview. It receives your
-            profile (without your citizenship or visa status), interview answers, and the deal thread needed for
-            each draft. Its terms bar it from training its models on this, and it normally deletes it within 30
+            profile (without the citizenship or visa status you picked), interview answers, and the deal thread
+            needed for each draft. It reads anything you type or paste there, so leave out details you don’t want
+            it to see. Its terms bar it from training its models on this, and it normally deletes it within 30
             days.
           </li>
           <li>
