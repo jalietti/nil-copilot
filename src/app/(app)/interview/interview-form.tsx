@@ -184,7 +184,7 @@ export function InterviewStep4Fields({
       <p className="border-t border-line-soft pt-4 text-[13px] leading-relaxed text-muted">
         <span className="font-semibold text-ink">How your answers are used:</span> they decide which brands
         the copilot researches for you, and it also uses them to learn how you talk, so the emails it drafts
-        for you sound like you, not a template. Other athletes never see them.
+        for you sound like you, not a template. Other people using Rookie Pitch never see them.
       </p>
     </div>
   )

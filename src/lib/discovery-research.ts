@@ -173,7 +173,8 @@ export function buildEvaluationPrompt(
     ),
     `Category being researched: ${tag}`,
     '',
-    'The athlete reads fit_reason. For a good fit, say what matches and stop there: never mention',
+    'The athlete reads fit_reason, so call them "you", never "the athlete".',
+    'For a good fit, say what matches and stop there, without calling it a good fit: never mention',
     'what is missing (interests or values the brand doesn\'t show, contact details) or the page itself.',
     'For a poor fit, say why.',
     ...wantsLines(wantList(athlete.values, athlete.industries)),
@@ -231,7 +232,7 @@ export async function evaluateCandidate(
             },
             fit_reason: {
               type: 'string',
-              description: 'One or two sentences. Good fit: only what matches, nothing missing. Poor fit: why not.',
+              description: 'One or two sentences, to the reader as "you". Good fit: only what matches, nothing missing. Poor fit: why not.',
             },
             good_fit: { type: 'boolean' },
             wants: {
