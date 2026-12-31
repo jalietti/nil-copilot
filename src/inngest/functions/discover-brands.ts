@@ -34,6 +34,8 @@ import {
   needsContactLookup,
   type ContactLookupDeps,
 } from '@/lib/contact-email'
+import { fetchSitePages, resolveMainSite } from '@/lib/brand-site'
+import { isRegionalSite } from '@/lib/domains'
 import { sharedCategoriesReason } from '@/lib/fit-reason'
 import { track } from '@/lib/analytics'
 import { checkBrandLogo, supabaseLogoStore } from '@/lib/brand-logo-store'
@@ -55,6 +57,7 @@ const CACHED_LOGO_CHECKS_PER_RUN = 3
 
 const contactDeps: ContactLookupDeps = {
   fetchContactPages: tavilyExtractContactPages,
+  fetchSitePages: (domain, linkedPages) => fetchSitePages(domain, linkedPages),
   resolveMx,
 }
 
@@ -264,15 +267,29 @@ export const discoverBrands = inngest.createFunction(
         candidates.push({ name, domain, url: `https://${domain}` })
       }
 
-      for (const candidate of candidates) {
+      const checkedDomains = new Set<string>()
+      for (const found of candidates) {
+        // A country site stands in for the brand only if no main site exists.
+        const domain = isRegionalSite(found.domain)
+          ? await run(`main-site-${found.domain}`, async () => {
+              const main = await resolveMainSite(found.domain)
+              if (main === found.domain) return main
+              const { data: known } = await supabase.from('brands').select('id').eq('domain', main).maybeSingle()
+              return known ? null : main
+            })
+          : found.domain
+        if (!domain || checkedDomains.has(domain)) continue
+        checkedDomains.add(domain)
+        const candidate: BrandCandidate = { name: found.name, domain, url: `https://${domain}` }
+
         const evaluated = await run(`evaluate-${candidate.domain}`, () =>
           evaluateCandidate(candidate.url, athlete, tag),
         )
         if (!evaluated || !evaluated.evaluation.is_real_brand) continue
         const { evaluation } = evaluated
 
-        // Validated (syntax + MX) or null; /contact and /about only if the
-        // homepage had nothing usable.
+        // Validated (syntax + MX) or null. Reads the brand's own pages first;
+        // the paid reader only if they show nothing.
         const contact = await run(`contact-${candidate.domain}`, () =>
           findContactEmail(
             candidate.domain,

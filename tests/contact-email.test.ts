@@ -63,10 +63,14 @@ describe('rankContactEmails', () => {
     ).toEqual(['ridgelinegear@gmail.com'])
   })
 
+  it("skips a free-mail address that doesn't carry the brand's name", () => {
+    expect(rankContactEmails(['distributor@gmail.com'], 'ridgelinegear.com')).toEqual([])
+  })
+
   it('prefers on-domain over free-mail at the same rank, and accepts subdomains', () => {
     expect(
-      rankContactEmails(['owner@gmail.com', 'owner@mail.ridgelinegear.com'], 'ridgelinegear.com'),
-    ).toEqual(['owner@mail.ridgelinegear.com', 'owner@gmail.com'])
+      rankContactEmails(['ridgelinegear@gmail.com', 'owner@mail.ridgelinegear.com'], 'ridgelinegear.com'),
+    ).toEqual(['owner@mail.ridgelinegear.com', 'ridgelinegear@gmail.com'])
   })
 
   it('classifies role addresses', () => {

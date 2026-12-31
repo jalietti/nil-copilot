@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { rootDomain } from './domains'
 import type { TavilySearchResult } from './tavily'
 
 // Pure logic for the discovery pipeline — separated from the Inngest function
@@ -48,19 +49,6 @@ export function domainFromUrl(url: string): string | null {
   } catch {
     return null
   }
-}
-
-// Second-level suffixes where the registrable domain has three labels
-// (vivolife.co.uk, not co.uk).
-const MULTI_PART_SUFFIXES = new Set([
-  'co.uk', 'org.uk', 'me.uk', 'ltd.uk', 'com.au', 'net.au', 'org.au', 'co.nz', 'org.nz',
-  'co.za', 'com.br', 'com.mx', 'co.jp', 'co.kr', 'com.sg', 'com.hk', 'co.in', 'co.il', 'com.tr',
-])
-
-function rootDomain(domain: string): string {
-  const labels = domain.split('.')
-  const lastTwo = labels.slice(-2).join('.')
-  return MULTI_PART_SUFFIXES.has(lastTwo) ? labels.slice(-3).join('.') : lastTwo
 }
 
 function isExcluded(domain: string): boolean {

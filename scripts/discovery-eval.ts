@@ -41,6 +41,7 @@ import {
   evaluateCandidate,
   extractBrandMentions,
 } from '@/lib/discovery-research'
+import { fetchSitePages } from '@/lib/brand-site'
 import { contactPageLinks, extractEmails, findContactEmail } from '@/lib/contact-email'
 
 interface Profile {
@@ -65,6 +66,12 @@ interface TagResult {
   mentions: number
   candidates: number
   brands: BrandResult[]
+}
+
+const contactDeps = {
+  fetchContactPages: tavilyExtractContactPages,
+  fetchSitePages: (domain: string, linked: string[]) => fetchSitePages(domain, linked),
+  resolveMx,
 }
 
 const calls = { tavilySearch: 0, tavilyExtract: 0, claude: 0 }
@@ -126,7 +133,7 @@ async function researchTag(profile: Profile, tag: string, seen: Set<string>): Pr
     const contact = await findContactEmail(
       candidate.domain,
       [evaluated.evaluation.contact_email, ...evaluated.pageEmails],
-      { fetchContactPages: tavilyExtractContactPages, resolveMx },
+      contactDeps,
       evaluated.contactLinks,
     )
     if (contact.fetchedPages) calls.tavilyExtract++
@@ -167,7 +174,7 @@ async function evaluateContacts(file: string) {
     const contact = await findContactEmail(
       domain,
       extractEmails(home),
-      { fetchContactPages: tavilyExtractContactPages, resolveMx },
+      contactDeps,
       contactPageLinks(home, domain),
     )
     if (contact.fetchedPages) calls.tavilyExtract++

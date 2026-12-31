@@ -31,7 +31,7 @@ export const MAX_REDIRECTS = 3
 export const MAX_CANDIDATES = 3
 // Below this an icon is a browser-tab favicon, too blurry for a logo tile.
 const LARGE_ICON_PX = 64
-const USER_AGENT = 'Mozilla/5.0 (compatible; RookiePitch/1.0; brand logo)'
+const USER_AGENT = 'Mozilla/5.0 (compatible; RookiePitch/1.0; brand lookup)'
 
 export class LogoFetchError extends Error {}
 
