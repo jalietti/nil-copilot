@@ -22,7 +22,7 @@ export default async function AgreePage() {
   return (
     <AuthShell
       title="Our terms changed"
-      subtitle="NIL Copilot is now Rookie Pitch, and it’s open to everyone, so we updated the Terms and Privacy Policy."
+      subtitle="Rookie Pitch (NIL Copilot until December 2026) updated its Terms and Privacy Policy. They now say more about who handles your data and how the AI works."
     >
       <AgreeForm />
       <SignOutButton className="inline-flex min-h-11 items-center self-start text-[15px] text-muted underline underline-offset-4" />

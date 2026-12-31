@@ -20,7 +20,7 @@ export default function PrivacyPage() {
         <ul>
           <li>We never read your inbox and never send email for you. You send every email yourself.</li>
           <li>We don’t sell your data or use it for advertising.</li>
-          <li>Your citizenship or visa status is never shared with brands.</li>
+          <li>Your citizenship or visa status is never shared with brands or sent to the AI.</li>
           <li>You can delete your account and data any time from your Account page.</li>
         </ul>
       </LegalSection>
@@ -44,6 +44,10 @@ export default function PrivacyPage() {
           <li>
             <strong>Deals:</strong> the brands you pursue, drafts we write and the edits you make, brand
             replies you paste in, brand contact emails you add, and the status of each deal.
+          </li>
+          <li>
+            <strong>Searches:</strong> what you type when you search a specific direction, and the values and
+            industries you pick.
           </li>
           <li>
             <strong>Usage and technical data:</strong> which features you use, how many AI requests and
@@ -100,19 +104,23 @@ export default function PrivacyPage() {
             characters of a scrambled version of the password, never the password or who you are.
           </li>
           <li>
-            <strong>Email delivery provider:</strong> receives your email address to deliver account emails,
+            <strong>Resend:</strong> receives your email address to deliver account emails,
             like confirmations and password resets.
           </li>
           <li>
             <strong>Anthropic:</strong> the AI that writes drafts and reads your interview. It receives your
-            profile, interview answers, and the deal thread needed for each draft.
+            profile (without your citizenship or visa status), interview answers, and the deal thread needed for
+            each draft. Its terms bar it from training its models on this, and it normally deletes it within 30
+            days.
           </li>
           <li>
             <strong>Tavily:</strong> web search for brand discovery. It receives search terms built from your
-            interests and brand names, not your name or contact details.
+            interests, brand names, and anything you type into a specific search. We don’t add your name or
+            contact details. It may keep searches to improve its service, so leave private details out of them.
           </li>
           <li>
-            <strong>Inngest:</strong> runs brand searches in the background, using internal IDs.
+            <strong>Inngest:</strong> runs brand searches in the background. It receives internal IDs, your
+            interests, values and industries, what you searched for, and the brands found.
           </li>
           <li>
             <strong>Sentry:</strong> error reports, so we can fix bugs.
@@ -130,8 +138,11 @@ export default function PrivacyPage() {
 
       <LegalSection title="Cookies and tracking">
         <p>
-          We use one cookie: the sign-in cookie that keeps you logged in. It’s required for the app to work,
-          so there’s nothing to opt out of. We don’t use advertising or cross-site tracking cookies. We count
+          The only cookies we set keep you logged in. They’re required for the app to work, so there’s nothing
+          to opt out of. Your browser also remembers which drafts you’ve opened in your email, using draft IDs
+          and never the text. Cloudflare’s bot check may store what it needs to do its job. We don’t use
+          advertising or cross-site tracking cookies, and we don’t let other companies follow you from our site
+          to others. We count
           page visits with Vercel Web Analytics, which sets no cookies and doesn’t follow you to other sites;
           we remove deal IDs and search terms from page addresses before they’re counted. Because we don’t track you across other sites, our
           behavior is the same whether or not your browser sends a “Do Not Track” signal.
@@ -142,8 +153,9 @@ export default function PrivacyPage() {
         <p>
           We keep your data while your account is open. Deleting your account (Account page → Delete account)
           permanently removes your profile, interview, deals, and messages. Usage counts and brand-level facts
-          stay in our totals but are no longer linked to you. Copies in our providers’ backups expire on their
-          normal schedule.
+          stay in our totals but are no longer linked to you. Our analytics keeps past events under a random ID
+          that no longer leads to an account. Copies in our providers’ logs and backups expire on their normal
+          schedule.
         </p>
       </LegalSection>
 

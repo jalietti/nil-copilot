@@ -34,8 +34,9 @@ export default function TermsPage() {
         </p>
         <ul>
           <li>
-            We are not your agent, manager, or representative, and we don’t negotiate or sign anything on your
-            behalf.
+            We are not your agent, manager, or representative, and we aren’t a licensed athlete agent or talent
+            agency. We don’t contact brands, negotiate, or sign anything on your behalf, and we don’t take a share
+            of any deal.
           </li>
           <li>
             We are not a law firm and don’t give legal, tax, financial, or immigration advice. Guidance in the
@@ -66,8 +67,9 @@ export default function TermsPage() {
             anything.
           </li>
           <li>
-            Read every draft before you send it. AI-written drafts can contain mistakes, and you’re
-            responsible for what you send and agree to.
+            Read every draft before you send it. Drafts are written by AI and can state things that aren’t
+            true, so don’t rely on any fact in one without checking it. You’re responsible for what you send and
+            agree to.
           </li>
           <li>Follow the law when you email brands, including anti-spam laws.</li>
         </ul>
@@ -98,6 +100,11 @@ export default function TermsPage() {
           You own what you put into {LEGAL_NAME} and the drafts made for you. You give us permission to store
           and process it only as needed to run the service, as described in our Privacy Policy.
         </p>
+        <p>
+          If you think something in {LEGAL_NAME} uses your copyrighted work or trademark without permission,
+          email <ContactEmail /> with what it is and where you saw it. We’ll review it and remove it if it
+          shouldn’t be there.
+        </p>
       </LegalSection>
 
       <LegalSection title="The service">
@@ -115,7 +122,7 @@ export default function TermsPage() {
           extent the law allows. We aren’t liable for indirect or consequential damages, or for deals,
           payments, or eligibility outcomes, that result from your use of the service. Our total liability for
           any claim is limited to $50. Some places don’t allow these limits, so they may not fully apply to
-          you.
+          you, and nothing here limits liability that the law says can’t be limited.
         </p>
         <p>
           If your misuse of the service, or breaking these terms, leads to a claim against us, you agree to
@@ -125,8 +132,15 @@ export default function TermsPage() {
 
       <LegalSection title="General">
         <p>
-          These terms are governed by the laws of the State of California. If we make a material change, we’ll
-          update the date above and ask you to agree again. Questions: <ContactEmail />.
+          If something goes wrong between us, email <ContactEmail /> first and give us 30 days to sort it out.
+          These terms are governed by the laws of the State of California, and any lawsuit has to be filed in
+          the state or federal courts there, unless the law where you live says otherwise.
+        </p>
+        <p>
+          These terms and the Privacy Policy are the whole agreement between us. If a court finds that one part
+          can’t be enforced, the rest still applies. If we don’t enforce something right away, we can still
+          enforce it later. If we make a material change, we’ll update the date above and ask you to agree
+          again.
         </p>
       </LegalSection>
     </LegalPage>

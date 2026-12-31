@@ -5,8 +5,8 @@
 
 export const LEGAL_NAME = 'Rookie Pitch'
 export const LEGAL_CONTACT_EMAIL = 'nilcopilot.team@gmail.com'
-export const LEGAL_VERSION = '2026-12-30'
-export const LEGAL_UPDATED_LABEL = 'December 30, 2026'
+export const LEGAL_VERSION = '2026-12-31'
+export const LEGAL_UPDATED_LABEL = 'December 31, 2026'
 export const MINIMUM_AGE = 18
 
 export function hasAgreedToTerms(user: { user_metadata?: Record<string, unknown> }): boolean {
