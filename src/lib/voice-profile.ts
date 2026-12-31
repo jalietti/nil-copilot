@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { createAnthropicClient, COPILOT_MAX_TOKENS, COPILOT_MODEL, responseText } from './anthropic'
+import { createAnthropicClient, COPILOT_MODEL, responseText } from './anthropic'
 import type { InterviewInput } from './validators/interview'
 
 // A short description of how this athlete comes across — register, energy,
@@ -11,11 +11,25 @@ export const voiceProfileSchema = z.object({
   voice_profile: z.string().trim().min(80).max(1200),
 })
 
+// A normal answer is under 300 tokens, but now and then the model runs on until
+// the cap and returns nothing usable. A low cap ends that quickly; one retry
+// then almost always works.
+const MAX_TOKENS = 1024
+const ATTEMPTS = 2
+
 export async function generateVoiceProfile(input: InterviewInput): Promise<string | null> {
+  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+    const profile = await requestVoiceProfile(input)
+    if (profile) return profile
+  }
+  return null
+}
+
+async function requestVoiceProfile(input: InterviewInput): Promise<string | null> {
   const client = createAnthropicClient()
   const response = await client.messages.create({
     model: COPILOT_MODEL,
-    max_tokens: COPILOT_MAX_TOKENS,
+    max_tokens: MAX_TOKENS,
     output_config: {
       format: {
         type: 'json_schema',

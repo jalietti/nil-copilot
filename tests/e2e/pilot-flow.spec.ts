@@ -147,8 +147,8 @@ test('seeded athlete: follow-up prompt, draft, regenerate, edit, reply, counter,
   await page.waitForURL(/match=/)
   await expect(page.getByRole('heading', { name: /Glass Reef/ })).toBeVisible()
   await page.getByRole('button', { name: 'Draft outreach' }).click()
+  // One click opens the deal with the email already written.
   await page.waitForURL('**/deals/**')
-  await page.getByRole('button', { name: 'Draft outreach email' }).click()
   const body = page.getByLabel('Body')
   await expect(body).toHaveValue(/E2E OUTREACH DRAFT/)
   // Before anything is sent, nothing on the page says or assumes it was.
