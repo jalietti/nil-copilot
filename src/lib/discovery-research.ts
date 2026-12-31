@@ -1,7 +1,14 @@
 import { createAnthropicClient, COPILOT_MAX_TOKENS, DISCOVERY_MODEL, responseText } from './anthropic'
 import { tavilyExtractWithWww } from './tavily'
 import { contactPageLinks, extractEmails } from './contact-email'
-import { fitVerdicts, parseBrandEval, parseBrandMentions, type BrandEval, type BrandMention } from './discovery'
+import {
+  fitVerdicts,
+  parseBrandEval,
+  parseBrandMentions,
+  readablePageText,
+  type BrandEval,
+  type BrandMention,
+} from './discovery'
 import { wantList, type FitVerdict } from './interest-fit'
 
 // The Claude-backed research steps of brand discovery. Shared by the Inngest
@@ -178,6 +185,9 @@ export function buildEvaluationPrompt(
   ].join('\n')
 }
 
+// How much of a brand's homepage Claude reads.
+const EVALUATED_PAGE_CHARS = 12_000
+
 export async function evaluateCandidate(
   url: string,
   athlete: AthleteSearchProfile,
@@ -190,7 +200,8 @@ export async function evaluateCandidate(
 } | null> {
   const pages = await tavilyExtractWithWww([url])
   const fullContent = pages[0]?.raw_content
-  const content = fullContent?.slice(0, 12_000)
+  // Link addresses go first: a shop's menu alone can fill the limit with them.
+  const content = fullContent && readablePageText(fullContent, EVALUATED_PAGE_CHARS)
   if (!fullContent || !content) return null
 
   const client = createAnthropicClient()

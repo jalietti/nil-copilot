@@ -263,14 +263,13 @@ export function parseBrandEval(text: string): BrandEval | null {
 // brand, so "fits" and "conflicts" count only if their proof really is on the
 // page Claude read; without it the want stays unchecked.
 export function fitVerdicts(wants: string[], judged: BrandEval['wants'], pageText: string): FitVerdict[] {
-  // With and without link URLs: a quote can run across a link.
-  const page = [pageText, readablePageText(pageText, pageText.length)].map(normalizeTag)
+  // Without link addresses, since a quote can run across a link.
+  const page = normalizeTag(readablePageText(pageText, pageText.length))
   return wants.flatMap((want, i): FitVerdict[] => {
     const answer = judged.find((j) => j.number === i + 1)
     if (!answer) return []
     if (answer.verdict === 'not_mentioned') return [{ want, verdict: 'not_mentioned', proof: null }]
     const proof = answer.proof?.trim() ?? ''
-    const onPage = page.some((text) => contains(text, normalizeTag(proof)))
-    return onPage ? [{ want, verdict: answer.verdict, proof }] : []
+    return contains(page, normalizeTag(proof)) ? [{ want, verdict: answer.verdict, proof }] : []
   })
 }
