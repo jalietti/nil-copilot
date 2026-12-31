@@ -4,6 +4,9 @@
 // older one is asked again before they carry on (/agree).
 
 export const LEGAL_NAME = 'Rookie Pitch'
+// Rookie Pitch isn't a company, so the agreement is with the person who runs it.
+// Replace this if a company takes over, and bump LEGAL_VERSION.
+export const LEGAL_OPERATOR = 'Jason Alietti'
 export const LEGAL_CONTACT_EMAIL = 'nilcopilot.team@gmail.com'
 export const LEGAL_VERSION = '2026-12-31'
 export const LEGAL_UPDATED_LABEL = 'December 31, 2026'

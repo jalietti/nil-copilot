@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { ContactEmail, LegalLead, LegalPage, LegalSection } from '@/components/legal-page'
-import { LEGAL_NAME, MINIMUM_AGE } from '@/lib/legal'
+import { LEGAL_NAME, LEGAL_OPERATOR, MINIMUM_AGE } from '@/lib/legal'
 
 export const metadata: Metadata = { title: 'Privacy Policy · Rookie Pitch' }
 
@@ -11,7 +11,8 @@ export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy Policy" dek="What we collect, why we collect it, and how to delete it.">
       <LegalLead>
-        {LEGAL_NAME} (“we”, “us”) helps athletes, creators and anyone else find brands and draft partnership outreach. This policy
+        {LEGAL_NAME} helps athletes, creators and anyone else find brands and draft partnership outreach. It’s
+        run by {LEGAL_OPERATOR}, an individual in California (“we”, “us”). This policy
         explains what we collect, why, who we share it with, and how to delete it. Questions: <ContactEmail />
         .
       </LegalLead>

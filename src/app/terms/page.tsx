@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ContactEmail, LegalLead, LegalPage, LegalSection } from '@/components/legal-page'
-import { LEGAL_NAME, MINIMUM_AGE } from '@/lib/legal'
+import { LEGAL_NAME, LEGAL_OPERATOR, MINIMUM_AGE } from '@/lib/legal'
 
 export const metadata: Metadata = { title: 'Terms of Service · Rookie Pitch' }
 
@@ -10,7 +10,8 @@ export default function TermsPage() {
   return (
     <LegalPage title="Terms of Service" dek="The ground rules for using Rookie Pitch.">
       <LegalLead>
-        These terms are an agreement between you and {LEGAL_NAME} (“we”, “us”). By creating an account or
+        {LEGAL_NAME} is run by {LEGAL_OPERATOR}, an individual in California (“we”, “us”). These terms are an
+        agreement between you and us. By creating an account or
         using {LEGAL_NAME}, you agree to them and to our{' '}
         <Link href="/privacy" className="font-semibold text-accent-text underline underline-offset-4">
           Privacy Policy
