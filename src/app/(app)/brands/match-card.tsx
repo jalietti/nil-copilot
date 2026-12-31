@@ -28,6 +28,7 @@ export function MatchActions({
 }) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
+  const [drafting, startDraft] = useTransition()
   const { adding, setAdding } = useAddEmail()
 
   // Dismissing removes ?match=<this id>, so replace the URL: the next match on
@@ -50,18 +51,18 @@ export function MatchActions({
         </p>
       )}
       <div className="flex flex-1 items-center gap-3 md:ml-auto md:flex-none md:gap-6">
-        <Button variant="text" className="px-1.5" disabled={pending} onClick={dismiss}>
+        <Button variant="text" className="px-1.5" disabled={pending || drafting} onClick={dismiss}>
           Not for me
         </Button>
         {hasContactEmail ? (
           <Button
             size="lg"
             className="flex-1 md:flex-none"
-            disabled={pending}
-            onClick={() => startTransition(() => startDeal(matchId).then(() => undefined))}
+            disabled={pending || drafting}
+            onClick={() => startDraft(() => startDeal(matchId).then(() => undefined))}
           >
-            {canOpenDeal ? 'Open deal' : 'Draft outreach'}
-            <ArrowRightIcon size={18} />
+            {canOpenDeal ? 'Open deal' : drafting ? 'Writing your draft…' : 'Draft outreach'}
+            {!drafting && <ArrowRightIcon size={18} />}
           </Button>
         ) : (
           <Button

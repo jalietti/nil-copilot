@@ -28,7 +28,6 @@ wait since you emailed Tidewater Sun
 goto /brands
 click Glass Reef
 click Draft outreach
-click Draft outreach email
 value Body = E2E OUTREACH DRAFT
 ss draft
 phone
