@@ -122,7 +122,7 @@ export default async function DashboardPage() {
                 </p>
               </div>
             </div>
-            <p className="basis-full text-[15px] leading-relaxed text-band-muted md:basis-0 md:text-[16px] md:text-muted md:[flex-grow:1.2]">
+            <p className="basis-full text-[15px] leading-relaxed text-band-muted md:basis-[260px] md:text-[16px] md:text-muted">
               {nextMoveSentence(nextDeal, timeZone)}
             </p>
             <ButtonLink href={`/deals/${nextDeal.id}`} size="lg" className="w-full md:w-auto md:shrink-0">
