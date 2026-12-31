@@ -17,7 +17,7 @@ describe('discoveryTags', () => {
 
 describe('values in discovery prompts (soft preference)', () => {
   const sources = [{ url: 'https://list.test', text: 'Brands: Ridgeline, Tidewater' }]
-  const withValues = { interests: ['open water'], values: ['ocean conservation', 'women-owned'] }
+  const withValues = { interests: ['open water'], values: ['ocean conservation', 'women-owned'], industries: [] }
 
   it('passes values to brand picking and fit judging, without making them a hard filter', () => {
     const mentions = buildMentionsPrompt(sources, withValues, 'swimwear')
@@ -29,7 +29,7 @@ describe('values in discovery prompts (soft preference)', () => {
   })
 
   it('leaves the prompts as before when the athlete has no values', () => {
-    const none = { interests: ['open water'], values: [] }
+    const none = { interests: ['open water'], values: [], industries: [] }
     expect(buildMentionsPrompt(sources, none, 'swimwear')).not.toContain('Values the athlete')
     expect(buildEvaluationPrompt('https://x.test', 'page', none, 'swimwear')).not.toContain('Values the athlete')
   })
@@ -37,9 +37,25 @@ describe('values in discovery prompts (soft preference)', () => {
 
 describe('fit reason', () => {
   it('asks for what matches, not a list of what is missing (athletes read it)', () => {
-    const prompt = buildEvaluationPrompt('https://x.test', 'page', { interests: ['rowing'], values: [] }, 'rowing')
+    const prompt = buildEvaluationPrompt('https://x.test', 'page', { interests: ['rowing'], values: [], industries: [] }, 'rowing')
     expect(prompt).toContain('say what matches and stop there')
     expect(prompt).toContain('never mention')
+  })
+})
+
+describe('wants in the evaluation prompt', () => {
+  const athlete = { interests: ['rowing'], values: ['women-owned'], industries: ['Specialty coffee'] }
+
+  it('numbers everything they are looking for and asks for a quote', () => {
+    const prompt = buildEvaluationPrompt('https://x.test', 'page', athlete, 'rowing')
+    expect(prompt).toContain('1. "women-owned"')
+    expect(prompt).toContain('2. "Specialty coffee"')
+    expect(prompt).toContain('word for word')
+  })
+
+  it('asks for nothing when they are not looking for anything in particular', () => {
+    const prompt = buildEvaluationPrompt('https://x.test', 'page', { ...athlete, values: [], industries: [] }, 'rowing')
+    expect(prompt).not.toContain('looking for')
   })
 })
 

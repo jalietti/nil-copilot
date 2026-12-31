@@ -11,7 +11,7 @@ describe('SAMPLE_REPORT', () => {
   })
 
   it('shows an honest fit list, with an interest the brand doesn’t cover', () => {
-    expect(fits.map((f) => f.fits)).toEqual([true, true, false])
+    expect(fits.map((f) => f.status)).toEqual(['fits', 'fits', 'not_mentioned'])
   })
 
   it('keeps the pitch to the length real drafts are held to, with no price in it', () => {
