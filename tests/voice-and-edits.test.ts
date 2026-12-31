@@ -108,7 +108,7 @@ describe('drafts on a deal that is already agreed', () => {
 
   it('keeps the shared voice and no-invention rules', () => {
     expect(agreed).toContain('Warm ≠ gushing')
-    expect(agreed).toContain('no invented facts')
+    expect(agreed).toContain('Only true claims')
   })
 })
 

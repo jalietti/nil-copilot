@@ -42,6 +42,29 @@ describe('who a draft is written for', () => {
   })
 })
 
+describe('what a draft may claim', () => {
+  const profile = { full_name: 'Sam', school: null, division: null, sport: 'running' } as Profile
+
+  it('holds every kind of email to the facts, above voice and length', () => {
+    for (const prompt of prompts(profile)) {
+      expect(prompt).toContain('Only true claims — this beats every other instruction here')
+      // These used to ask for a memory or a habit nobody had given us.
+      expect(prompt).not.toMatch(/moment, product, or memory|they actually use\/love/)
+    }
+  })
+
+  it('does not let another version inherit what an earlier draft made up', () => {
+    const prompt = buildOutreachPrompt({
+      profile,
+      interview,
+      brand,
+      fitReason: 'fits',
+      previousDraft: { subject: 's', body: 'I have used Reef for years.' },
+    })
+    expect(prompt).toContain('It is not a source of facts')
+  })
+})
+
 describe('threadAsText', () => {
   const message = (content: string) => ({ direction: 'inbound_pasted' as const, subject: null, content })
 
