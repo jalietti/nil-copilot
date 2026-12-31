@@ -375,7 +375,7 @@ test('someone who isn’t a school athlete: agrees to the terms, onboards withou
 
 test('public pages: reachable signed out, accessible in light and dark, with a skip link', async ({ page, request }) => {
   const csp = watchCsp(page)
-  for (const path of ['/', '/login', '/signup', '/forgot-password', '/privacy', '/terms', '/accessibility']) {
+  for (const path of ['/', '/sample-report', '/login', '/signup', '/forgot-password', '/privacy', '/terms', '/accessibility']) {
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme })
       await page.goto(path)
@@ -383,6 +383,12 @@ test('public pages: reachable signed out, accessible in light and dark, with a s
       await expectAccessible(page)
     }
   }
+
+  await page.goto('/')
+  await page.getByRole('link', { name: 'See a sample report' }).click()
+  await expect(page.getByRole('heading', { name: 'A sample scouting report.' })).toBeVisible()
+  await page.getByRole('link', { name: 'Start your scouting report' }).click()
+  await expect(page).toHaveURL(/\/signup$/)
 
   await page.goto('/')
   await page.keyboard.press('Tab')

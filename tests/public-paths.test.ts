@@ -4,6 +4,7 @@ import { isPublicPath } from '@/lib/public-paths'
 describe('isPublicPath', () => {
   it.each([
     '/',
+    '/sample-report',
     '/login',
     '/signup',
     '/privacy',

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { BrandMark, Logo, buttonClass, sheetClass } from '@/components/ui'
 import { LegalLinks } from '@/components/legal-page'
 import { ArrowRightIcon } from '@/components/icons'
+import { SAMPLE_REPORT } from '@/lib/sample-report'
 
 const SHELL = 'mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-14'
 
@@ -79,7 +80,10 @@ export default function Home() {
                 Start your scouting report
                 <ArrowRightIcon size={18} />
               </Link>
-              <span className="text-sm text-subtle">
+              <Link href="/sample-report" className={buttonClass({ variant: 'text' })}>
+                See a sample report
+              </Link>
+              <span className="basis-full text-sm text-subtle">
                 Free · any follower count · setup takes about five minutes
               </span>
             </div>
@@ -107,8 +111,7 @@ export default function Home() {
               <div className="px-5 pt-6 pb-6 sm:px-6">
                 <div className="eyebrow">The read</div>
                 <p className="body-serif mt-1.5 text-[20px] leading-[1.4] text-pretty sm:text-[22px]">
-                  Reusable ocean gear, built around the conservation work you already talk about
-                  after every open-water swim.
+                  {SAMPLE_REPORT.read}
                 </p>
                 <ul className="mt-5 border-t border-line-soft text-sm">
                   {FIT_ROWS.map((row) => (
