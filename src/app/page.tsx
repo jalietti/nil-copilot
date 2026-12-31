@@ -48,9 +48,9 @@ const FIT_ROWS = [
 export default function Home() {
   return (
     <div className="min-h-screen">
-      <header className={`${SHELL} flex items-center justify-between gap-4 py-3 sm:py-5`}>
+      <header className={`${SHELL} flex items-center justify-between gap-2 py-3 sm:gap-4 sm:py-5`}>
         <Logo />
-        <nav aria-label="Account" className="flex items-center gap-3 sm:gap-6">
+        <nav aria-label="Account" className="flex items-center gap-2 min-[375px]:gap-3 sm:gap-6">
           <Link href="/login" className={buttonClass({ variant: 'text' })}>
             Log in
           </Link>
